@@ -3,198 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DostEdu – Azərbaycan və Qazaxıstan kollecləri üçün rəqəmsal məkan</title>
+<title>DostEdu – rəqəmsal əməkdaşlıq platforması</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#F5F7FA;--surface:#FFFFFF;--ink:#14233B;--muted:#556277;--line:#D9E0EA;
-  --az:#B3294A;--kz:#1B86C2;--gold:#D99A0B;--onaccent:#FFFFFF;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0E1928;--surface:#16253B;--ink:#EAF0F8;--muted:#9FB0C6;--line:#2A3B55;--az:#E8708A;--kz:#5BB8EC;--gold:#F0C04A;--onaccent:#0E1928}
-}
-:root[data-theme="dark"]{--bg:#0E1928;--surface:#16253B;--ink:#EAF0F8;--muted:#9FB0C6;--line:#2A3B55;--az:#E8708A;--kz:#5BB8EC;--gold:#F0C04A;--onaccent:#0E1928}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px);scroll-behavior:smooth}
+:root{--bg:#fff;--surface:#fff;--surface-2:#f7f9f7;--ink:#202923;--muted:#55645a;--line:#e1e8e3;--field-line:#8a978f;--brand:#087a50;--brand-ink:#fff;--brand-soft:color-mix(in srgb,var(--brand) 10%,var(--surface));--warn:#92520a;--warn-soft:#fdf1dc;--danger:#b3261e;--shadow:0 1px 2px rgb(32 41 35/.05),0 6px 18px -10px rgb(32 41 35/.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-t=dark]{--bg:#0f1311;--surface:#171c19;--surface-2:#1e2521;--ink:#e6ebe8;--muted:#a2aea7;--line:#29322d;--field-line:#3a4640;--brand-ink:#062a1c;--warn:#f5b45a;--warn-soft:#2e2412;--danger:#ff9d95;--shadow:0 6px 18px -12px rgb(0 0 0/.55);color-scheme:dark}
+.studio{--bg:#fff;--surface:#fff;--surface-2:#f7f7f8;--line:#e4e4e7;--ink:#171717;--muted:#5c5c5c;--field-line:#8b8b8b;--shadow:0 1px 2px rgb(0 0 0/.04)}
+:root[data-t=dark] .studio{--bg:#171717;--surface:#1c1c1c;--surface-2:#262626;--line:#2e2e2e;--ink:#ededed;--muted:#a1a1a1;--field-line:#6f6f6f;--shadow:none}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);height:100%}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
-h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;line-height:1.15;margin:0}
-a{color:inherit}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-
-/* nav */
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:20px;height:56px}
-.logo{font:800 20px "Bricolage Grotesque",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
-.logo span{color:var(--az)}.logo b{color:var(--kz);font-weight:800}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
-nav::-webkit-scrollbar{display:none}
-nav a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;color:var(--muted);white-space:nowrap}
-nav a:hover,nav a:focus-visible{background:var(--bg);color:var(--ink)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-
-/* hero */
-.hero{padding:44px 0 36px}
-.hero h1{font-size:clamp(34px,8vw,60px);font-weight:800;max-width:14ch;letter-spacing:-.02em}
-.hero p{max-width:52ch;color:var(--muted);font-size:19px;margin:18px 0 26px}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-block;padding:12px 20px;border-radius:10px;font:700 16px "Source Sans 3",system-ui,sans-serif;text-decoration:none;border:2px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
-.btn.main{background:var(--ink);color:var(--bg)}
-.bridge{width:100%;height:auto;margin-top:34px;display:block}
-.bridge .az{fill:var(--az)}.bridge .kz{fill:var(--kz)}
-.bridge .arc{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.8s .3s ease-out forwards}
-.bridge .water{stroke:var(--line);stroke-width:2;fill:none}
-.bridge text{font:700 15px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--ink)}
-@keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.bridge .arc{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
-
-/* sections */
-section{padding:48px 0;border-top:1px solid var(--line)}
-section h2{font-size:clamp(26px,5vw,36px);font-weight:800;margin-bottom:10px}
-.lead{color:var(--muted);max-width:60ch;margin:0 0 26px}
-.two{display:grid;gap:16px}
-@media (min-width:720px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}}
-.three{display:grid;gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card.az{border-left:6px solid var(--az)}
-.card.kz{border-left:6px solid var(--kz)}
-.card h3{font-size:20px;margin-bottom:6px}
-.card p{margin:0;color:var(--muted)}
-.note{margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--surface);border:1px dashed var(--gold)}
-
-/* events */
-.events{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
-.events li{display:grid;grid-template-columns:84px 1fr;gap:6px 16px;padding:16px 18px;border-bottom:1px solid var(--line)}
-.events li:last-child{border-bottom:0}
-.events .m{font:700 17px "Bricolage Grotesque",system-ui,sans-serif;color:var(--az)}
-.events .t{font-weight:600}
-.tag{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--muted)}
-
-/* projects */
-.proj{border-top:4px solid var(--kz)}
-.proj:nth-child(2){border-top-color:var(--az)}
-.proj:nth-child(3){border-top-color:var(--gold)}
-.proj .when{font-weight:600;color:var(--muted);font-size:15px;margin-bottom:6px}
-
-/* resources */
-.empty{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);font-size:15px;margin-top:12px}
-.empty button{margin-top:10px;padding:8px 14px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px "Source Sans 3",system-ui,sans-serif;cursor:pointer}
-
-/* profiles */
-.person{display:flex;gap:14px;align-items:center}
-.av{width:56px;height:56px;border-radius:50%;background:var(--kz);color:var(--onaccent);display:grid;place-items:center;font:800 20px "Bricolage Grotesque",system-ui,sans-serif;flex:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips span{padding:3px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px}
-.badge{font-size:14px;color:var(--muted);margin-bottom:10px}
-footer{border-top:1px solid var(--line);padding:28px 0 36px;color:var(--muted);font-size:15px}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+a{color:inherit}:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;min-height:60px}
+.logo{font:800 21px "Bricolage Grotesque",sans-serif;text-decoration:none;color:var(--ink)}.logo b{color:var(--brand)}
+nav.m{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}nav.m::-webkit-scrollbar{display:none}
+nav.m a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+nav.m a:hover,nav.m a.on{background:var(--brand-soft);color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}.btn.d{color:var(--danger)}
+.ic{width:44px;padding:0}
+.hero{position:relative;padding:56px 0 40px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--brand) 16%,transparent) 1px,transparent 0) 0 0/22px 22px;mask-image:linear-gradient(#000,transparent 85%);z-index:-1}
+.hero h1{font-size:clamp(34px,8vw,58px);font-weight:800;max-width:15ch}
+.hero p{max-width:56ch;color:var(--muted);font-size:18px;margin:16px 0 24px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+section.s{padding:44px 0;border-top:1px solid var(--line)}
+.s h2,.h2{font-size:clamp(24px,4.5vw,34px);font-weight:800;margin:6px 0 8px}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 22px}
+.g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.studio .card{border-radius:10px;box-shadow:none}
+.card h3{font-size:19px;margin-bottom:6px}.card p{margin:0;color:var(--muted)}
+.stat{font:800 34px "Bricolage Grotesque",sans-serif;color:var(--brand);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;margin:0 6px 6px 0}
+.chip.w{background:var(--warn-soft);color:var(--warn)}
+.ev{display:grid;grid-template-columns:96px 1fr auto;gap:8px 16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}.ev .m{font:800 16px "Bricolage Grotesque",sans-serif;color:var(--brand)}
+@media(max-width:600px){.ev{grid-template-columns:1fr}}
+.empty{border:1px dashed var(--field-line);border-radius:12px;padding:16px;color:var(--muted)}
+.av{width:48px;height:48px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font:800 17px "Bricolage Grotesque",sans-serif;flex:none}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--field-line);background:var(--surface);color:var(--ink);font:inherit}
+.note{margin-top:20px;padding:14px 16px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+.form{max-width:440px;margin:40px auto}
+footer.f{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}
+/* studio panel: dock */
+.studio main{max-width:1040px;margin:0 auto;padding:22px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:4px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;gap:4px;padding:6px;border-radius:99px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px -8px rgb(0 0 0/.25);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.dock a,.dock button{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;text-decoration:none;font-size:18px;cursor:pointer}
+.dock .on{background:var(--brand-soft);color:var(--brand)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl td,.tbl th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);outline:1px solid var(--line);cursor:pointer}.sw.on{outline:3px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){main{animation:rise .4s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap bar">
-    <a class="logo" href="#ana" aria-label="DostEdu ana səhifə"><span>Dost</span><b>Edu</b></a>
-    <nav aria-label="Əsas bölmələr">
-      <a href="#ana">Ana səhifə</a>
-      <a href="#haqqimizda">Haqqımızda</a>
-      <a href="#tedbirler">Xəbərlər və tədbirlər</a>
-      <a href="#layiheler">Layihələr və müsabiqələr</a>
-      <a href="#resurslar">Elektron resurslar</a>
-      <a href="#profiller">İştirakçı profilləri</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-<!-- 1. Ana səhifə -->
-<div class="wrap hero" id="ana">
-  <h1>İki kollec. Bir rəqəmsal məkan.</h1>
-  <p>DostEdu Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin tələbə, müəllim və əməkdaşlarını tədbirlər, layihələr və materiallar ətrafında bir yerə toplayır.</p>
-  <div class="btns">
-    <a class="btn main" href="#profiller">Qeydiyyatdan keç</a>
-    <a class="btn" href="#tedbirler">Tədbirlərə bax</a>
-  </div>
-  <svg class="bridge" viewBox="0 0 360 150" role="img" aria-label="Azərbaycan və Qazaxıstan kolleclərini birləşdirən körpü">
-    <rect class="az" x="0" y="96" width="92" height="30" rx="6"/>
-    <rect class="kz" x="268" y="96" width="92" height="30" rx="6"/>
-    <path class="arc" d="M60 96 Q180 -22 300 96"/>
-    <path class="water" d="M0 138h360"/>
-    <text x="8" y="118" style="fill:#fff">Azərbaycan</text>
-    <text x="276" y="118" style="fill:#fff">Qazaxıstan</text>
-  </svg>
-</div>
-
-<!-- 2. Haqqımızda -->
-<section id="haqqimizda"><div class="wrap">
-  <h2>Haqqımızda</h2>
-  <p class="lead">Platforma iki kollec arasında təcrübə mübadiləsini, birgə layihələri və mədəni dostluğu davamlı etmək üçün yaradılır. Kompüter və mobil cihazdan açılır.</p>
-  <div class="two">
-    <div class="card az"><h3>Azərbaycan Dövlət Pedaqoji Kolleci</h3><p>İnformasiya Texnologiyaları və Sosial Xidmətlər şöbəsi platformanın təşəbbüskarıdır.</p></div>
-    <div class="card kz"><h3>J.K. Bukenov adına Qaraqanda kolleci</h3><p>Memorandum çərçivəsində əməkdaşlıq edən tərəfdaş kollec.</p></div>
-  </div>
-  <p class="note">DostEdu-nun müəllifi və idarəedicisi hər iki kollecdir. Məlumatların qorunması, istifadəçi hüquqları və kontentə nəzarət qaydaları birgə razılaşdırılır.</p>
-</div></section>
-
-<!-- 3. Xəbərlər və tədbirlər -->
-<section id="tedbirler"><div class="wrap">
-  <h2>Xəbərlər və tədbirlər</h2>
-  <p class="lead">2027-ci il planından yaxınlaşan tədbirlər. Tarixlər tərəflərin razılığı ilə dəqiqləşdirilir.</p>
-  <ul class="events">
-    <li><span class="m">Yanvar</span><span><span class="t">Rəqəmsal gələcək: süni intellekt və təhsil</span><br><span class="tag">Onlayn seminar</span></span></li>
-    <li><span class="m">Fevral</span><span><span class="t">Müasir sosial işçinin peşə kompetensiyaları</span><br><span class="tag">Ustad dərsi</span></span></li>
-    <li><span class="m">Mart</span><span><span class="t">Azərbaycan və Qazaxıstan: ortaq dəyərlər, ortaq gələcək</span><br><span class="tag">Beynəlxalq tələbə görüşü</span></span></li>
-    <li><span class="m">İyun</span><span><span class="t">Sosial iş və rəqəmsal texnologiyalar</span><br><span class="tag">Beynəlxalq dəyirmi masa</span></span></li>
-    <li><span class="m">Dekabr</span><span><span class="t">Beynəlxalq əməkdaşlığın nəticələri və perspektivləri</span><br><span class="tag">Yekun görüş</span></span></li>
-  </ul>
-</div></section>
-
-<!-- 4. Layihələr və müsabiqələr -->
-<section id="layiheler"><div class="wrap">
-  <h2>Layihələr və müsabiqələr</h2>
-  <p class="lead">İki kollecin tələbə və müəllimləri birgə layihə hazırlayır, təqdim edir və nəticələri paylaşır.</p>
-  <div class="three">
-    <div class="card proj"><div class="when">Aprel · Birgə layihə təqdimatı</div><h3>Rəqəmsal körpü</h3><p>İT tələbələrinin rəqəmsal layihə və innovativ ideyaları.</p></div>
-    <div class="card proj"><div class="when">May · Birgə sosial layihə</div><h3>Bir ürək – iki ölkə</h3><p>Sosial həssas qruplara dəstək və könüllülük təşəbbüsləri.</p></div>
-    <div class="card proj"><div class="when">İyul · Birgə media layihəsi</div><h3>Gənclər sülh və dostluq naminə</h3><p>Mədəniyyətlərarası dialoq mövzusunda tələbə videoçarxları.</p></div>
-  </div>
-  <div class="btns" style="margin-top:22px"><button class="btn main" type="button">Layihə təqdim et</button></div>
-</div></section>
-
-<!-- 5. Elektron resurslar -->
-<section id="resurslar"><div class="wrap">
-  <h2>Elektron resurslar</h2>
-  <p class="lead">Tədris materialları, təqdimatlar və metodik vəsaitlər bir yerdə.</p>
-  <div class="three">
-    <div class="card"><h3>Təqdimatlar</h3><div class="empty">Hələ material yoxdur.<br><button type="button">İlk təqdimatı yüklə</button></div></div>
-    <div class="card"><h3>Metodik vəsaitlər</h3><div class="empty">Hələ material yoxdur.<br><button type="button">Vəsait əlavə et</button></div></div>
-    <div class="card"><h3>Tədris materialları</h3><div class="empty">Hələ material yoxdur.<br><button type="button">Material paylaş</button></div></div>
-  </div>
-</div></section>
-
-<!-- 6. İştirakçı profilləri -->
-<section id="profiller"><div class="wrap">
-  <h2>İştirakçı profilləri</h2>
-  <p class="lead">Qeydiyyatdan keçən hər kəs şəxsi profil yaradır. Tələbələr, müəllimlər və inzibati heyət üçün ayrı bölmələr var.</p>
-  <div class="two">
-    <div class="card">
-      <div class="badge">Profil nümunəsi</div>
-      <div class="person"><div class="av" aria-hidden="true">AB</div><div><h3>Ad Soyad</h3><p>Tələbə · Azərbaycan Dövlət Pedaqoji Kolleci</p></div></div>
-      <div class="chips"><span>Süni intellekt</span><span>Sosial layihələr</span><span>Videoçarx</span></div>
-    </div>
-    <div class="card">
-      <h3>Bölmələr</h3>
-      <p>Tələbələr · Müəllimlər · İnzibati heyət</p>
-      <div class="btns" style="margin-top:16px"><button class="btn main" type="button">Profil yarat</button></div>
-    </div>
-  </div>
-  <p class="note">Növbəti mərhələdə: mesajlaşma, dost tapmaq, canlı görüşlər və rəqəmsal sertifikatlar.</p>
-</div></section>
-</main>
-
-<footer><div class="wrap">DostEdu – Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kollecinin birgə platforması. Bu, maketdir.</div></footer>
+<div id="app"></div>
+<script>
+/* ===== Məlumat qatı: indi brauzerdə (localStorage). Supabase-ə keçəndə yalnız bu blok əvəz olunur. ===== */
+const seed=()=>({me:null,ui:{t:'light',p:'green'},
+ users:[{id:'u0',name:'Demo Admin',email:'admin@dostedu.demo',college:'az',role:'admin',interests:'Platforma idarəçiliyi'}],
+ events:[['Yanvar 2027','Rəqəmsal gələcək: süni intellekt və təhsil','Onlayn seminar'],['Fevral 2027','Müasir sosial işçinin peşə kompetensiyaları','Ustad dərsi'],['Mart 2027','Azərbaycan və Qazaxıstan: ortaq dəyərlər, ortaq gələcək','Beynəlxalq tələbə görüşü'],['İyun 2027','Sosial iş və rəqəmsal texnologiyalar','Dəyirmi masa'],['Dekabr 2027','Beynəlxalq əməkdaşlığın nəticələri və perspektivləri','Yekun görüş']].map((e,i)=>({id:'e'+i,when:e[0],title:e[1],kind:e[2],regs:[]})),
+ projects:[['Aprel 2027','Rəqəmsal körpü','Birgə layihə','İT tələbələrinin rəqəmsal layihə və innovativ ideyaları.'],['May 2027','Bir ürək – iki ölkə','Sosial layihə','Sosial həssas qruplara dəstək və könüllülük təşəbbüsləri.'],['İyul 2027','Gənclər sülh və dostluq naminə','Media layihəsi','Mədəniyyətlərarası dialoq mövzusunda tələbə videoçarxları.']].map((p,i)=>({id:'p'+i,when:p[0],title:p[1],kind:p[2],text:p[3]})),
+ resources:[]});
+let S;try{S=JSON.parse(localStorage.getItem('dostedu')||'null')}catch(e){}S=S||seed();
+const save=()=>{try{localStorage.setItem('dostedu',JSON.stringify(S))}catch(e){}};
+const db={add(k,o){o.id=k[0]+Date.now().toString(36);if(k==='events')o.regs=[];S[k].push(o);save()},
+ upd(k,id,o){Object.assign(S[k].find(x=>x.id===id),o);save()},del(k,id){S[k]=S[k].filter(x=>x.id!==id);save()}};
+/* ===== Tema ===== */
+const PRE={green:['Yaşıl','#087a50','#4ec99a'],blue:['Mavi','#1d4ed8','#8aa9ff'],violet:['Bənövşəyi','#6d28d9','#b79cff'],orange:['Narıncı','#c2410c','#ffa070']};
+const dark=()=>S.ui.t==='dark';
+function theme(){const r=document.documentElement,d=dark(),p=PRE[S.ui.p]||PRE.green;r.dataset.t=d?'dark':'light';r.style.setProperty('--brand',d?p[2]:p[1]);r.style.setProperty('--brand-ink',d?'#08110d':'#fff')}
+/* ===== Köməkçilər ===== */
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={az:'Azərbaycan Dövlət Pedaqoji Kolleci',kz:'J.K. Bukenov adına Qaraqanda kolleci'};
+const ROLE={student:'Tələbə',teacher:'Müəllim',staff:'İnzibati heyət',admin:'Admin'};
+const me=()=>S.users.find(u=>u.id===S.me);
+const ini=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const empty=t=>`<div class="empty">${t}</div>`;
+const CFG={events:{t:'Tədbirlər',f:[['title','Ad'],['when','Vaxt (məs. Mart 2027)'],['kind','Növ']]},
+ projects:{t:'Layihələr və müsabiqələr',f:[['title','Ad'],['when','Vaxt'],['kind','Növ'],['text','Təsvir','ta']]},
+ resources:{t:'Elektron resurslar',f:[['title','Ad'],['kind','Bölmə','sel'],['url','Keçid (https://…)']]}};
+const RK=['Təqdimatlar','Metodik vəsaitlər','Tədris materialları'];
+let edit=null;
+/* ===== Ümumi sayt ===== */
+const NAV=[['home','Ana səhifə'],['about','Haqqımızda'],['events','Xəbərlər və tədbirlər'],['projects','Layihələr və müsabiqələr'],['resources','Elektron resurslar'],['people','İştirakçı profilləri']];
+function pub(r,body){const u=me();return `<header class="top"><div class="wrap bar"><a class="logo" href="#home">Dost<b>Edu</b></a><nav class="m" aria-label="Bölmələr">${NAV.map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${n[1]}</a>`).join('')}</nav><button class="btn ic" data-a="theme" aria-label="Tema">◐</button><a class="btn p sm" href="#${u?'panel':'login'}">${u?'Panel':'Daxil ol'}</a></div></header><main>${body}</main><footer class="f"><div class="wrap">DostEdu – ${COL.az} və ${COL.kz} birgə platforması. Hər iki kollec müəllif və idarəedicidir.</div></footer>`}
+function evList(admin){const u=me();return S.events.length?`<div class="card" style="padding:0">${S.events.map(e=>{const on=u&&e.regs.includes(u.id);return `<div class="ev"><span class="m">${esc(e.when)}</span><span><b>${esc(e.title)}</b><br><span class="chip">${esc(e.kind)}</span><span class="chip w">${e.regs.length} iştirakçı</span></span><button class="btn sm ${on?'':'p'}" data-a="reg" data-id="${e.id}">${on?'Qeydiyyatı ləğv et':'Qeydiyyat'}</button></div>`}).join('')}</div>`:empty('Hələ tədbir yoxdur.')}
+const projCards=()=>S.projects.length?`<div class="g g3">${S.projects.map(p=>`<div class="card"><div class="eyebrow">${esc(p.when)} · ${esc(p.kind)}</div><h3 style="margin-top:6px">${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('')}</div>`:empty('Hələ layihə yoxdur.');
+const resCards=()=>`<div class="g g3">${RK.map(k=>{const l=S.resources.filter(r=>r.kind===k);return `<div class="card"><h3>${k}</h3>${l.length?l.map(r=>`<p><a href="${/^https?:\/\//.test(r.url)?esc(r.url):'#resources'}" target="_blank" rel="noopener">${esc(r.title)}</a></p>`).join(''):empty('Hələ material yoxdur.')}</div>`}).join('')}</div>`;
+const peopleCards=()=>`<div class="g g2">${S.users.map(u=>`<div class="card row" style="flex-wrap:nowrap"><div class="av">${esc(ini(u.name))}</div><div><h3 style="font-size:17px">${esc(u.name)}</h3><p>${ROLE[u.role]} · ${COL[u.college]}</p>${u.interests?`<div style="margin-top:8px">${u.interests.split(',').map(i=>`<span class="chip">${esc(i.trim())}</span>`).join('')}</div>`:''}</div></div>`).join('')}</div>`;
+const V={
+home:()=>pub('home',`<div class="wrap hero"><div class="eyebrow">Azərbaycan · Qazaxıstan</div><h1 style="margin-top:8px">İki kollec. Bir rəqəmsal məkan.</h1><p>Tələbə, müəllim və əməkdaşlar tədbirlər, layihələr və materiallar ətrafında bir yerdə birləşir.</p><div class="row"><a class="btn p" href="#register">Qeydiyyatdan keç</a><a class="btn" href="#events">Tədbirlərə bax</a></div></div><div class="wrap"><div class="g g4"><div class="card"><div class="stat">${S.events.length}</div>tədbir</div><div class="card"><div class="stat">${S.projects.length}</div>layihə</div><div class="card"><div class="stat">${S.resources.length}</div>resurs</div><div class="card"><div class="stat">${S.users.length}</div>iştirakçı</div></div></div><section class="s" style="margin-top:44px"><div class="wrap"><h2>Tezliklə</h2>${evList().split('<div class="ev">').slice(0,4).join('<div class="ev">')}</div></section>`),
+about:()=>pub('about',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Haqqımızda</div><h2>Platformanın məqsədi</h2><p class="lead">İki kollec arasında vahid rəqəmsal əməkdaşlıq mühiti yaratmaq, beynəlxalq əlaqələri genişləndirmək, təcrübə mübadiləsini və birgə fəaliyyətin davamlılığını təmin etmək.</p><div class="g g2"><div class="card"><h3>${COL.az}</h3><p>Platformanın təşəbbüskarı.</p></div><div class="card"><h3>${COL.kz}</h3><p>Tərəfdaş kollec.</p></div></div><div class="g g3" style="margin-top:14px">${['Ünsiyyət və əməkdaşlıq','Akademik əməkdaşlıq','Mədəniyyət və dostluq'].map(t=>`<div class="card"><h3 style="font-size:17px">${t}</h3></div>`).join('')}</div><p class="note">Platformanın idarə olunması, məlumatların qorunması, istifadəçi hüquqları və kontentə nəzarət qaydaları hər iki kollecin razılığı ilə müəyyən edilir.</p></div></section>`),
+events:()=>pub('events',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Xəbərlər və tədbirlər</div><h2>Tədbirlər</h2><p class="lead">Qeydiyyat üçün hesabla daxil olun.</p><input data-q placeholder="Tədbir axtar…" aria-label="Tədbir axtar" style="max-width:360px;margin-bottom:14px">${evList()}</div></section>`),
+projects:()=>pub('projects',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Birgə fəaliyyət</div><h2>Layihələr və müsabiqələr</h2><p class="lead">Hər iki kollecin tələbə və müəllimləri ortaq layihə hazırlayır və nəticələri paylaşır.</p>${projCards()}</div></section>`),
+resources:()=>pub('resources',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Akademik əməkdaşlıq</div><h2>Elektron resurslar</h2><p class="lead">Təqdimatlar, metodik vəsaitlər və tədris materialları. Admin panelindən əlavə olunur.</p>${resCards()}</div></section>`),
+people:()=>pub('people',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">İştirakçılar</div><h2>İştirakçı profilləri</h2><p class="lead">Tələbələr, müəllimlər və inzibati heyət.</p>${peopleCards()}<p class="note">Sonrakı mərhələdə: mesajlaşma, dost tapmaq, canlı görüşlər, rəqəmsal sertifikatlar.</p></div></section>`),
+login:()=>pub('',`<div class="wrap"><form class="form card" data-f="login"><h2 class="h2">Daxil ol</h2><label>E-poçt</label><input name="email" type="email" required autocomplete="email"><div class="row" style="margin-top:16px"><button class="btn p">Daxil ol</button><button type="button" class="btn" data-a="demo">Demo admin</button></div><p style="margin-top:14px">Hesabınız yoxdur? <a href="#register">Qeydiyyat</a></p><p class="note">Demo rejim: parol yoxdur, məlumat yalnız bu brauzerdə saxlanılır.</p></form></div>`),
+register:()=>pub('',`<div class="wrap"><form class="form card" data-f="reg"><h2 class="h2">Qeydiyyat</h2><label>Ad, soyad</label><input name="name" required><label>E-poçt</label><input name="email" type="email" required><label>Kollec</label><select name="college">${Object.entries(COL).map(c=>`<option value="${c[0]}">${c[1]}</option>`)}</select><label>Rol</label><select name="role"><option value="student">Tələbə</option><option value="teacher">Müəllim</option><option value="staff">İnzibati heyət</option></select><label>Maraqlar (vergüllə)</label><input name="interests"><button class="btn p" style="margin-top:18px">Profil yarat</button></form></div>`)};
+/* ===== Panel (Studio üslubu) ===== */
+const DOCK=[['panel','⌂','Panel'],['panel-events','▦','Tədbirlər'],['panel-projects','✦','Layihələr'],['panel-resources','☰','Resurslar'],['profile','☺','Profil']];
+const ADMIN=[['admin','◈','İdarəetmə'],['admin-events','▤','Tədbirləri idarə et'],['admin-projects','✎','Layihələri idarə et'],['admin-resources','⎘','Resursları idarə et'],['admin-look','◐','Görünüş']];
+function studio(r,title,body){const u=me(),it=DOCK.concat(u.role==='admin'?ADMIN:[]);return `<div class="studio" style="min-height:100vh"><main><div class="crumb">DostEdu / ${esc(title)}</div><h1 class="h2" style="font-size:28px;margin:0 0 18px">${esc(title)}</h1>${body}</main><nav class="dock" aria-label="Panel">${it.map(i=>`<a href="#${i[0]}" class="${r===i[0]?'on':''}" title="${i[2]}" aria-label="${i[2]}">${i[1]}</a>`).join('')}<a href="#home" title="Sayta qayıt" aria-label="Sayta qayıt">↗</a><button data-a="out" title="Çıxış" aria-label="Çıxış">⏻</button></nav></div>`}
+function crud(k){const c=CFG[k],o=edit&&edit.k===k?S[k].find(x=>x.id===edit.id)||{}:{};return `<div class="card"><h3>${edit&&edit.k===k?'Redaktə':'Yeni əlavə'}</h3><form data-f="crud" data-k="${k}">${c.f.map(f=>`<label>${f[1]}</label>${f[2]==='ta'?`<textarea name="${f[0]}" rows="3">${esc(o[f[0]])}</textarea>`:f[2]==='sel'?`<select name="${f[0]}">${RK.map(x=>`<option ${o[f[0]]===x?'selected':''}>${x}</option>`)}</select>`:`<input name="${f[0]}" value="${esc(o[f[0]])}" ${f[0]==='title'?'required':''}>`}`).join('')}<div class="row" style="margin-top:14px"><button class="btn p">Yadda saxla</button>${edit?'<button type="button" class="btn" data-a="cancel">Ləğv et</button>':''}</div></form></div><div class="card" style="margin-top:14px;overflow-x:auto"><table class="tbl"><tr><th>Ad</th><th>Vaxt/növ</th><th></th></tr>${S[k].map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.when||x.kind)}</td><td style="white-space:nowrap"><button class="btn sm" data-a="edit" data-k="${k}" data-id="${x.id}">Dəyiş</button> <button class="btn sm d" data-a="del" data-k="${k}" data-id="${x.id}">Sil</button></td></tr>`).join('')||'<tr><td colspan="3">Boşdur.</td></tr>'}</table></div>`}
+const P={
+panel:u=>studio('panel','Panel',`<p class="lead">Salam, ${esc(u.name)}. ${ROLE[u.role]} · ${COL[u.college]}.</p><div class="g g4"><div class="card"><div class="stat">${S.events.length}</div>tədbir</div><div class="card"><div class="stat">${S.events.filter(e=>e.regs.includes(u.id)).length}</div>qeydiyyatım</div><div class="card"><div class="stat">${S.projects.length}</div>layihə</div><div class="card"><div class="stat">${S.users.length}</div>iştirakçı</div></div><h3 style="margin:24px 0 10px">Qeydiyyatda olduğum tədbirlər</h3>${S.events.filter(e=>e.regs.includes(u.id)).map(e=>`<div class="card" style="margin-bottom:8px"><b>${esc(e.title)}</b><br>${esc(e.when)}</div>`).join('')||empty('Hələ qeydiyyat yoxdur. <a href="#events">Tədbirlərə bax</a>')}`),
+'panel-events':u=>studio('panel-events','Tədbirlər',evList()),'panel-projects':u=>studio('panel-projects','Layihələr və müsabiqələr',projCards()),'panel-resources':u=>studio('panel-resources','Elektron resurslar',resCards()),
+profile:u=>studio('profile','Profil',`<form class="card" data-f="prof" style="max-width:480px"><label>Ad, soyad</label><input name="name" value="${esc(u.name)}" required><label>Kollec</label><select name="college">${Object.entries(COL).map(c=>`<option value="${c[0]}" ${u.college===c[0]?'selected':''}>${c[1]}</option>`)}</select><label>Maraqlar (vergüllə)</label><input name="interests" value="${esc(u.interests)}"><button class="btn p" style="margin-top:16px">Yadda saxla</button></form>`),
+admin:u=>studio('admin','İdarəetmə',`<div class="g g2"><div class="card"><h3>İştirakçılar (${S.users.length})</h3><table class="tbl">${S.users.map(x=>`<tr><td>${esc(x.name)}<br><span style="color:var(--muted)">${esc(x.email)}</span></td><td>${ROLE[x.role]}</td><td>${x.id==='u0'?'':`<button class="btn sm d" data-a="udel" data-id="${x.id}">Sil</button>`}</td></tr>`).join('')}</table></div><div class="card"><h3>Qeydiyyat statistikası</h3>${S.events.map(e=>`<p>${esc(e.title)}: <b>${e.regs.length}</b></p>`).join('')||empty('Tədbir yoxdur.')}</div></div>`),
+'admin-events':u=>studio('admin-events','Tədbirlər',crud('events')),'admin-projects':u=>studio('admin-projects','Layihələr',crud('projects')),'admin-resources':u=>studio('admin-resources','Resurslar',crud('resources')),
+'admin-look':u=>studio('admin-look','Görünüş',`<div class="card" style="max-width:480px"><h3>Əsas rəng</h3><div class="row" style="margin:12px 0">${Object.entries(PRE).map(p=>`<button class="sw ${S.ui.p===p[0]?'on':''}" style="background:${p[1][1]}" data-a="pre" data-id="${p[0]}" title="${p[1][0]}" aria-label="${p[1][0]}"></button>`).join('')}</div><h3>Rejim</h3><div class="row" style="margin-top:10px">${[['light','Açıq (ağ)'],['dark','Tünd']].map(m=>`<button class="btn sm ${(S.ui.t||'light')===m[0]?'p':''}" data-a="mode" data-id="${m[0]}">${m[1]}</button>`).join('')}</div></div>`)};
+/* ===== Marşrut ===== */
+function render(){theme();let r=location.hash.slice(1)||'home';const u=me();
+ if(r==='panel'||r==='profile'||r.startsWith('panel-')||r.startsWith('admin')){if(!u){location.hash='login';return}if(r.startsWith('admin')&&u.role!=='admin'){location.hash='panel';return}$('#app').innerHTML=(P[r]||P.panel)(u)}
+ else $('#app').innerHTML=(V[r]||V.home)();
+ scrollTo(0,0)}
+const $=s=>document.querySelector(s);
+document.addEventListener('input',e=>{if(e.target.dataset.q===undefined)return;const q=e.target.value.toLowerCase();document.querySelectorAll('.ev').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')});
+addEventListener('hashchange',()=>{edit=null;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k,u=me();
+ if(a==='theme'){S.ui.t=dark()?'light':'dark'}
+ else if(a==='mode')S.ui.t=id;else if(a==='udel'){if(confirm('İştirakçı silinsin?')){S.users=S.users.filter(x=>x.id!==id);S.events.forEach(e=>e.regs=e.regs.filter(x=>x!==id))}}else if(a==='pre')S.ui.p=id;
+ else if(a==='demo')S.me='u0';
+ else if(a==='out'){S.me=null;location.hash='home'}
+ else if(a==='reg'){if(!u){location.hash='login';return}const ev=S.events.find(x=>x.id===id);ev.regs=ev.regs.includes(u.id)?ev.regs.filter(x=>x!==u.id):[...ev.regs,u.id]}
+ else if(a==='edit')edit={k,id};else if(a==='cancel')edit=null;
+ else if(a==='del'){if(confirm('Silinsin?'))db.del(k,id)}
+ save();if(a==='demo'){location.hash='panel'}render()});
+document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),u=me();
+ if(f==='login'){const x=S.users.find(x=>x.email.toLowerCase()===d.email.trim().toLowerCase());if(!x){alert('Bu e-poçtla hesab tapılmadı. Qeydiyyatdan keçin.');return}S.me=x.id;save();location.hash='panel';return}
+ if(f==='reg'){if(S.users.some(x=>x.email.toLowerCase()===d.email.trim().toLowerCase())){alert('Bu e-poçt artıq qeydiyyatdadır.');return}const id='u'+Date.now().toString(36);S.users.push({id,...d,email:d.email.trim()});S.me=id;save();location.hash='panel';return}
+ if(f==='prof'){Object.assign(u,d)}
+ if(f==='crud'){const k=e.target.dataset.k;edit&&edit.k===k?db.upd(k,edit.id,d):db.add(k,d);edit=null}
+ save();render()});
+render();
+</script>
 </body>
 </html>
