@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DostEdu – Azərbaycan və Qazaxıstan kollecləri üçün rəqəmsal məkan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F7FA;--surface:#FFFFFF;--ink:#14233B;--muted:#556277;--line:#D9E0EA;
+  --az:#B3294A;--kz:#1B86C2;--gold:#D99A0B;--onaccent:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0E1928;--surface:#16253B;--ink:#EAF0F8;--muted:#9FB0C6;--line:#2A3B55;--az:#E8708A;--kz:#5BB8EC;--gold:#F0C04A;--onaccent:#0E1928}
+}
+:root[data-theme="dark"]{--bg:#0E1928;--surface:#16253B;--ink:#EAF0F8;--muted:#9FB0C6;--line:#2A3B55;--az:#E8708A;--kz:#5BB8EC;--gold:#F0C04A;--onaccent:#0E1928}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+/* nav */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;height:56px}
+.logo{font:800 20px "Bricolage Grotesque",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.logo span{color:var(--az)}.logo b{color:var(--kz);font-weight:800}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav::-webkit-scrollbar{display:none}
+nav a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;color:var(--muted);white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{padding:44px 0 36px}
+.hero h1{font-size:clamp(34px,8vw,60px);font-weight:800;max-width:14ch;letter-spacing:-.02em}
+.hero p{max-width:52ch;color:var(--muted);font-size:19px;margin:18px 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font:700 16px "Source Sans 3",system-ui,sans-serif;text-decoration:none;border:2px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg)}
+.bridge{width:100%;height:auto;margin-top:34px;display:block}
+.bridge .az{fill:var(--az)}.bridge .kz{fill:var(--kz)}
+.bridge .arc{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.8s .3s ease-out forwards}
+.bridge .water{stroke:var(--line);stroke-width:2;fill:none}
+.bridge text{font:700 15px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--ink)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.bridge .arc{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+
+/* sections */
+section{padding:48px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(26px,5vw,36px);font-weight:800;margin-bottom:10px}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 26px}
+.two{display:grid;gap:16px}
+@media (min-width:720px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}}
+.three{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card.az{border-left:6px solid var(--az)}
+.card.kz{border-left:6px solid var(--kz)}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted)}
+.note{margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--surface);border:1px dashed var(--gold)}
+
+/* events */
+.events{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.events li{display:grid;grid-template-columns:84px 1fr;gap:6px 16px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.events li:last-child{border-bottom:0}
+.events .m{font:700 17px "Bricolage Grotesque",system-ui,sans-serif;color:var(--az)}
+.events .t{font-weight:600}
+.tag{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+
+/* projects */
+.proj{border-top:4px solid var(--kz)}
+.proj:nth-child(2){border-top-color:var(--az)}
+.proj:nth-child(3){border-top-color:var(--gold)}
+.proj .when{font-weight:600;color:var(--muted);font-size:15px;margin-bottom:6px}
+
+/* resources */
+.empty{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);font-size:15px;margin-top:12px}
+.empty button{margin-top:10px;padding:8px 14px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px "Source Sans 3",system-ui,sans-serif;cursor:pointer}
+
+/* profiles */
+.person{display:flex;gap:14px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;background:var(--kz);color:var(--onaccent);display:grid;place-items:center;font:800 20px "Bricolage Grotesque",system-ui,sans-serif;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{padding:3px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.badge{font-size:14px;color:var(--muted);margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:28px 0 36px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#ana" aria-label="DostEdu ana səhifə"><span>Dost</span><b>Edu</b></a>
+    <nav aria-label="Əsas bölmələr">
+      <a href="#ana">Ana səhifə</a>
+      <a href="#haqqimizda">Haqqımızda</a>
+      <a href="#tedbirler">Xəbərlər və tədbirlər</a>
+      <a href="#layiheler">Layihələr və müsabiqələr</a>
+      <a href="#resurslar">Elektron resurslar</a>
+      <a href="#profiller">İştirakçı profilləri</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- 1. Ana səhifə -->
+<div class="wrap hero" id="ana">
+  <h1>İki kollec. Bir rəqəmsal məkan.</h1>
+  <p>DostEdu Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin tələbə, müəllim və əməkdaşlarını tədbirlər, layihələr və materiallar ətrafında bir yerə toplayır.</p>
+  <div class="btns">
+    <a class="btn main" href="#profiller">Qeydiyyatdan keç</a>
+    <a class="btn" href="#tedbirler">Tədbirlərə bax</a>
+  </div>
+  <svg class="bridge" viewBox="0 0 360 150" role="img" aria-label="Azərbaycan və Qazaxıstan kolleclərini birləşdirən körpü">
+    <rect class="az" x="0" y="96" width="92" height="30" rx="6"/>
+    <rect class="kz" x="268" y="96" width="92" height="30" rx="6"/>
+    <path class="arc" d="M60 96 Q180 -22 300 96"/>
+    <path class="water" d="M0 138h360"/>
+    <text x="8" y="118" style="fill:#fff">Azərbaycan</text>
+    <text x="276" y="118" style="fill:#fff">Qazaxıstan</text>
+  </svg>
+</div>
+
+<!-- 2. Haqqımızda -->
+<section id="haqqimizda"><div class="wrap">
+  <h2>Haqqımızda</h2>
+  <p class="lead">Platforma iki kollec arasında təcrübə mübadiləsini, birgə layihələri və mədəni dostluğu davamlı etmək üçün yaradılır. Kompüter və mobil cihazdan açılır.</p>
+  <div class="two">
+    <div class="card az"><h3>Azərbaycan Dövlət Pedaqoji Kolleci</h3><p>İnformasiya Texnologiyaları və Sosial Xidmətlər şöbəsi platformanın təşəbbüskarıdır.</p></div>
+    <div class="card kz"><h3>J.K. Bukenov adına Qaraqanda kolleci</h3><p>Memorandum çərçivəsində əməkdaşlıq edən tərəfdaş kollec.</p></div>
+  </div>
+  <p class="note">DostEdu-nun müəllifi və idarəedicisi hər iki kollecdir. Məlumatların qorunması, istifadəçi hüquqları və kontentə nəzarət qaydaları birgə razılaşdırılır.</p>
+</div></section>
+
+<!-- 3. Xəbərlər və tədbirlər -->
+<section id="tedbirler"><div class="wrap">
+  <h2>Xəbərlər və tədbirlər</h2>
+  <p class="lead">2027-ci il planından yaxınlaşan tədbirlər. Tarixlər tərəflərin razılığı ilə dəqiqləşdirilir.</p>
+  <ul class="events">
+    <li><span class="m">Yanvar</span><span><span class="t">Rəqəmsal gələcək: süni intellekt və təhsil</span><br><span class="tag">Onlayn seminar</span></span></li>
+    <li><span class="m">Fevral</span><span><span class="t">Müasir sosial işçinin peşə kompetensiyaları</span><br><span class="tag">Ustad dərsi</span></span></li>
+    <li><span class="m">Mart</span><span><span class="t">Azərbaycan və Qazaxıstan: ortaq dəyərlər, ortaq gələcək</span><br><span class="tag">Beynəlxalq tələbə görüşü</span></span></li>
+    <li><span class="m">İyun</span><span><span class="t">Sosial iş və rəqəmsal texnologiyalar</span><br><span class="tag">Beynəlxalq dəyirmi masa</span></span></li>
+    <li><span class="m">Dekabr</span><span><span class="t">Beynəlxalq əməkdaşlığın nəticələri və perspektivləri</span><br><span class="tag">Yekun görüş</span></span></li>
+  </ul>
+</div></section>
+
+<!-- 4. Layihələr və müsabiqələr -->
+<section id="layiheler"><div class="wrap">
+  <h2>Layihələr və müsabiqələr</h2>
+  <p class="lead">İki kollecin tələbə və müəllimləri birgə layihə hazırlayır, təqdim edir və nəticələri paylaşır.</p>
+  <div class="three">
+    <div class="card proj"><div class="when">Aprel · Birgə layihə təqdimatı</div><h3>Rəqəmsal körpü</h3><p>İT tələbələrinin rəqəmsal layihə və innovativ ideyaları.</p></div>
+    <div class="card proj"><div class="when">May · Birgə sosial layihə</div><h3>Bir ürək – iki ölkə</h3><p>Sosial həssas qruplara dəstək və könüllülük təşəbbüsləri.</p></div>
+    <div class="card proj"><div class="when">İyul · Birgə media layihəsi</div><h3>Gənclər sülh və dostluq naminə</h3><p>Mədəniyyətlərarası dialoq mövzusunda tələbə videoçarxları.</p></div>
+  </div>
+  <div class="btns" style="margin-top:22px"><button class="btn main" type="button">Layihə təqdim et</button></div>
+</div></section>
+
+<!-- 5. Elektron resurslar -->
+<section id="resurslar"><div class="wrap">
+  <h2>Elektron resurslar</h2>
+  <p class="lead">Tədris materialları, təqdimatlar və metodik vəsaitlər bir yerdə.</p>
+  <div class="three">
+    <div class="card"><h3>Təqdimatlar</h3><div class="empty">Hələ material yoxdur.<br><button type="button">İlk təqdimatı yüklə</button></div></div>
+    <div class="card"><h3>Metodik vəsaitlər</h3><div class="empty">Hələ material yoxdur.<br><button type="button">Vəsait əlavə et</button></div></div>
+    <div class="card"><h3>Tədris materialları</h3><div class="empty">Hələ material yoxdur.<br><button type="button">Material paylaş</button></div></div>
+  </div>
+</div></section>
+
+<!-- 6. İştirakçı profilləri -->
+<section id="profiller"><div class="wrap">
+  <h2>İştirakçı profilləri</h2>
+  <p class="lead">Qeydiyyatdan keçən hər kəs şəxsi profil yaradır. Tələbələr, müəllimlər və inzibati heyət üçün ayrı bölmələr var.</p>
+  <div class="two">
+    <div class="card">
+      <div class="badge">Profil nümunəsi</div>
+      <div class="person"><div class="av" aria-hidden="true">AB</div><div><h3>Ad Soyad</h3><p>Tələbə · Azərbaycan Dövlət Pedaqoji Kolleci</p></div></div>
+      <div class="chips"><span>Süni intellekt</span><span>Sosial layihələr</span><span>Videoçarx</span></div>
+    </div>
+    <div class="card">
+      <h3>Bölmələr</h3>
+      <p>Tələbələr · Müəllimlər · İnzibati heyət</p>
+      <div class="btns" style="margin-top:16px"><button class="btn main" type="button">Profil yarat</button></div>
+    </div>
+  </div>
+  <p class="note">Növbəti mərhələdə: mesajlaşma, dost tapmaq, canlı görüşlər və rəqəmsal sertifikatlar.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">DostEdu – Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kollecinin birgə platforması. Bu, maketdir.</div></footer>
+</body>
+</html>
