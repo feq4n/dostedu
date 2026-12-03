@@ -28,3 +28,11 @@ Brauzerdə (Playwright) yoxlanıb: 29 funksional test və 7 səhifədə mobil/ma
 - `favicon.svg` yox idi (404), əlavə edildi. `noscript` mesajı əlavə edildi.
 - Hərəkət: `prefers-reduced-motion` skeleton və kart keçidlərini də söndürür.
 - Dəyişməyənlər: `db` obyekti, `seed()`, localStorage məntiqi, rollar, marşrutlar.
+
+## RTF konsepsiyasına uyğunlaşdırma
+
+- Yeni bölmə: "Mədəniyyət və dostluq" (#culture), naviqasiya və footer-ə əlavə olundu.
+- Layihələr: iştirakçı layihə təklif edir (koordinator təsdiqinədək gizli), "Qoşul/Çıx", iştirakçı sayı; koordinator "İdarəetmə → Layihələr"də təsdiq/rədd edir.
+- Haqqımızda: 5 icra mərhələsi, idarəetmə qaydaları (birgə idarəetmə, məlumatların qorunması, kontentə nəzarət).
+- Tədbirlər: profil maraqlarına uyğun tədbirdə "Maraqlarınıza uyğun" nişanı.
+- İdarəetmə: tədbir iştirak statistikasını CSV kimi yükləmə (kolleclər üzrə).

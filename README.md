@@ -10,3 +10,5 @@ Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kollecin
 - Supabase hələ qurulmayıb. `db` obyekti, `seed()` və `localStorage` blokları sonradan Supabase servisləri ilə əvəz olunacaq.
 
 - Fayllar: `index.html`, `favicon.svg`, `manifest.webmanifest`, `DESIGN_NOTES.md`.
+- Supabase qurması və RTF üzrə status: `SUPABASE_HANDOFF.md` (AI üçün təlimat); konsepsiya: `DostEdu_platformasi.rtf`.
+- Dil seçimi: başlıqdakı AZ / ҚАЗ / EN seçimi (S.ui.lang). Tərcümələr `DT` cədvəlindədir (sətir: az|kk|en); yeni mətn üçün sətir əlavə edin. Tədbir/xəbər/layihə kimi kontent tərcümə olunmur.
