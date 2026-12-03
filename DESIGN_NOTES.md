@@ -8,7 +8,7 @@ Sosial İş (`src/index.css`, `DESIGN_NOTES.md`) ilə eyni dizayn sistemi.
 - Tema: Açıq / Tünd / Sistem; səhifə açılarkən işıq/tünd yanıb-sönməsin deyə `<head>`-də ilkin skript; `theme-color` avtomatik yenilənir.
 - Skeleton (`.skeleton`) sinfi hazırdır, Supabase yükləmə vəziyyətləri üçün.
 - Düzəlişlər: `<select>` seçimlərində artıq vergül, qeydiyyatdan sonra `friends` yoxluğundan səhifənin qırılması, formadan gələn əlavə sahələrin (`role` və s.) qəbulu.
-- Supabase, marşrutlama, rollar və məlumat məntiqi dəyişməyib.
+- Supabase qatı əlavə olundu (UI, marşrutlar, rollar dəyişməyib); yükləmə zamanı `.skeleton` göstərilir, xətalarda Azərbaycan dilində `toast`.
 
 ## UI/UX Pro Max təkmilləşdirmələri
 

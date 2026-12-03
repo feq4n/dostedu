@@ -27,10 +27,13 @@ Bu faylı oxuyan AI: məqsəd `index.html` saytını **dizaynı və davranışı
 | Sonrakı mərhələ | Mesajlaşma, dost tapmaq, rəqəmsal sertifikat artıq var |
 | Birgə bəyanat | Haqqımızda-da mətn kimi; icra mərhələləri və idarəetmə qaydaları göstərilir |
 | Çoxdillilik (əlavə) | AZ / ҚАЗ / EN, `DT` cədvəli |
+| Supabase (kod və sxem) | `supabase/schema.sql` (cədvəllər, RLS, triggerlər, seed); `index.html`-də `SB_URL`/`SB_KEY` doludursa Supabase rejimi, boşdursa demo rejim. RLS Postgres-də 2 istifadəçi ilə yoxlanıb (rol dəyişmə, başqasının mesajı, təsdiqsiz layihə, admin əməliyyatları) |
+| Real giriş | E-poçt + birdəfəlik link (`signInWithOtp`, PKCE); `shouldCreateUser:false` girişdə, qeydiyyatda profil sahələri `user_metadata` ilə triggerə ötürülür; demo düymələri Supabase rejimində gizlədilir |
+| Fəaliyyət jurnalı | Server tərəfində `audit_trg` ilə yazılır, yalnız admin oxuyur |
 
 ### Edilməyib (növbəti işlər)
-1. **Supabase**: real verilənlər bazası, autentifikasiya, RLS (bu fayl bunun üçündür).
-2. **Real giriş**: hazırda parolsuz demo giriş (yalnız e-poçtla). Real parol/OTP + e-poçt təsdiqi lazımdır.
+1. **Supabase layihəsinin özü**: layihə yaradılmalı, `supabase/schema.sql` işə salınmalı, açarlar `index.html`-ə yazılmalı, ilk admin təyin olunmalıdır (README → "Supabase qurulumu"). Bu AI mühitində layihə yaradıla bilmədiyi üçün canlı bazada test edilməyib; yalnız lokal Postgres + saxta müştəri ilə yoxlanıb.
+2. **Brauzerdə real test**: iki fərqli brauzerlə (bölmə 7) canlı layihədə yoxlanmalıdır. Giriş linki üçün Authentication → URL Configuration-da sayt ünvanı əlavə edilməlidir.
 3. **Canlı görüşlər**: RTF-də "sonrakı mərhələ"; tədbirə görüş linki sahəsi və ya video əlaqə yoxdur.
 4. **Digər təhsil müəssisələrinin qoşulması**: yalnız iki kollec (`COL` sabiti) var; `colleges` cədvəli ilə genişlənməlidir.
 5. **Kontentin çoxdilliliyi**: tədbir/xəbər/layihə adları tək dildədir.

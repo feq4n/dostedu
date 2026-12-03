@@ -149,27 +149,74 @@ header.top .wrap,.strip .wrap{max-width:1200px}
 <noscript><p style="padding:24px;font:600 16px Manrope,sans-serif">Bu sayt işləmək üçün JavaScript tələb edir.</p></noscript>
 <div id="app"></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-/* ===== Məlumat qatı: indi brauzerdə (localStorage). Supabase-ə keçəndə yalnız bu blok əvəz olunur. ===== */
+/* ===== Məlumat qatı: Supabase (SB_URL və SB_KEY doludursa), əks halda demo rejim (localStorage). ===== */
+const SB_URL='',SB_KEY='';/* Supabase → Project Settings → API: Project URL və anon/publishable açar. service_role bura YAZILMASIN. */
+const SB=SB_URL&&SB_KEY&&window.supabase?supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}}):null;
+const blank=()=>({me:null,ui:{t:'light',p:'green'},users:[],events:[],projects:[],resources:[],news:[],awards:[],msgs:[],audit:[]});
 const seed=()=>({me:null,ui:{t:'light',p:'green'},
  users:[{id:'u0',name:'Demo Admin',email:'admin@dostedu.demo',college:'az',role:'admin',interests:'Platforma idarəçiliyi'}],
  events:[['Yanvar 2027','Rəqəmsal gələcək: süni intellekt və təhsil','Onlayn seminar'],['Fevral 2027','Müasir sosial işçinin peşə kompetensiyaları','Ustad dərsi'],['Mart 2027','Azərbaycan və Qazaxıstan: ortaq dəyərlər, ortaq gələcək','Beynəlxalq tələbə görüşü'],['İyun 2027','Sosial iş və rəqəmsal texnologiyalar','Dəyirmi masa'],['Dekabr 2027','Beynəlxalq əməkdaşlığın nəticələri və perspektivləri','Yekun görüş']].map((e,i)=>({id:'e'+i,when:e[0],title:e[1],kind:e[2],regs:[]})),
  projects:[['Aprel 2027','Rəqəmsal körpü','Birgə layihə','İT tələbələrinin rəqəmsal layihə və innovativ ideyaları.'],['May 2027','Bir ürək – iki ölkə','Sosial layihə','Sosial həssas qruplara dəstək və könüllülük təşəbbüsləri.'],['İyul 2027','Gənclər sülh və dostluq naminə','Media layihəsi','Mədəniyyətlərarası dialoq mövzusunda tələbə videoçarxları.']].map((p,i)=>({id:'p'+i,when:p[0],title:p[1],kind:p[2],text:p[3]})),
  resources:[]});
-let S;try{S=JSON.parse(localStorage.getItem('dostedu')||'null')}catch(e){}S=S||seed();
-const save=()=>{try{localStorage.setItem('dostedu',JSON.stringify(S))}catch(e){}};
+let S;if(SB){S=blank();try{Object.assign(S.ui,JSON.parse(localStorage.getItem('dostedu-ui')||'null')||{})}catch(e){}}else{try{S=JSON.parse(localStorage.getItem('dostedu')||'null')}catch(e){}S=S||seed()}
+const save=()=>{try{if(SB){const{banner,...u}=S.ui;localStorage.setItem('dostedu-ui',JSON.stringify(u))}else localStorage.setItem('dostedu',JSON.stringify(S))}catch(e){}};
 const db={add(k,o){o.id=k[0]+Date.now().toString(36);if(k==='events')o.regs=[];S[k].push(o);save()},
  upd(k,id,o){Object.assign(S[k].find(x=>x.id===id),o);save()},del(k,id){S[k]=S[k].filter(x=>x.id!==id);save()}};
 const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/>',award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',shield:'<path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/>',news:'<path d="M5 4h11v16H7a2 2 0 0 1-2-2z"/><path d="M16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',look:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',system:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',ext:'<path d="M7 17 17 7M8 7h9v9"/>',out:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 16l4-4-4-4M20 12H9"/>',check:'<path d="m4 12.5 5 5L20 6.5"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const ic=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.setAttribute('aria-hidden','true');d.innerHTML=ic('check')+'<span></span>';d.lastChild.textContent=t;document.body.append(d);const l=document.getElementById('live');if(l){l.textContent='';setTimeout(()=>l.textContent=t,30)}setTimeout(()=>d.remove(),2400)};
-const LB={events:'Tədbir',projects:'Layihə',resources:'Resurs',news:'Xəbər',awards:'Sertifikat',users:'İstifadəçi'};
-const log=(a,k,t)=>{S.audit.unshift({at:new Date().toLocaleString('az'),who:(me()||{}).name||'—',a,k:LB[k]||k,t:t||''});S.audit=S.audit.slice(0,300);save()};
+const LB={events:'Tədbir',projects:'Layihə',resources:'Resurs',news:'Xəbər',awards:'Sertifikat',users:'İstifadəçi',profiles:'İstifadəçi',settings:'sayt'};
+const log=(a,k,t)=>{if(SB)return;S.audit.unshift({at:new Date().toLocaleString('az'),who:(me()||{}).name||'—',a,k:LB[k]||k,t:t||''});S.audit=S.audit.slice(0,300);save()};
 S.news=S.news||[];S.awards=S.awards||[];S.msgs=S.msgs||[];S.audit=S.audit||[];S.ui.banner=S.ui.banner||'';
-if(!S.v2){S.v2=1;S.news=S.news.concat([['Dekabr 2026','DostEdu platforması istifadəyə verilir','İki kollecin birgə rəqəmsal məkanı ilk bölmələrlə fəaliyyətə başlayır.'],['Dekabr 2026','Qeydiyyat açıqdır','Tələbə, müəllim və əməkdaşlar profil yaradıb tədbirlərə qoşula bilər.'],['Yanvar 2027','Birgə bəyanat hazırlanır','Hər iki kollecin rəhbərliyinin iştirakı ilə DostEdu-nun yaradılması haqqında bəyanat təqdim olunacaq.']].map((n,i)=>({id:'n'+i,when:n[0],title:n[1],text:n[2]})));
+if(!SB){if(!S.v2){S.v2=1;S.news=S.news.concat([['Dekabr 2026','DostEdu platforması istifadəyə verilir','İki kollecin birgə rəqəmsal məkanı ilk bölmələrlə fəaliyyətə başlayır.'],['Dekabr 2026','Qeydiyyat açıqdır','Tələbə, müəllim və əməkdaşlar profil yaradıb tədbirlərə qoşula bilər.'],['Yanvar 2027','Birgə bəyanat hazırlanır','Hər iki kollecin rəhbərliyinin iştirakı ilə DostEdu-nun yaradılması haqqında bəyanat təqdim olunacaq.']].map((n,i)=>({id:'n'+i,when:n[0],title:n[1],text:n[2]})));
  if(!S.users.some(x=>x.role==='coordinator'))S.users.push({id:'c1',name:'Azərbaycan koordinatoru',email:'koord.az@dostedu.demo',college:'az',role:'coordinator',interests:'Tədbirlərin təşkili'},{id:'c2',name:'Qaraqanda koordinatoru',email:'koord.kz@dostedu.demo',college:'kz',role:'coordinator',interests:'Tədbirlərin təşkili'})}
-S.users.forEach(x=>x.friends=x.friends||[]);save();
+S.users.forEach(x=>x.friends=x.friends||[]);save()}
 ['add','upd','del'].forEach(n=>{const f=db[n];db[n]=(...a)=>{const t=n==='del'?(S[a[0]].find(x=>x.id===a[1])||{}).title:(a[n==='add'?1:2]||{}).title;const r=f(...a);log({add:'Əlavə',upd:'Dəyişiklik',del:'Silinmə'}[n],a[0],t);return r}});
+/* --- Supabase qatı --- */
+let READY=!SB;
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)});
+const bg=p=>Promise.resolve(p).then(r=>{if(r&&r.error)throw r.error}).catch(err=>{console.error(err);toast('Xəta: əməliyyat yadda saxlanılmadı');load().then(render)});
+const COLM={when:'when_text',text:'body',who:'user_id'},NOROW=['id','regs','mem','by','st'];
+const TBL={events:'events',projects:'projects',resources:'resources',news:'news',awards:'awards'};
+const toRow=(k,o)=>{const r={};for(const x in o)if(!NOROW.includes(x))r[COLM[x]||x]=o[x];return r};
+const fmt=s=>new Date(s).toLocaleString('az');
+async function load(){
+  const g=t=>sb.from(t).select('*').then(r=>{if(r.error)throw r.error;return r.data||[]}),o=(a,b)=>(a.seq||0)-(b.seq||0);
+  const [pr,fr,ev,rg,pj,pm,rs,nw,aw,ms,st,au]=await Promise.all(['profiles','friendships','events','event_regs','projects','project_members','resources','news','awards','messages','settings','audit_log'].map(g));
+  const by=(l,k,v)=>l.filter(x=>x[k]).reduce((m,x)=>((m[x[k]]=m[x[k]]||[]).push(x[v]),m),{}),F=by(fr,'a','b'),R=by(rg,'event_id','user_id'),M=by(pm,'project_id','user_id');
+  S.users=pr.map(x=>({id:x.id,name:x.name,email:x.email,college:x.college,role:x.role,interests:x.interests||'',friends:F[x.id]||[]}));
+  S.events=ev.sort(o).map(x=>({id:x.id,when:x.when_text||'',title:x.title,kind:x.kind||'',regs:R[x.id]||[]}));
+  S.projects=pj.sort(o).map(x=>({id:x.id,when:x.when_text||'',title:x.title,kind:x.kind||'',text:x.body||'',by:x.created_by,mem:M[x.id]||[],...(x.status==='pending'?{st:'pending'}:{})}));
+  S.resources=rs.sort(o).map(x=>({id:x.id,title:x.title,kind:x.kind,url:x.url||''}));
+  S.news=nw.sort(o).map(x=>({id:x.id,when:x.when_text||'',title:x.title,text:x.body||''}));
+  S.awards=aw.sort(o).map(x=>({id:x.id,title:x.title,who:x.user_id,when:x.when_text||''}));
+  S.msgs=ms.sort((a,b)=>a.created_at<b.created_at?-1:1).map(x=>({id:x.id,from:x.from_id,to:x.to_id,text:x.body,at:fmt(x.created_at),read:x.read}));
+  S.ui.banner=(st.find(x=>x.key==='banner')||{}).value||'';
+  S.audit=au.sort((a,b)=>b.id-a.id).slice(0,300).map(x=>({at:fmt(x.at),who:(S.users.find(u=>u.id===x.who)||{}).name||'—',a:x.action,k:LB[x.kind]||x.kind,t:x.title||''}));
+}
+if(SB){
+  const sb=SB;window.sb=sb;
+  db.add=(k,o)=>{o.id=uuid();if(k==='events')o.regs=[];S[k].push(o);const r=toRow(k,o);r.id=o.id;
+    if(k==='projects'){r.status=o.st==='pending'?'pending':'approved';r.created_by=o.by||(me()||{}).id}
+    bg(sb.from(TBL[k]).insert(r).then(x=>{if(!x.error&&k==='projects'&&o.mem&&o.mem.length)return sb.from('project_members').insert(o.mem.map(u=>({project_id:o.id,user_id:u})));return x}))};
+  db.upd=(k,id,o)=>{Object.assign(S[k].find(x=>x.id===id),o);bg(sb.from(TBL[k]).update(toRow(k,o)).eq('id',id))};
+  db.del=(k,id)=>{S[k]=S[k].filter(x=>x.id!==id);bg(sb.from(TBL[k]).delete().eq('id',id))};
+  const home=()=>/^#?(login|register)?$/.test(location.hash);
+  async function boot(){
+    $('#app').innerHTML='<div class="wrap"><div class="skeleton" style="height:260px;margin:48px 0"></div></div>';theme();
+    try{const{data}=await sb.auth.getSession();S.me=data.session?data.session.user.id:null;await load()}catch(e){console.error(e);toast('Xəta: məlumat yüklənmədi')}
+    READY=true;render();
+    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&(s&&s.user.id)===S.me)return;if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){S.me=s?s.user.id:null;load().then(()=>{if(S.me&&home())location.hash='panel';else render()}).catch(e=>{console.error(e);render()})}})}
+  window.sbAuth=async(form,f,d)=>{
+    const email=d.email.trim(),opt={emailRedirectTo:location.origin+location.pathname};
+    if(f==='login')opt.shouldCreateUser=false;else opt.data={name:String(d.name||'').trim(),college:COL[d.college]?d.college:'az',role:['student','teacher','staff'].includes(d.role)?d.role:'student',interests:String(d.interests||'').trim()};
+    const{error}=await sb.auth.signInWithOtp({email,options:opt});
+    if(error){ferr(form,/signups? not allowed|not found/i.test(error.message)?'Bu e-poçtla hesab tapılmadı. Qeydiyyatdan keçin.':'Xəta: giriş linki göndərilmədi. Bir az sonra yenidən yoxlayın.','email');return}
+    form.innerHTML='<h2 class="h2">E-poçtunuzu yoxlayın</h2><p>Giriş linki bu ünvana göndərildi: <b></b></p><p class="note">Linkə basdıqdan sonra avtomatik daxil olacaqsınız.</p>';form.querySelector('b').textContent=email;tr()};
+  window.boot=boot;
+}
 const MARK='<svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="16" r="9" fill="none" stroke="var(--brand)" stroke-width="3"/></svg>';
 const LOGO=`<a class="logo" href="#home" aria-label="DostEdu – ana səhifə">${MARK}<span>Dost<b>Edu</b></span></a>`;
 const TM=[['light','sun','Açıq'],['dark','moon','Tünd'],['system','system','Sistem']];
@@ -209,7 +256,7 @@ events:()=>pub('events',`<section class="s" style="border:0"><div class="wrap"><
 projects:()=>pub('projects',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Birgə fəaliyyət</div><h2>Layihələr və müsabiqələr</h2><p class="lead">Hər iki kollecin tələbə və müəllimləri ortaq layihə hazırlayır və nəticələri paylaşır.</p>${projCards()}${me()?propForm():'<p class="note"><a href="#login">Daxil olun</a> və öz layihənizi təklif edin.</p>'}</div></section>`),
 resources:()=>pub('resources',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Akademik əməkdaşlıq</div><h2>Elektron resurslar</h2><p class="lead">Təqdimatlar, metodik vəsaitlər və tədris materialları. Admin panelindən əlavə olunur.</p>${resCards()}</div></section>`),
 people:()=>pub('people',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">İştirakçılar</div><h2>İştirakçı profilləri</h2><p class="lead">Tələbələr, müəllimlər və inzibati heyət.</p>${peopleCards()}<p class="note">Sonrakı mərhələdə: mesajlaşma, dost tapmaq, canlı görüşlər, rəqəmsal sertifikatlar.</p></div></section>`),
-login:()=>pub('',`<div class="wrap"><form class="form card" data-f="login"><h2 class="h2">Daxil ol</h2><label>E-poçt</label><input name="email" type="email" required autocomplete="email"><p class="err" id="err" data-err role="alert" hidden></p><div class="row" style="margin-top:16px"><button class="btn p">Daxil ol</button><button type="button" class="btn" data-a="demo">Demo admin</button><button type="button" class="btn" data-a="democ">Demo koordinator</button></div><p style="margin-top:14px">Hesabınız yoxdur? <a href="#register">Qeydiyyat</a></p><p class="note">Demo rejim: parol yoxdur, məlumat yalnız bu brauzerdə saxlanılır.</p></form></div>`),
+login:()=>pub('',`<div class="wrap"><form class="form card" data-f="login"><h2 class="h2">Daxil ol</h2><label>E-poçt</label><input name="email" type="email" required autocomplete="email"><p class="err" id="err" data-err role="alert" hidden></p><div class="row" style="margin-top:16px"><button class="btn p">Daxil ol</button>${SB?'':'<button type="button" class="btn" data-a="demo">Demo admin</button><button type="button" class="btn" data-a="democ">Demo koordinator</button>'}</div><p style="margin-top:14px">Hesabınız yoxdur? <a href="#register">Qeydiyyat</a></p><p class="note">${SB?'Parol yoxdur: e-poçtunuza birdəfəlik giriş linki göndərilir.':'Demo rejim: parol yoxdur, məlumat yalnız bu brauzerdə saxlanılır.'}</p></form></div>`),
 register:()=>pub('',`<div class="wrap"><form class="form card" data-f="reg"><h2 class="h2">Qeydiyyat</h2><label>Ad, soyad</label><input name="name" required autocomplete="name"><label>E-poçt</label><input name="email" type="email" required autocomplete="email"><p class="err" id="err" data-err role="alert" hidden></p><label>Kollec</label><select name="college">${Object.entries(COL).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><label>Rol</label><select name="role"><option value="student">Tələbə</option><option value="teacher">Müəllim</option><option value="staff">İnzibati heyət</option></select><label>Maraqlar (vergüllə)</label><input name="interests"><button class="btn p" style="margin-top:18px">Profil yarat</button></form></div>`)};
 /* ===== Panel (Studio üslubu) ===== */
 const DOCK=[['panel','home','Panel'],['panel-events','calendar','Tədbirlər'],['panel-projects','layers','Layihələr'],['panel-msgs','mail','Mesajlar'],['panel-resources','book','Resurslar'],['panel-certs','award','Sertifikatlarım'],['profile','user','Profil']];
@@ -230,14 +277,14 @@ const coord=()=>`<div class="g g2" style="margin-top:14px">${Object.entries(COL)
 const peopleCards=()=>{const u=me(),opt=o=>Object.entries(o).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');return `<div class="row" style="margin-bottom:14px"><input data-pq placeholder="Ad və ya maraq axtar…" aria-label="Axtar" style="max-width:260px"><select data-pc aria-label="Kollec" style="max-width:230px"><option value="">Bütün kolleclər</option>${opt(COL)}</select><select data-pr aria-label="Rol" style="max-width:200px"><option value="">Bütün rollar</option>${opt(ROLE)}</select></div><div class="g g2">${S.users.map(x=>{const f=u&&u.friends.includes(x.id);return `<div class="card pp" data-c="${x.college}" data-r="${x.role}"><div class="row" style="flex-wrap:nowrap"><div class="av">${esc(ini(x.name))}</div><div><h3 style="font-size:17px">${esc(x.name)}</h3><p>${ROLE[x.role]} · ${COL[x.college]}</p>${x.interests?`<div style="margin-top:8px">${x.interests.split(',').map(i=>`<span class="chip">${esc(i.trim())}</span>`).join('')}</div>`:''}</div></div>${u&&u.id!==x.id?`<div class="row" style="margin-top:12px"><button class="btn sm ${f?'':'p'}" data-a="fr" data-id="${x.id}">${f?'Dostluğu ləğv et':'Dost ol'}</button><a class="btn sm" href="#panel-msgs?to=${x.id}">Mesaj</a></div>`:''}</div>`}).join('')}</div><p class="empty" data-none="pp" hidden>Axtarışa uyğun iştirakçı tapılmadı.</p>`};
 V.awards=()=>pub('awards',`<section class="s" style="border:0"><div class="wrap"><div class="eyebrow">Nailiyyətlər və sertifikatlar</div><h2>Nailiyyətlər</h2><p class="lead">Tədbir və müsabiqələrin nəticələri, iştirakçıların uğurları.</p>${S.awards.length?`<div class="g g3">${S.awards.slice().reverse().map(a=>`<div class="card"><div class="eyebrow">${esc(a.when)}</div><h3 style="margin-top:6px">${esc(a.title)}</h3><p>${esc(uname(a.who))}</p></div>`).join('')}</div>`:empty('Hələ nailiyyət yoxdur.')}</div></section>`);
 P.admin=u=>{const by=c=>S.users.filter(x=>x.college===c).length,rg=c=>S.events.reduce((n,e)=>n+e.regs.filter(i=>(S.users.find(x=>x.id===i)||{}).college===c).length,0);return studio('admin','İdarəetmə',`<div class="g g2"><div class="card" style="overflow-x:auto"><h3>İştirakçılar (${S.users.length})</h3><table class="tbl">${S.users.map(x=>`<tr><td>${esc(x.name)}<br><span style="color:var(--muted)">${esc(x.email)}</span></td><td><select data-role="${x.id}" aria-label="Rol" ${x.id==='u0'?'disabled':''}>${Object.entries(ROLE).map(r=>`<option value="${r[0]}" ${x.role===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></td><td>${x.id==='u0'?'':`<button class="btn sm d" data-a="udel" data-id="${x.id}">Sil</button>`}</td></tr>`).join('')}</table></div><div class="card"><h3>Kolleclər üzrə iştirak</h3>${Object.entries(COL).map(c=>`<p><b>${c[1]}</b><br>${by(c[0])} istifadəçi · ${rg(c[0])} tədbir qeydiyyatı</p>`).join('')}<p><button class="btn sm" data-a="csv">Statistikanı CSV yüklə</button></p><h3 style="margin-top:18px">Tədbirlər üzrə qeydiyyat</h3>${S.events.map(e=>`<p>${esc(e.title)}: <b>${e.regs.length}</b></p>`).join('')||empty('Tədbir yoxdur.')}</div></div>`)};
-P['panel-msgs']=u=>{const mine=S.msgs.filter(m=>m.to===u.id||m.from===u.id).slice().reverse(),to=QS.get('to');S.msgs.forEach(m=>{if(m.to===u.id)m.read=1});save();return studio('panel-msgs','Mesajlar',`<div class="g g2"><form class="card" data-f="msg"><h3>Yeni mesaj</h3><label>Kimə</label><select name="to">${S.users.filter(x=>x.id!==u.id).map(x=>`<option value="${x.id}" ${x.id===to?'selected':''}>${esc(x.name)} · ${COL[x.college]}</option>`).join('')}</select><label>Mətn</label><textarea name="text" rows="4" required maxlength="1000"></textarea><button class="btn p" style="margin-top:14px">Göndər</button></form><div class="card"><h3>Yazışmalar</h3>${mine.map(m=>`<div class="msg ${m.to===u.id?'in':''}"><b>${m.to===u.id?esc(uname(m.from))+' → mənə':'Mən → '+esc(uname(m.to))}</b> <span style="color:var(--muted);font-size:12px">${esc(m.at)}</span><br>${esc(m.text)}</div>`).join('')||empty('Hələ mesaj yoxdur.')}<h3 style="margin:18px 0 8px">Dostlarım</h3>${u.friends.map(i=>`<span class="chip">${esc(uname(i))}</span>`).join('')||empty('Dost tapmaq üçün <a href="#people">iştirakçılara</a> baxın.')}</div></div>`)};
+P['panel-msgs']=u=>{const mine=S.msgs.filter(m=>m.to===u.id||m.from===u.id).slice().reverse(),to=QS.get('to');if(SB&&unread(u))bg(sb.from('messages').update({read:true}).eq('to_id',u.id).eq('read',false));S.msgs.forEach(m=>{if(m.to===u.id)m.read=1});save();return studio('panel-msgs','Mesajlar',`<div class="g g2"><form class="card" data-f="msg"><h3>Yeni mesaj</h3><label>Kimə</label><select name="to">${S.users.filter(x=>x.id!==u.id).map(x=>`<option value="${x.id}" ${x.id===to?'selected':''}>${esc(x.name)} · ${COL[x.college]}</option>`).join('')}</select><label>Mətn</label><textarea name="text" rows="4" required maxlength="1000"></textarea><button class="btn p" style="margin-top:14px">Göndər</button></form><div class="card"><h3>Yazışmalar</h3>${mine.map(m=>`<div class="msg ${m.to===u.id?'in':''}"><b>${m.to===u.id?esc(uname(m.from))+' → mənə':'Mən → '+esc(uname(m.to))}</b> <span style="color:var(--muted);font-size:12px">${esc(m.at)}</span><br>${esc(m.text)}</div>`).join('')||empty('Hələ mesaj yoxdur.')}<h3 style="margin:18px 0 8px">Dostlarım</h3>${u.friends.map(i=>`<span class="chip">${esc(uname(i))}</span>`).join('')||empty('Dost tapmaq üçün <a href="#people">iştirakçılara</a> baxın.')}</div></div>`)};
 P['panel-certs']=u=>{const l=S.awards.filter(a=>a.who===u.id);return studio('panel-certs','Sertifikatlarım',l.map(a=>`<div class="cert" style="margin-bottom:14px"><div class="eyebrow">DostEdu · rəqəmsal sertifikat</div><h3 style="margin:10px 0">${esc(a.title)}</h3><p>${esc(u.name)}</p><p>${esc(a.when)}</p><p style="font-size:13px">${COL.az}<br>${COL.kz}</p><button class="btn sm" data-a="print">Çap et / PDF</button></div>`).join('')||empty('Hələ sertifikat verilməyib.'))};
 P['admin-news']=u=>studio('admin-news','Xəbərlər',crud('news'));P['admin-awards']=u=>studio('admin-awards','Sertifikatlar və nailiyyətlər',crud('awards'));
 P['admin-log']=u=>studio('admin-log','Fəaliyyət jurnalı',`<div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>Vaxt</th><th>Kim</th><th>Əməliyyat</th></tr>${S.audit.map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(a.who)}</td><td>${esc(a.a)} · ${esc(a.k)} · ${esc(a.t)}</td></tr>`).join('')||'<tr><td colspan="3">Boşdur.</td></tr>'}</table></div>`);
 const none=(k,sel)=>{const n=document.querySelector('[data-none='+k+']');if(n)n.hidden=[...document.querySelectorAll(sel)].some(x=>x.style.display!=='none')};
 const pf=()=>{const q=(document.querySelector('[data-pq]').value||'').toLowerCase(),c=document.querySelector('[data-pc]').value,r=document.querySelector('[data-pr]').value;document.querySelectorAll('.pp').forEach(x=>x.style.display=(!q||x.textContent.toLowerCase().includes(q))&&(!c||x.dataset.c===c)&&(!r||x.dataset.r===r)?'':'none');none('pp','.pp')};
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(e.target.matches('[data-pq],[data-pc],[data-pr]'))pf()}));
-document.addEventListener('change',e=>{const t=e.target,x=t.dataset.role&&S.users.find(x=>x.id===t.dataset.role);if(x){x.role=t.value;log('Rol dəyişdi','users',x.name+' → '+ROLE[x.role]);toast('Rol yeniləndi');render()}});
+document.addEventListener('change',e=>{const t=e.target,x=t.dataset.role&&S.users.find(x=>x.id===t.dataset.role);if(x){x.role=t.value;log('Rol dəyişdi','users',x.name+' → '+ROLE[x.role]);if(SB)bg(sb.from('profiles').update({role:x.role}).eq('id',x.id));toast('Rol yeniləndi');render()}});
 
 /* ===== RTF-ə uyğun əlavələr ===== */
 const match=e=>{const u=me();return !!(u&&u.interests&&u.interests.toLowerCase().split(',').map(x=>x.trim()).filter(x=>x.length>2).some(x=>(e.title+' '+e.kind).toLowerCase().includes(x)))};
@@ -345,7 +392,10 @@ Birgə bəyanat|Бірлескен мәлімдеме|Joint statement
 Hələ nailiyyət yoxdur.|Әзірге жетістік жоқ.|No achievements yet.
 Hələ tədbir yoxdur.|Әзірге іс-шара жоқ.|No events yet.
 Hələ layihə yoxdur.|Әзірге жоба жоқ.|No projects yet.
-Hələ material yoxdur.|Әзірге материал жоқ.|No materials yet.`,TR=new Map();DT.split('\n').forEach(l=>{const a=l.split('|');TR.set(a[0],[a[1],a[2]])});
+Hələ material yoxdur.|Әзірге материал жоқ.|No materials yet.
+E-poçtunuzu yoxlayın|Эл. поштаңызды тексеріңіз|Check your email
+Linkə basdıqdan sonra avtomatik daxil olacaqsınız.|Сілтемеге басқаннан кейін автоматты түрде кіресіз.|You will be signed in automatically after clicking the link.
+Parol yoxdur: e-poçtunuza birdəfəlik giriş linki göndərilir.|Құпия сөз жоқ: эл. поштаңызға бір реттік кіру сілтемесі жіберіледі.|No password: a one-time sign-in link is sent to your email.`,TR=new Map();DT.split('\n').forEach(l=>{const a=l.split('|');TR.set(a[0],[a[1],a[2]])});
 const LG=()=>S.ui.lang||'az';
 const langSel=()=>`<select data-lang aria-label="Dil" title="Dil" style="width:auto;min-width:0;padding:6px 8px">${[['az','AZ'],['kk','ҚАЗ'],['en','EN']].map(o=>`<option value="${o[0]}" ${LG()===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
 const tt=()=>tt0()+langSel();
@@ -361,7 +411,7 @@ function post(r,key,y){const first=LR===null,same=LR===r;LR=r;let n=0;
  const h1=document.querySelector('#app h1');document.title=r==='home'||!h1?'DostEdu – rəqəmsal əməkdaşlıq platforması':h1.textContent.trim()+' · DostEdu';
  if(same){scrollTo(0,y);if(key){const t=[...document.querySelectorAll(key)].find(e=>e.getClientRects().length);if(t)t.focus({preventScroll:true});else if(m)m.focus({preventScroll:true})}}
  else{scrollTo(0,0);if(!first&&m)m.focus({preventScroll:true})}}
-function render(){const key=fk(),y=scrollY;theme();let [r,qs]=(location.hash.slice(1)||'home').split('?');QS=new URLSearchParams(qs||'');const u=me();
+function render(){if(!READY)return;const key=fk(),y=scrollY;theme();let [r,qs]=(location.hash.slice(1)||'home').split('?');QS=new URLSearchParams(qs||'');const u=me();
  if(r==='panel'||r==='profile'||r.startsWith('panel-')||r.startsWith('admin')){if(!u){location.hash='login';return}if(r.startsWith('admin')&&!(u.role==='admin'||(mgr(u)&&!['admin','admin-look','admin-log'].includes(r)))){location.hash='panel';return}$('#app').innerHTML=(P[r]||P.panel)(u)}
  else $('#app').innerHTML=(V[r]||V.home)();
  tr();post(r,key,y)}
@@ -374,29 +424,30 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&menu){menu=false;render();co
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(menu&&!e.target.closest('.pop')&&!e.target.closest('[data-a=menu]')){menu=false;if(!b){render();return}}if(!b)return;const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k,u=me();
  if(a==='skip'){e.preventDefault();$('main').focus();return}
  if(a==='theme'){S.ui.t=dark()?'light':'dark'}
- else if(a==='mode')S.ui.t=id;else if(a==='udel'){if(confirm('İştirakçı silinsin?')){S.users=S.users.filter(x=>x.id!==id);S.events.forEach(e=>e.regs=e.regs.filter(x=>x!==id))}}else if(a==='pre')S.ui.p=id;
- else if(a==='join'){if(!u){location.hash='login';return}const p=S.projects.find(x=>x.id===id);p.mem=p.mem||[];const on=p.mem.includes(u.id);p.mem=on?p.mem.filter(x=>x!==u.id):[...p.mem,u.id];toast(on?'Layihədən çıxdınız':'Layihəyə qoşuldunuz')}
- else if(a==='appr'){const p=S.projects.find(x=>x.id===id);p.st='ok';log('Təsdiq','projects',p.title);toast('Layihə dərc olundu')}
+ else if(a==='mode')S.ui.t=id;else if(a==='udel'){if(confirm('İştirakçı silinsin?')){S.users=S.users.filter(x=>x.id!==id);S.events.forEach(e=>e.regs=e.regs.filter(x=>x!==id));if(SB)bg(sb.rpc('admin_delete_user',{uid:id}))}}else if(a==='pre')S.ui.p=id;
+ else if(a==='join'){if(!u){location.hash='login';return}const p=S.projects.find(x=>x.id===id);p.mem=p.mem||[];const on=p.mem.includes(u.id);p.mem=on?p.mem.filter(x=>x!==u.id):[...p.mem,u.id];if(SB)bg(on?sb.from('project_members').delete().match({project_id:id,user_id:u.id}):sb.from('project_members').insert({project_id:id,user_id:u.id}));toast(on?'Layihədən çıxdınız':'Layihəyə qoşuldunuz')}
+ else if(a==='appr'){const p=S.projects.find(x=>x.id===id);p.st='ok';log('Təsdiq','projects',p.title);if(SB)bg(sb.from('projects').update({status:'approved'}).eq('id',id));toast('Layihə dərc olundu')}
  else if(a==='csv'){const c=(e,k)=>e.regs.filter(i=>(S.users.find(x=>x.id===i)||{}).college===k).length,r=[['Tədbir','Vaxt','AZ','KZ','Cəmi']].concat(S.events.map(e=>[e.title,e.when,c(e,'az'),c(e,'kz'),e.regs.length])),t='\ufeff'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='dostedu-statistika.csv';l.click();return}
  else if(a==='menu')menu=!menu;else if(a==='print'){window.print();return}
- else if(a==='fr'){if(!u){location.hash='login';return}const on=u.friends.includes(id);u.friends=on?u.friends.filter(i=>i!==id):[...u.friends,id];toast(on?'Dostluq ləğv edildi':'Dost əlavə olundu')}
+ else if(a==='fr'){if(!u){location.hash='login';return}const on=u.friends.includes(id);u.friends=on?u.friends.filter(i=>i!==id):[...u.friends,id];if(SB)bg(on?sb.from('friendships').delete().match({a:u.id,b:id}):sb.from('friendships').insert({a:u.id,b:id}));toast(on?'Dostluq ləğv edildi':'Dost əlavə olundu')}
  else if(a==='democ')S.me='c1';else if(a==='demo')S.me='u0';
- else if(a==='out'){S.me=null;location.hash='home'}
- else if(a==='reg'){if(!u){location.hash='login';return}const ev=S.events.find(x=>x.id===id);const on=ev.regs.includes(u.id);ev.regs=on?ev.regs.filter(x=>x!==u.id):[...ev.regs,u.id];toast(on?'Qeydiyyat ləğv edildi':'Qeydiyyat təsdiqləndi')}
+ else if(a==='out'){S.me=null;if(SB)sb.auth.signOut();location.hash='home'}
+ else if(a==='reg'){if(!u){location.hash='login';return}const ev=S.events.find(x=>x.id===id);const on=ev.regs.includes(u.id);ev.regs=on?ev.regs.filter(x=>x!==u.id):[...ev.regs,u.id];if(SB)bg(on?sb.from('event_regs').delete().match({event_id:id,user_id:u.id}):sb.from('event_regs').insert({event_id:id,user_id:u.id}));toast(on?'Qeydiyyat ləğv edildi':'Qeydiyyat təsdiqləndi')}
  else if(a==='edit')edit={k,id};else if(a==='cancel')edit=null;
  else if(a==='del'){if(confirm('Silinsin?'))db.del(k,id)}
  save();if(a==='demo'||a==='democ'){location.hash='panel'}render()});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),u=me();
+ if(SB&&(f==='login'||f==='reg')){sbAuth(e.target,f,d);return}
  if(f==='login'){const x=S.users.find(x=>x.email.toLowerCase()===d.email.trim().toLowerCase());if(!x){ferr(e.target,'Bu e-poçtla hesab tapılmadı. Qeydiyyatdan keçin.','email');return}S.me=x.id;save();location.hash='panel';return}
  if(f==='reg'){if(S.users.some(x=>x.email.toLowerCase()===d.email.trim().toLowerCase())){ferr(e.target,'Bu e-poçt artıq qeydiyyatdadır.','email');return}const id='u'+Date.now().toString(36);S.users.push({id,name:String(d.name||'').trim(),email:d.email.trim(),college:COL[d.college]?d.college:'az',role:['student','teacher','staff'].includes(d.role)?d.role:'student',interests:String(d.interests||'').trim(),friends:[]});S.me=id;save();location.hash='panel';return}
- if(f==='prof'){Object.assign(u,{name:String(d.name||'').trim()||u.name,college:COL[d.college]?d.college:u.college,interests:String(d.interests||'').trim()})}
- if(f==='banner'){S.ui.banner=d.banner.trim();log('Dəyişiklik','sayt','Sayt zolağı')}
- if(f==='msg'){S.msgs.push({id:'m'+Date.now().toString(36),from:u.id,to:d.to,text:d.text.trim(),at:new Date().toLocaleString('az')});e.target.reset()}
+ if(f==='prof'){Object.assign(u,{name:String(d.name||'').trim()||u.name,college:COL[d.college]?d.college:u.college,interests:String(d.interests||'').trim()});if(SB)bg(sb.from('profiles').update({name:u.name,college:u.college,interests:u.interests}).eq('id',u.id))}
+ if(f==='banner'){S.ui.banner=d.banner.trim();log('Dəyişiklik','sayt','Sayt zolağı');if(SB)bg(sb.from('settings').upsert({key:'banner',value:S.ui.banner}))}
+ if(f==='msg'){const m={id:SB?uuid():'m'+Date.now().toString(36),from:u.id,to:d.to,text:d.text.trim(),at:new Date().toLocaleString('az')};S.msgs.push(m);if(SB)bg(sb.from('messages').insert({id:m.id,from_id:u.id,to_id:m.to,body:m.text}));e.target.reset()}
  if(f==='prop'){db.add('projects',{title:d.title.trim(),kind:(d.kind||'').trim()||'Birgə layihə',when:'Təklif',text:(d.text||'').trim(),st:'pending',by:u.id,mem:[u.id]});e.target.reset()}
  if(f==='crud'){const k=e.target.dataset.k;edit&&edit.k===k?db.upd(k,edit.id,d):db.add(k,d);edit=null}
  if(f!=='crud'||1)toast(f==='msg'?'Mesaj göndərildi':f==='prop'?'Təklif koordinatora göndərildi':'Yadda saxlanıldı');
  save();render()});
-render();
+if(SB)boot();else render();
 </script>
 </body>
 </html>
