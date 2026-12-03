@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f9f7;
+  --ink: #202923;
+  --muted: #55645a;
+  --line: #e1e8e3;
+  --field: #ffffff;
+  --field-line: #8a978f;
+  --placeholder: #66736b;
+  --overlay: rgb(15 23 18 / 0.5);
+  --brand: #087a50;
+  --brand-dark: #075c40;
+  --brand-ink: #ffffff;
+  --brand-soft: #e8f5ee;
+  --accent: #0a7f55;
+  --accent-soft: #e1f4ea;
+  --accent-ink: #0a4a32;
+  --warn: #92520a;
+  --warn-soft: #fdf1dc;
+  --warn-line: #e8c58a;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e2;
+  --danger-ink: #ffffff;
+  --success: #087a50;
+  --success-soft: #e8f5ee;
+  --shadow: 0 1px 2px rgb(32 41 35 / 0.05), 0 6px 18px -10px rgb(32 41 35 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(32 41 35 / 0.06), 0 20px 40px -20px rgb(32 41 35 / 0.26);
+  color-scheme: light;
+}
+
+.dark {
+  /* Tünd tema: açıq temanın inversiyası deyil, ayrıca yumşaq səth pilləsi (bg < surface < surface-2). Tam qara istifadə olunmur. */
+  --bg: #0f1311;
+  --surface: #171c19;
+  --surface-2: #1e2521;
+  --field: #131815;
+  --field-line: #3a4640;
+  --placeholder: #7c8981;
+  --ink: #e6ebe8;
+  --muted: #a2aea7;
+  --line: #29322d;
+  --brand: #4ec99a;
+  --brand-dark: #3aa97c;
+  --brand-ink: #062a1c;
+  --brand-soft: #1a2c24;
+  --accent: #7fd6ab;
+  --accent-soft: #1c2f26;
+  --accent-ink: #062a1c;
+  --warn: #f5b45a;
+  --warn-soft: #2e2412;
+  --warn-line: #6b4d1c;
+  --danger: #ff9d95;
+  --danger-soft: #35201f;
+  --danger-ink: #3a0f0c;
+  --success: #7fd6ab;
+  --success-soft: #1a2e24;
+  --overlay: rgb(5 8 6 / 0.62);
+  --shadow: 0 0 0 1px rgb(255 255 255 / 0.015), 0 6px 18px -12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.03), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-placeholder: var(--placeholder);
+  --color-overlay: var(--overlay);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+}
+
+/* Panel (kabinet və idarəetmə): Supabase Studio-dan ilhamlanmış sıx, neytral səthlər və yaşıl vurğu. Yalnız .studio daxilində. */
+.studio {
+  --bg: #fcfcfc; --surface: #ffffff; --surface-2: #f4f4f5; --line: #e4e4e7;
+  --field: #ffffff; --field-line: #8b8b8b; --placeholder: #707070;
+  --ink: #171717; --muted: #5c5c5c;
+  --brand: #14754c; --brand-dark: #0f5d3c; --brand-ink: #ffffff; --brand-soft: #e7f1ec;
+  --accent: #14754c; --accent-soft: #e7f1ec; --accent-ink: #0f5d3c;
+  --danger: #c0261c; --danger-soft: #fbe4e2;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+}
+.dark .studio {
+  --bg: #171717; --surface: #1c1c1c; --surface-2: #262626; --line: #2e2e2e;
+  --field: #1c1c1c; --field-line: #6f6f6f; --placeholder: #8a8a8a;
+  --ink: #ededed; --muted: #a1a1a1;
+  --brand: #3ecf8e; --brand-dark: #34b97f; --brand-ink: #052e1a; --brand-soft: rgb(62 207 142 / 0.12);
+  --accent: #3ecf8e; --accent-soft: rgb(62 207 142 / 0.12); --accent-ink: #3ecf8e;
+  --danger: #f87171; --danger-soft: #35201f;
+  --shadow: none;
+  --shadow-lg: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+}
+.studio .rounded-3xl, .studio .rounded-2xl { border-radius: 0.625rem; }
+.studio .rounded-xl { border-radius: 0.5rem; }
+.studio .shadow-card { box-shadow: none; }
+body:has(.studio) { background: #fcfcfc; }
+.dark body:has(.studio) { background: #171717; }
+/* Üzən dock-un üstündə qalsın: söhbət düyməsi və bildirişlər dock-la üst-üstə düşməsin. */
+body:has(.studio-bottom-nav) .toast-stack { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.25rem); }
+@media (max-width: 1023px) {
+  body:has(.studio-bottom-nav) .chat-fab { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.25rem); }
+  body:has(.studio-bottom-nav) .chat-pop { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 10rem); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  body:has(.studio-bottom-nav) .chat-panel { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 9.5rem); max-height: calc(100dvh - 12rem); }
+}
+
+/* Sütun şablonu verilməyən `grid` tək "auto" sütun yaradır: uzun başlıq, e-poçt və ya `truncate` mətn bütün səhifəni yana genişləndirirdi.
+   minmax(0, 1fr) sütunu konteynerin eninə sıxır; `grid-cols-*` / `md:grid-cols-*` utility-ləri (utilities qatı) bunu yenə də əzir. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--user-font-sans, var(--font-sans));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Çox uzun söz (e-poçt, keçid, uzun ad) kartdan çıxmasın: yalnız sığmayan sözlər qırılır. */
+  overflow-wrap: break-word;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+h1, h2, h3, .font-display { font-family: var(--user-font-display, var(--font-display)); letter-spacing: -0.02em; }
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--brand); color: var(--brand-ink);
+  padding: 0.6rem 1rem; border-radius: 0.75rem; font-weight: 700;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 1rem; }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 0.75rem; }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.rise-2 { animation-delay: 0.08s; }
+.rise-3 { animation-delay: 0.16s; }
+
+.hero-pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--brand) 16%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+
+.eyebrow {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.drift { animation: drift 7s ease-in-out infinite; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .skeleton::after { animation: none; }
+  .snap-smooth { scroll-behavior: auto !important; }
+}
+
+/* iOS Safari 16px-dən kiçik sahəyə fokusda səhifəni yaxınlaşdırır; toxunma cihazlarında sahə şrifti 16px olur. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px; }
+}
