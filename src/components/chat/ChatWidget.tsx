@@ -19,7 +19,7 @@ const HIDDEN = [/^\/admin(\/|$)/, /^\/(login|register|forgot-password|reset-pass
 function TypingIndicator() {
   return (
     <div role="status" className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3">
-      <span className="sr-only">Sosial İş AI yazır…</span>
+      <span className="sr-only">DostEdu AI yazır…</span>
       {[0, 1, 2].map((d) => (
         <span key={d} aria-hidden className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none" style={{ animationDelay: `${d * 140}ms` }} />
       ))}
@@ -286,7 +286,7 @@ export default function ChatWidget() {
               <span className="grid size-9 place-items-center rounded-full bg-brand text-brand-ink" aria-hidden><Sparkles className="size-5" /></span>
               <div className="min-w-0 flex-1">
                 <h2 className="truncate font-display text-base font-bold leading-tight">{ai.name}</h2>
-                <p className="truncate text-xs text-muted">Tədris köməkçisi · ADPK</p>
+                <p className="truncate text-xs text-muted">Tədris köməkçisi · DostEdu</p>
               </div>
               <IconBtn label="Yeni söhbət" onClick={() => reset(true)}><SquarePen className="size-[1.15rem]" aria-hidden /></IconBtn>
               <IconBtn label="Söhbəti təmizlə" onClick={() => reset(false)} disabled={empty && !busy}><Trash2 className="size-[1.15rem]" aria-hidden /></IconBtn>

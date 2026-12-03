@@ -52,7 +52,7 @@ export default function SentMessages() {
             ))}
           </ul>
         ) : <EmptyState icon={<Send className="size-7" aria-hidden />} title="Hələ mesaj göndərməmisiniz" text="Şöbə əməkdaşları səhifəsində əməkdaşın kartındakı «Mesaj göndər» düyməsindən istifadə edin."
-            action={<ButtonLink to="/contact">Əlaqə</ButtonLink>} />}
+            action={<ButtonLink to="/staff">Əməkdaşlara bax</ButtonLink>} />}
       <StaffMessageDialog message={open} perspective="sender" viewerId={user?.uid} onClose={() => setOpen(null)} />
     </>
   );

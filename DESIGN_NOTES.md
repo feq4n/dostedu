@@ -1,4 +1,4 @@
-# Sosial İş Design Notes
+# DostEdu Design Notes
 
 Derived from UI/UX Pro Max searches (color, typography, landing, ux domains), adapted to the existing React 19, Tailwind 4 and token system.
 

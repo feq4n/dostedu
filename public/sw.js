@@ -1,16 +1,16 @@
-/* Sosial İş — Web Push service worker. Yalnız push göstərir və kliklənəndə saytı açır; keşləmə etmir. */
+/* DostEdu — Web Push service worker. Yalnız push göstərir və kliklənəndə saytı açır; keşləmə etmir. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
-  const title = typeof d.title === 'string' && d.title ? d.title : 'Sosial İş';
+  const title = typeof d.title === 'string' && d.title ? d.title : 'DostEdu';
   event.waitUntil(self.registration.showNotification(title, {
     body: typeof d.body === 'string' ? d.body : '',
     icon: '/icon-192.png',
     badge: '/favicon-32.png',
-    tag: typeof d.tag === 'string' ? d.tag : 'sosial-is',
+    tag: typeof d.tag === 'string' ? d.tag : 'dostedu',
     data: { url: typeof d.url === 'string' ? d.url : '/dashboard/notifications' },
   }));
 });

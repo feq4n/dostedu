@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
+import { isDemoUsername } from '@/lib/demoAuth';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useFeatures, useText } from '@/services/siteConfig';
 import { AuthLayout } from './AuthLayout';
@@ -30,7 +31,7 @@ export default function Login() {
   return (
     <AuthLayout title={t('auth.login.title')} text={t('auth.login.text')}>
       <form onSubmit={onSubmit} noValidate className="grid gap-5">
-        <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'E-poçt ünvanı düzgün deyil' } })} />
+        <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', validate: (v) => isDemoUsername(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'E-poçt ünvanı düzgün deyil' })} />
         <TextField label="Şifrə" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password', { required: 'Şifrəni yazın' })} />
         <Link to="/forgot-password" className="-mt-2 text-sm font-semibold text-brand hover:underline">Şifrəni unutmusunuz?</Link>
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />

@@ -77,9 +77,9 @@ describe('sessiya tarixçəsi', () => {
   });
 
   it('korlanmış və yad məlumatı rədd edir, sayı məhdudlaşdırır', () => {
-    sessionStorage.setItem('sosial-is-ai:v1', '{bad');
+    sessionStorage.setItem('dostedu-ai:v1', '{bad');
     expect(loadHistory()).toEqual([]);
-    sessionStorage.setItem('sosial-is-ai:v1', JSON.stringify([{ id: 1 }, { id: 'a', role: 'system', content: 'x', ts: 1 }, null, 'str']));
+    sessionStorage.setItem('dostedu-ai:v1', JSON.stringify([{ id: 1 }, { id: 'a', role: 'system', content: 'x', ts: 1 }, null, 'str']));
     expect(loadHistory()).toEqual([]);
     saveHistory(Array.from({ length: 60 }, (_, i) => m(i)));
     expect(loadHistory()).toHaveLength(30);

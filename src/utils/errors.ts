@@ -1,4 +1,5 @@
 import { NotConfiguredError } from '@/lib/supabase';
+import { readDemoSession } from '@/lib/demoAuth';
 import { UploadError } from '@/utils/upload';
 
 /** Formlar (supabase/migrations/20261004000003_native_forms.sql) sabit kodlu xəta mesajları qaytarır. */
@@ -40,6 +41,7 @@ const FORM_ERRORS: Record<string, string> = {
 /** İstifadəçiyə texniki detalları göstərmədən, Azərbaycan dilində aydın mesaj qaytarır. */
 export function friendlyError(err: unknown): string {
   if (err instanceof NotConfiguredError) {
+    if (readDemoSession()) return 'Test rejimi: verilənlər bazası (Supabase) qoşulmayıb, ona görə bu bölmədə məlumat yüklənmir və saxlanmır.';
     return 'Xidmət hələ qoşulmayıb. Sayt sahibi Supabase konfiqurasiyasını tamamlamalıdır.';
   }
   if (err instanceof UploadError) return err.message;

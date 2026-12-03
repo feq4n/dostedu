@@ -84,8 +84,8 @@ const sampleFaq: FaqItem[] = defaultFaq.map((f, i) => ({ id: `sample-faq-${i}`, 
 export const faqApi = makeResource<FaqItem>('faq_items', [], sampleFaq, bySort, { column: 'active', value: true });
 
 export const defaultFooterLinks: FooterLink[] = [
-  ['Elanlar', '/announcements'], ['Materiallar', '/materials'], ['Tədbirlər', '/events'],
-  ['Haqqımızda', '/about'], ['Əlaqə', '/contact'],
+  ['Elanlar', '/announcements'], ['Materiallar', '/materials'], ['Dərs cədvəli', '/schedule'], ['Tədbirlər', '/events'],
+  ['İxtisaslar', '/about'], ['Şöbə əməkdaşları', '/staff'], ['Əlaqə', '/contact'],
 ].map(([label, url], i) => ({ id: `default-${i}`, label, url, sortOrder: i + 1, active: true, createdAt: new Date(0).toISOString() }));
 export const footerLinksApi = makeResource<FooterLink>('footer_links', [], defaultFooterLinks, bySort, { column: 'active', value: true });
 

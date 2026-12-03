@@ -52,7 +52,7 @@ export function BrandTab({ draft, update }: TabProps) {
       </Panel>
       <Panel title="Qurum">
         <TextField label="Qurumun adı" maxLength={120} placeholder={ADPK_DEFAULT_NAME} value={b.orgName} onChange={(e) => set({ orgName: e.target.value })} hint="Ana səhifə, footer və giriş səhifələrində göstərilir. Boş = standart." />
-        <TextField label="Yuxarı zolağın mətni" maxLength={160} placeholder={`${b.orgName || ADPK_DEFAULT_NAME} · Sosial iş şöbəsi`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
+        <TextField label="Yuxarı zolağın mətni" maxLength={160} placeholder={`${b.orgName || ADPK_DEFAULT_NAME} · DostEdu platforması`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
       </Panel>
       <div className="lg:col-span-2">
         <Panel title="Sosial şəbəkələr" text="Footer-də, Əlaqə səhifəsində və texniki iş səhifəsində göstərilir. Keçid https:// ilə başlamalıdır (məs. https://instagram.com/adpk, https://t.me/kanal). Ən çox 8.">

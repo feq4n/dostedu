@@ -18,7 +18,7 @@ import type { EventCategory } from '@/types';
 export function Events() {
   const cats = useCategoryMaps();
   const t = useText();
-  useSeo('Tədbirlər', 'ADPK ixtisaslarının seminar, konfrans və könüllülük tədbirləri.');
+  useSeo('Tədbirlər', 'DostEdu seminar, konfrans və könüllülük tədbirləri.');
   const { data, loading, error, reload, refresh } = useAsync(() => eventsApi.list(), []);
   useRealtime({ table: 'events' }, refresh, refresh);
   const [cat, setCat] = useState<'' | EventCategory>('');

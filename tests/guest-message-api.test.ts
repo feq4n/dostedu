@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from '../api/guest-message';
 
-const ORIGIN = 'https://sosial-is.test';
+const ORIGIN = 'https://dostedu.test';
 const SERVICE_KEY = 'service-role-secret-for-tests';
 const RECIPIENT = '8f14e45f-ceea-467f-a0e6-1f6b0a9a3c11';
 

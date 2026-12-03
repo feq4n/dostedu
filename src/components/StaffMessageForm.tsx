@@ -5,7 +5,6 @@ import { useAuth } from '@/context/AuthContext';
 import { MESSAGE_MAX, SENDER_GROUP_MAX, SENDER_NAME_MAX, SUBJECT_MAX, validateStaffMessageFields } from '@/lib/staffMessages';
 import { sendStaffMessage } from '@/services/staffMessages';
 import { friendlyError } from '@/utils/errors';
-import { colleges } from '@/utils/labels';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
 
 export interface MessageTarget { profileId: string; name: string; jobTitle?: string }
@@ -36,9 +35,9 @@ export function StaffMessageForm({ target, recipients = [], onSent, onCancel, on
 
   const profileName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : '';
   const nameLocked = !!profileName;
-  const groupLocked = !!profile?.college;
+  const groupLocked = !!profile?.group;
   const senderName = nameLocked ? profileName : guestName;
-  const senderGroup = groupLocked ? String(colleges[profile?.college ?? 'az']) : guestGroup;
+  const senderGroup = groupLocked ? String(profile?.group) : guestGroup;
   const effectiveRecipient = target?.profileId ?? recipientId;
 
   const fields = { recipientId: effectiveRecipient, senderName, senderGroup, subject, message };

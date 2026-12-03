@@ -1,7 +1,7 @@
 try {
   var boot = null;
-  try { boot = JSON.parse(localStorage.getItem('sosial-is-site-boot') || 'null'); } catch (e) {}
-  var p = localStorage.getItem('sosial-is-theme');
+  try { boot = JSON.parse(localStorage.getItem('dostedu-site-boot') || 'null'); } catch (e) {}
+  var p = localStorage.getItem('dostedu-theme');
   var mode = boot && (boot.mode === 'light' || boot.mode === 'dark') ? boot.mode : 'system';
   var d = p === 'dark' || (p !== 'light' && (p == null && mode !== 'system' ? mode === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches));
   var r = document.documentElement;

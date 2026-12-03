@@ -10,10 +10,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE_URL = 'https://sosial-is.info';
+const SITE_URL = 'https://dostedu.vercel.app';
 const LOGO_URL = `${SITE_URL}/email-logo.png`;
-const ORG = 'ADPU-nun nəzdində Azərbaycan Dövlət Pedaqoji Kolleci';
-const DEPT = 'Sosial İş şöbəsi';
+const ORG = 'Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci';
+const DEPT = 'DostEdu komandası';
 const BRAND = '#087a50';
 const IGNORE = 'Bu sorğunu siz göndərməmisinizsə, məktuba məhəl qoymayın.';
 
@@ -48,7 +48,7 @@ const page = ({ subject, kicker, title, paragraphs, action, code, note }) => {
 ${paras}${codeBlock}${button}${noteBlock}
 </td></tr>
 <tr><td class="lm-foot" bgcolor="#f6f8f7" style="padding:18px 32px 24px;${solid('#f6f8f7')};border-top:1px solid #e3ebe6;font-size:12px;line-height:1.6;color:#6b7a73">
-Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">sosial-is.info</a> saytı tərəfindən avtomatik göndərilib. Zəhmət olmasa cavab yazmayın.<br>
+Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">dostedu.vercel.app</a> saytı tərəfindən avtomatik göndərilib. Zəhmət olmasa cavab yazmayın.<br>
 <strong style="color:#4a5a53">${ORG}</strong><br>${DEPT}
 </td></tr>
 </table></td></tr></table></body></html>
@@ -57,21 +57,21 @@ Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">sosial-is.info</a> sayt�
 
 const link = '{{ .ConfirmationURL }}';
 export const TEMPLATES = {
-  'confirm-signup': { subject: 'Sosial İş: qeydiyyat təsdiq kodu', kicker: 'QEYDİYYATIN TƏSDİQİ', title: 'Təsdiq kodunuz',
-    paragraphs: ['Sosial İş saytında qeydiyyatı tamamlamaq üçün aşağıdakı 6 rəqəmli kodu qeydiyyat səhifəsindəki sahəyə daxil edin.'], code: '{{ .Token }}',
+  'confirm-signup': { subject: 'DostEdu: qeydiyyat təsdiq kodu', kicker: 'QEYDİYYATIN TƏSDİQİ', title: 'Təsdiq kodunuz',
+    paragraphs: ['DostEdu saytında qeydiyyatı tamamlamaq üçün aşağıdakı 6 rəqəmli kodu qeydiyyat səhifəsindəki sahəyə daxil edin.'], code: '{{ .Token }}',
     note: 'Bu kodu heç kimlə bölüşməyin. Qeydiyyat sizin tərəfinizdən edilməyibsə, məktuba məhəl qoymayın.' },
-  recovery: { subject: 'Sosial İş: şifrənin bərpası', kicker: 'ŞİFRƏNİN BƏRPASI', title: 'Şifrənizi yeniləyin',
+  recovery: { subject: 'DostEdu: şifrənin bərpası', kicker: 'ŞİFRƏNİN BƏRPASI', title: 'Şifrənizi yeniləyin',
     paragraphs: ['Hesabınız üçün şifrənin yenilənməsi tələb olunub. Yeni şifrə təyin etmək üçün aşağıdakı 6 rəqəmli kodu şifrə bərpası səhifəsindəki sahəyə daxil edin.'], code: '{{ .Token }}',
     note: `Bu kodu heç kimlə bölüşməyin. ${IGNORE} Şifrəniz dəyişməyəcək.` },
-  'magic-link': { subject: 'Sosial İş: giriş keçidi', kicker: 'GİRİŞ KEÇİDİ', title: 'Hesabınıza daxil olun',
-    paragraphs: ['Sosial İş hesabınıza daxil olmaq üçün aşağıdakı düyməyə basın.'], action: { label: 'Daxil ol', url: link }, note: IGNORE },
-  invite: { subject: 'Sosial İş: dəvət', kicker: 'DƏVƏT', title: 'Sosial İş saytına dəvət olunmusunuz',
+  'magic-link': { subject: 'DostEdu: giriş keçidi', kicker: 'GİRİŞ KEÇİDİ', title: 'Hesabınıza daxil olun',
+    paragraphs: ['DostEdu hesabınıza daxil olmaq üçün aşağıdakı düyməyə basın.'], action: { label: 'Daxil ol', url: link }, note: IGNORE },
+  invite: { subject: 'DostEdu: dəvət', kicker: 'DƏVƏT', title: 'DostEdu saytına dəvət olunmusunuz',
     paragraphs: ['Dəvəti qəbul edib hesabınızı yaratmaq üçün aşağıdakı düyməyə basın.'], action: { label: 'Dəvəti qəbul et', url: link },
     note: 'Bu dəvət sizə aid deyilsə, məktuba məhəl qoymayın.' },
-  'email-change': { subject: 'Sosial İş: e-poçt dəyişikliyinin təsdiqi', kicker: 'E-POÇT DƏYİŞİKLİYİ', title: 'E-poçt ünvanının dəyişdirilməsini təsdiqləyin',
-    paragraphs: ['Sosial İş hesabının e-poçt ünvanı {{ .Email }} ünvanından {{ .NewEmail }} ünvanına dəyişdirilir. Dəyişikliyi təsdiqləmək üçün düyməyə basın.'],
+  'email-change': { subject: 'DostEdu: e-poçt dəyişikliyinin təsdiqi', kicker: 'E-POÇT DƏYİŞİKLİYİ', title: 'E-poçt ünvanının dəyişdirilməsini təsdiqləyin',
+    paragraphs: ['DostEdu hesabının e-poçt ünvanı {{ .Email }} ünvanından {{ .NewEmail }} ünvanına dəyişdirilir. Dəyişikliyi təsdiqləmək üçün düyməyə basın.'],
     action: { label: 'Dəyişikliyi təsdiqlə', url: link }, note: `${IGNORE} E-poçt ünvanınız dəyişməyəcək.` },
-  reauthentication: { subject: 'Sosial İş: təsdiq kodu', kicker: 'TƏSDİQ KODU', title: 'Təsdiq kodunuz',
+  reauthentication: { subject: 'DostEdu: təsdiq kodu', kicker: 'TƏSDİQ KODU', title: 'Təsdiq kodunuz',
     paragraphs: ['Əməliyyatı təsdiqləmək üçün aşağıdakı kodu daxil edin.'], code: '{{ .Token }}',
     note: 'Bu kodu heç kimlə bölüşməyin. Siz tələb etməmisinizsə, məktuba məhəl qoymayın.' },
 };

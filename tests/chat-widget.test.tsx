@@ -27,7 +27,7 @@ function pending() {
 }
 
 const renderChat = (path = '/') => render(<MemoryRouter initialEntries={[path]}><ChatWidget /></MemoryRouter>);
-const openChat = async (u: ReturnType<typeof userEvent.setup>) => { await u.click(screen.getByRole('button', { name: 'Sosial İş AI söhbətini aç' })); return screen.findByRole('dialog', { name: 'Sosial İş AI söhbəti' }); };
+const openChat = async (u: ReturnType<typeof userEvent.setup>) => { await u.click(screen.getByRole('button', { name: 'DostEdu AI söhbətini aç' })); return screen.findByRole('dialog', { name: 'DostEdu AI söhbəti' }); };
 const box = () => screen.getByRole('textbox', { name: 'Mesajınız' }) as HTMLTextAreaElement;
 
 beforeEach(() => {
@@ -38,17 +38,17 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-describe('Sosial İş AI çat pəncərəsi', () => {
+describe('DostEdu AI çat pəncərəsi', () => {
   it('düymə ilə açılır: salamlaşma və 4 nümunə sual göstərilir; Escape bağlayır və fokusu düyməyə qaytarır', async () => {
     const u = userEvent.setup();
     renderChat();
-    const launcher = screen.getByRole('button', { name: 'Sosial İş AI söhbətini aç' });
+    const launcher = screen.getByRole('button', { name: 'DostEdu AI söhbətini aç' });
     expect(launcher).toHaveAttribute('aria-expanded', 'false');
     const dialog = await openChat(u);
-    expect(within(dialog).getByText(/Salam! Mən Sosial İş AI/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Salam! Mən DostEdu AI/)).toBeInTheDocument();
     const chips = within(within(dialog).getByRole('list', { name: 'Nümunə suallar' })).getAllByRole('button');
     expect(chips.map((c) => c.textContent)).toEqual([
-      'Sosial iş nədir?', 'Sosial işçinin etik prinsipləri hansılardır?', 'Bu mövzunu sadə dildə izah et.', 'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
+      'DostEdu nədir?', 'Platformada hansı bölmələr var?', 'Bu mövzunu sadə dildə izah et.', 'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
     ]);
     await waitFor(() => expect(box()).toHaveFocus());
     expect(within(dialog).getByText(/Şəxsi məlumat yazmayın/)).toBeInTheDocument();
@@ -64,10 +64,10 @@ describe('Sosial İş AI çat pəncərəsi', () => {
     impl = p.promise;
     renderChat();
     await openChat(u);
-    await u.click(screen.getByRole('button', { name: 'Sosial iş nədir?' }));
+    await u.click(screen.getByRole('button', { name: 'DostEdu nədir?' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Sosial İş AI yazır');
-    expect(sentBodies()[0]).toEqual({ messages: [{ role: 'user', content: 'Sosial iş nədir?' }] });
+    expect(await screen.findByRole('status')).toHaveTextContent('DostEdu AI yazır');
+    expect(sentBodies()[0]).toEqual({ messages: [{ role: 'user', content: 'DostEdu nədir?' }] });
     expect(screen.queryByRole('list', { name: 'Nümunə suallar' })).toBeNull();
 
     p.resolve(ok('**Sosial iş** peşədir [1].\n\n- birinci\n- ikinci', [SRC]));
@@ -77,7 +77,7 @@ describe('Sosial İş AI çat pəncərəsi', () => {
     expect(link).toHaveAttribute('href', `/materials/${SRC.id}`);
     expect(screen.getByText('(səh. 12)')).toBeInTheDocument();
     expect(screen.getAllByText(/^\d{2}:\d{2}$/).length).toBeGreaterThanOrEqual(2);
-    await waitFor(() => expect(screen.queryByText('Sosial İş AI yazır…')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('DostEdu AI yazır…')).toBeNull());
 
     await u.click(screen.getByRole('button', { name: 'Cavabı kopyala' }));
     expect(await navigator.clipboard.readText()).toContain('**Sosial iş** peşədir [1].');
@@ -202,19 +202,19 @@ describe('Sosial İş AI çat pəncərəsi', () => {
   it('admin, giriş və form səhifələrində göstərilmir; digərlərində göstərilir', () => {
     for (const path of ['/admin/materials', '/login', '/register', '/f/abc123']) {
       const { unmount } = renderChat(path);
-      expect(screen.queryByRole('button', { name: /Sosial İş AI söhbətini/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /DostEdu AI söhbətini/ })).toBeNull();
       unmount();
     }
     for (const path of ['/', '/materials', '/dashboard']) {
       const { unmount } = renderChat(path);
-      expect(screen.getByRole('button', { name: 'Sosial İş AI söhbətini aç' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'DostEdu AI söhbətini aç' })).toBeInTheDocument();
       unmount();
     }
   });
 });
 
-describe('Sosial İş AI: hələlik yalnız admin və super admin', () => {
-  const launcher = () => screen.getByRole('button', { name: 'Sosial İş AI söhbətini aç' });
+describe('DostEdu AI: hələlik yalnız admin və super admin', () => {
+  const launcher = () => screen.getByRole('button', { name: 'DostEdu AI söhbətini aç' });
 
   it.each([
     ['tələbə', { role: 'student', profile: null }],
@@ -225,8 +225,8 @@ describe('Sosial İş AI: hələlik yalnız admin və super admin', () => {
     const u = userEvent.setup();
     renderChat();
     await u.click(launcher());
-    expect(await screen.findByRole('alertdialog', { name: 'Sosial İş AI hazırlıq mərhələsindədir' })).toHaveTextContent('Xidmət hazırlıq mərhələsindədir');
-    expect(screen.queryByRole('dialog', { name: 'Sosial İş AI söhbəti' })).toBeNull();
+    expect(await screen.findByRole('alertdialog', { name: 'DostEdu AI hazırlıq mərhələsindədir' })).toHaveTextContent('Xidmət hazırlıq mərhələsindədir');
+    expect(screen.queryByRole('dialog', { name: 'DostEdu AI söhbəti' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Mesajınız' })).toBeNull();
     expect(fetchMock()).not.toHaveBeenCalled();
 

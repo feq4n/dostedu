@@ -83,7 +83,7 @@ export const themeColors = (cfg: SiteConfig) => ({
 });
 
 /** Səhifə yüklənərkən (React-dən əvvəl) tətbiq olunan kiçik keş: rəng "yanıb-sönməsinin" qarşısını alır. */
-export const BOOT_KEY = 'sosial-is-site-boot';
+export const BOOT_KEY = 'dostedu-site-boot';
 export interface BootPayload { css: string; mode: 'system' | 'light' | 'dark'; light: string; dark: string }
 export const bootPayload = (cfg: SiteConfig): BootPayload => ({ css: buildThemeCss(cfg), mode: cfg.theme.defaultMode, ...themeColors(cfg) });
 

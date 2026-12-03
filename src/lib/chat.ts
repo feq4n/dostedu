@@ -1,5 +1,5 @@
 /**
- * Sosial İş AI: müştəri tərəfi köməkçi kitabxana.
+ * DostEdu AI: müştəri tərəfi köməkçi kitabxana.
  * Bütün sorğular yalnız öz domenimizdəki /api/chat endpoint-inə gedir; Groq açarı brauzerdə yoxdur.
  */
 
@@ -10,7 +10,7 @@ export const REQUEST_TIMEOUT_MS = 35_000;
 
 import { supabase, isConfigured } from '@/lib/supabase';
 
-const STORAGE_KEY = 'sosial-is-ai:v1';
+const STORAGE_KEY = 'dostedu-ai:v1';
 const MAX_STORED = 30;
 
 export type ChatRole = 'user' | 'assistant';
@@ -47,7 +47,7 @@ const FALLBACK_MESSAGES: Record<string, string> = {
   timeout: 'Cavab gecikdi. Yenidən cəhd edin.',
   unavailable: 'Süni intellekt xidməti hazırda əlçatan deyil.',
   invalid_response: 'Gözlənilməz cavab alındı. Yenidən cəhd edin.',
-  coming_soon: 'Sosial İş AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.',
+  coming_soon: 'DostEdu AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.',
   rate_limited: 'Çox tez-tez sorğu göndərirsiniz. Bir az gözləyib yenidən cəhd edin.',
 };
 
@@ -155,8 +155,8 @@ export function clearHistory(): void {
 }
 
 export const SUGGESTIONS = [
-  'Sosial iş nədir?',
-  'Sosial işçinin etik prinsipləri hansılardır?',
+  'DostEdu nədir?',
+  'Platformada hansı bölmələr var?',
   'Bu mövzunu sadə dildə izah et.',
   'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
 ] as const;

@@ -65,7 +65,7 @@ export function NotificationSettings() {
     setBusy(true);
     try {
       const local = await showLocalTest();
-      if (!local) { toast.error('Cihaz bildiriş göstərə bilmir: brauzer/telefon ayarlarında Sosial İş üçün bildirişlərə icazə verin.'); return; }
+      if (!local) { toast.error('Cihaz bildiriş göstərə bilmir: brauzer/telefon ayarlarında DostEdu üçün bildirişlərə icazə verin.'); return; }
       await sendTestNotification();
       toast.info('Test göndərildi: 1 yerli, 1 serverdən bildiriş gəlməlidir (bir neçə saniyə).');
     } catch (e) { toast.error(friendlyError(e)); } finally { setBusy(false); }

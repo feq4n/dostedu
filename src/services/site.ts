@@ -22,11 +22,11 @@ export const defaultSettings: SiteSettings = {
   homeTitle: 'Kollec tələbəsinin gündəlik iş masası',
   homeText: 'Elanlar, dərs materialları, cədvəl və tədbirlər bir səhifədə. Daxil olun, materialları yadda saxlayın, bildirişləri qaçırmayın.',
   aboutTitle: 'Platformanın məqsədi',
-  aboutText: '“Sosial İş” platforması Sosial İş, KŞATS və KŞŞİ ixtisaslarının tələbələrinin tədris həyatı ilə bağlı bütün məlumatlara bir yerdən, sürətli və rahat çıxışını təmin edir. Məzmunu administratorlar idarə edir.',
+  aboutText: '“DostEdu” platforması ADPK və Qaraqanda kollecinin tələbə və müəllimlərinin tədris həyatı ilə bağlı bütün məlumatlara bir yerdən, sürətli və rahat çıxışını təmin edir. Məzmunu administratorlar idarə edir.',
   contactEmail: '',
   contactPhone: '',
   contactAddress: '',
-  footerText: 'Sosial İş, KŞATS və KŞŞİ ixtisaslarının tələbələri üçün elanlar, dərs materialları, cədvəl və tədbirlər bir yerdə.',
+  footerText: 'ADPK və Qaraqanda kollecinin tələbə və müəllimləri üçün elanlar, tədris materialları, cədvəl və birgə tədbirlər bir yerdə.',
 };
 
 /** camelCase sahə → site_settings.key (DB-dəki CHECK yalnız bu açarlara icazə verir). */

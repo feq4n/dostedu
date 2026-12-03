@@ -245,7 +245,7 @@ export function useCategoryMaps() {
 }
 export const useScheduleConfig = () => useSiteConfig().schedule;
 
-/** Sosial İş AI: admin dəyəri varsa o, yoxsa standart. */
+/** DostEdu AI: admin dəyəri varsa o, yoxsa standart. */
 export function useAiConfig() {
   const a = useSiteConfig().ai;
   return { name: a.name || DEFAULT_AI_NAME, greeting: a.greeting || DEFAULT_AI_GREETING, samples: a.samples.length ? a.samples : DEFAULT_AI_SAMPLES, tone: a.tone };
@@ -266,5 +266,5 @@ export const useNavItems = () => useSiteConfig().nav;
 export function useBranding() {
   const b = useSiteConfig().branding;
   const orgName = b.orgName || ADPK_DEFAULT_NAME;
-  return { ...b, orgName, topStripText: b.topStripText || `${orgName} · Sosial iş şöbəsi` };
+  return { ...b, orgName, topStripText: b.topStripText || `${orgName} · DostEdu platforması` };
 }

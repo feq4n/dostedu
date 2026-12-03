@@ -2,18 +2,28 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { User } from '@supabase/supabase-js';
 import { supabase, isConfigured, NotConfiguredError } from '@/lib/supabase';
 import { fetchProfile, updateOwnProfile, type ProfileUpdate } from '@/services/profiles';
+import { isValidPlacement } from '@/data/timetable';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import { getSavedConfig } from '@/services/siteConfig';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
+import { demoProfile, demoUser, isDemoCredentials, readDemoSession, writeDemoSession } from '@/lib/demoAuth';
 import type { AuthUser, Role, UserProfile } from '@/types';
 
 export interface RegisterInput {
   firstName: string; lastName: string; email: string; password: string;
-  college: string; role: string; interests: string;
+  specialty: string; group: string;
   /** Cloudflare Turnstile tokeni (Supabase Auth → Attack Protection ilə yoxlanılır). */
   captchaToken?: string;
 }
 export type { ProfileUpdate };
+
+const invalidPlacement = () => Object.assign(new Error('invalid-placement'), { code: 'invalid-placement' });
+
+const rejectedByRoster = (e: unknown) => {
+  const x = (typeof e === 'object' && e ? e : {}) as { code?: unknown; message?: unknown };
+  return x.code === 'unexpected_failure' || /database error saving new user/i.test(String(x.message ?? ''))
+    ? Object.assign(new Error('registration-rejected'), { code: 'registration-rejected' }) : null;
+};
 
 /** E-poçt təsdiqi Supabase-də aktivdirsə, qeydiyyatdan sonra sessiya təsdiq keçidinə qədər açılmır. */
 export interface RegisterResult { needsEmailConfirmation: boolean }
@@ -48,8 +58,10 @@ const toAuthUser = (u: User | null | undefined): AuthUser | null => (u ? { uid: 
 const origin = () => (typeof window !== 'undefined' ? window.location.origin : '');
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  // Test girişi (yalnız Supabase qoşulmayanda): səhifə yenilənəndə sessiya brauzerdə qalır.
+  const [demo0] = useState(readDemoSession);
+  const [user, setUser] = useState<AuthUser | null>(demo0 ? demoUser : null);
+  const [profile, setProfile] = useState<UserProfile | null>(demo0 ? demoProfile : null);
   const [loading, setLoading] = useState(isConfigured);
   const uidRef = useRef<string | null>(null);
 
@@ -100,17 +112,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     configured: isConfigured,
     async login(email, password, captchaToken) {
+      if (isDemoCredentials(email, password)) { writeDemoSession(true); setUser(demoUser); setProfile(demoProfile); return; }
       if (!isConfigured) throw new NotConfiguredError();
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, ...(captchaToken ? { options: { captchaToken } } : {}) });
       if (error) throw error;
     },
     async register(input) {
       if (!isConfigured) throw new NotConfiguredError();
-      // Admin qaydaları (Görünüş → Qeydiyyat); domen siyahısı boşdursa env dəyəri qüvvədədir. 
+      // Admin qaydaları (Görünüş → Qeydiyyat); domen siyahısı boşdursa env dəyəri qüvvədədir. Seçilmiş ixtisas/qrup cütü həmişə düzgün olmalıdır.
       const rules = getSavedConfig().auth;
       const domains = rules.allowedDomains.length ? rules.allowedDomains : ALLOWED_EMAIL_DOMAINS;
+      if (input.group ? !isValidPlacement(input.specialty, input.group) : (rules.requireGroup || (rules.requireSpecialty && !input.specialty))) throw invalidPlacement();
       if (!isEmailDomainAllowed(input.email, domains)) throw Object.assign(new Error('email-domain-not-allowed'), { code: 'email-domain-not-allowed' });
-      // Profil sətri verilənlər bazasındakı tətik ilə yaranır; rol yalnız student/teacher/staff ola bilər (server tətiyi yoxlayır, admin/koordinator verilmir).
+      // Profil sətri verilənlər bazasındakı tətik ilə yaranır; rol həmişə "student"-dir (metadata-dan oxunmur).
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
         password: input.password,
@@ -120,12 +134,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             first_name: input.firstName.trim(),
             last_name: input.lastName.trim(),
-            college: input.college,
-            role: input.role,
-            interests: input.interests.trim(),
+            specialty: input.specialty,
+            group: input.group,
           },
         },
       });
+      const rejected = rejectedByRoster(error);
+      if (rejected) {
+        void Promise.resolve(supabase.rpc('log_registration_rejected', {
+          p_first: input.firstName.trim(), p_last: input.lastName.trim(), p_group: input.group, p_email: input.email.trim(),
+        })).then(() => undefined, () => undefined);
+        throw rejected;
+      }
       if (error) throw error;
       // E-poçt təsdiqi aktivdirsə, mövcud e-poçt xəta vermir, lakin identities boş qayıdır.
       if (data.user && data.user.identities?.length === 0) throw { code: 'user_already_exists', message: 'user_already_exists' };
@@ -144,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     async logout() {
+      if (readDemoSession()) { writeDemoSession(false); setUser(null); setProfile(null); return; }
       if (isConfigured) await supabase.auth.signOut();
     },
     async resetPassword(email, captchaToken) {
@@ -164,6 +185,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     async updateProfile(data) {
+      if ((data.specialty !== undefined || data.group !== undefined) && !isValidPlacement(data.specialty ?? '', data.group ?? '')) throw invalidPlacement();
+      if (user?.uid === demoUser.uid && readDemoSession()) { setProfile((p) => (p ? { ...p, ...data } : p)); return; }
       if (!isConfigured || !user) throw new NotConfiguredError();
       setProfile(await updateOwnProfile(user.uid, data));
     },

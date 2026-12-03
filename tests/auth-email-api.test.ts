@@ -6,15 +6,15 @@ import { GET, POST } from '../api/auth-email';
 const SECRET_BYTES = 'super-secret-bytes-for-tests-1234';
 const SECRET = `v1,whsec_${Buffer.from(SECRET_BYTES).toString('base64')}`;
 const SUPABASE = 'https://proj.supabase.co';
-const REDIRECT = 'https://sosial-is.info/login';
-const LOGO = 'https://sosial-is.info/email-logo.png';
+const REDIRECT = 'https://dostedu.vercel.app/login';
+const LOGO = 'https://dostedu.vercel.app/email-logo.png';
 
 function signed(body: unknown, over: { ts?: number; sig?: string; raw?: string } = {}) {
   const raw = over.raw ?? JSON.stringify(body);
   const ts = String(over.ts ?? Math.floor(Date.now() / 1000));
   const id = 'msg_test_1';
   const sig = over.sig ?? `v1,${createHmac('sha256', Buffer.from(SECRET_BYTES)).update(`${id}.${ts}.${raw}`).digest('base64')}`;
-  return new Request('https://sosial-is.test/api/auth-email', {
+  return new Request('https://dostedu.test/api/auth-email', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': sig },
     body: raw,
@@ -23,7 +23,7 @@ function signed(body: unknown, over: { ts?: number; sig?: string; raw?: string }
 
 const hook = (type: string, over: Record<string, unknown> = {}, user: Record<string, unknown> = {}) => ({
   user: { email: 'stu@example.com', ...user },
-  email_data: { token: '123456', token_hash: 'HASH1', redirect_to: REDIRECT, email_action_type: type, site_url: 'https://sosial-is.info', token_new: '', token_hash_new: '', ...over },
+  email_data: { token: '123456', token_hash: 'HASH1', redirect_to: REDIRECT, email_action_type: type, site_url: 'https://dostedu.vercel.app', token_new: '', token_hash_new: '', ...over },
 });
 
 interface Sent { key: string; from: string; to: string[]; subject: string; html: string; text: string }
@@ -34,7 +34,7 @@ beforeEach(() => {
   process.env.SEND_EMAIL_HOOK_SECRET = SECRET;
   process.env.SUPABASE_URL = SUPABASE;
   delete process.env.RESEND_API_KEY; delete process.env.NOTIFY_EMAIL_FROM;
-  process.env.RESEND_ACCOUNTS = 're_ok1|mail.sosial-is.info';
+  process.env.RESEND_ACCOUNTS = 're_ok1|mail.dostedu.vercel.app';
   sent = []; fail = {};
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
     if (!String(url).startsWith('https://api.resend.com/emails')) return new Response('{}', { status: 404 });
@@ -60,7 +60,7 @@ describe('POST /api/auth-email: imza və konfiqurasiya', () => {
   });
 
   it('imza başlığı yoxdursa 401', async () => {
-    const res = await POST(new Request('https://sosial-is.test/api/auth-email', { method: 'POST', body: JSON.stringify(hook('signup')) }));
+    const res = await POST(new Request('https://dostedu.test/api/auth-email', { method: 'POST', body: JSON.stringify(hook('signup')) }));
     expect(res.status).toBe(401);
   });
 
@@ -90,16 +90,16 @@ describe('POST /api/auth-email: məktublar', () => {
     expect(sent).toHaveLength(1);
     const m = sent[0];
     expect(m.to).toEqual(['stu@example.com']);
-    expect(m.from).toBe('Sosial İş <noreply@mail.sosial-is.info>');
-    expect(m.subject).toBe('Sosial İş: qeydiyyat təsdiq kodu');
+    expect(m.from).toBe('DostEdu <noreply@mail.dostedu.vercel.app>');
+    expect(m.subject).toBe('DostEdu: qeydiyyat təsdiq kodu');
     expect(m.text).toContain('Kod: 123456');
     expect(m.html).toContain('123456');
     expect(m.html).not.toContain('/auth/v1/verify');
     expect(m.text).not.toContain('HASH1');
     expect(m.html).toContain(LOGO);
-    expect(m.html).toContain('ADPU-nun nəzdində Azərbaycan Dövlət Pedaqoji Kolleci');
+    expect(m.html).toContain('Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci');
     expect(m.html).toContain('lang="az"');
-    expect(m.text).toContain('Sosial İş şöbəsi');
+    expect(m.text).toContain('DostEdu komandası');
   });
 
   it('signup: kod yoxdursa 400', async () => {
@@ -109,7 +109,7 @@ describe('POST /api/auth-email: məktublar', () => {
 
   it('recovery: şifrə bərpası məktubu (yalnız 6 rəqəmli kod, keçid yoxdur)', async () => {
     await POST(signed(hook('recovery')));
-    expect(sent[0].subject).toBe('Sosial İş: şifrənin bərpası');
+    expect(sent[0].subject).toBe('DostEdu: şifrənin bərpası');
     expect(sent[0].text).toContain('Kod: 123456');
     expect(sent[0].html).toContain('123456');
     expect(sent[0].html).not.toContain('/auth/v1/verify');
@@ -157,17 +157,17 @@ describe('POST /api/auth-email: məktublar', () => {
 
 describe('POST /api/auth-email: Resend rotasiyası', () => {
   it('birinci hesab limitdə olduqda növbətisi öz domenindən göndərir', async () => {
-    process.env.RESEND_ACCOUNTS = 're_r1|mail.sosial-is.info;re_r2|mail1.sosial-is.info';
+    process.env.RESEND_ACCOUNTS = 're_r1|mail.dostedu.vercel.app;re_r2|mail1.dostedu.vercel.app';
     fail = { re_r1: 429 };
     const res = await POST(signed(hook('signup')));
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(1);
     expect(sent[0].key).toBe('re_r2');
-    expect(sent[0].from).toBe('Sosial İş <noreply@mail1.sosial-is.info>');
+    expect(sent[0].from).toBe('DostEdu <noreply@mail1.dostedu.vercel.app>');
   });
 
   it('bütün hesablar uğursuzdursa 500 qaytarır, jurnalda token/ünvan/açar yoxdur', async () => {
-    process.env.RESEND_ACCOUNTS = 're_s1|mail.sosial-is.info;re_s2|mail1.sosial-is.info';
+    process.env.RESEND_ACCOUNTS = 're_s1|mail.dostedu.vercel.app;re_s2|mail1.dostedu.vercel.app';
     fail = { re_s1: 500, re_s2: 429 };
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     const res = await POST(signed(hook('signup')));

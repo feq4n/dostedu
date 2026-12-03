@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Material fayllarından mətn çıxarır, parçalara bölür və public.material_chunks cədvəlinə yazır (Sosial İş AI RAG).
+ * Material fayllarından mətn çıxarır, parçalara bölür və public.material_chunks cədvəlinə yazır (DostEdu AI RAG).
  *
  * İşə salmaq (YEREL kompüterdə, serverdə yox):
  *   export SUPABASE_URL="https://<layihə>.supabase.co"

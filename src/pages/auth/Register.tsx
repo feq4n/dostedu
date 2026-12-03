@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
-import { CollegeFields, emptyCollege, hasCollegeErrors, validateCollege, type CollegeErrors, type CollegeValue } from '@/components/CollegeFields';
+import { hasPlacementErrors, PlacementFields, validatePlacement, type Placement, type PlacementErrors } from '@/components/PlacementFields';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
 import { friendlyError } from '@/utils/errors';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
@@ -19,8 +19,8 @@ export default function Register() {
   const { register: signUp } = useAuth();
   const nav = useNavigate();
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<Form>();
-  const [placement, setPlacement] = useState<CollegeValue>(emptyCollege);
-  const [placementErrors, setPlacementErrors] = useState<CollegeErrors>({});
+  const [placement, setPlacement] = useState<Placement>({ specialty: '', group: '' });
+  const [placementErrors, setPlacementErrors] = useState<PlacementErrors>({});
   const [err, setErr] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
   const cap = useCaptcha();
@@ -30,10 +30,10 @@ export default function Register() {
 
   const run = handleSubmit(async (v) => {
     setErr('');
-    if (hasCollegeErrors(validateCollege(placement))) return;
+    if (hasPlacementErrors(validatePlacement(placement, rules))) return;
     if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
     try {
-      const res = await signUp({ firstName: v.firstName, lastName: v.lastName, email: v.email, password: v.password, college: placement.college, role: placement.role, interests: placement.interests, captchaToken: cap.token ?? undefined });
+      const res = await signUp({ firstName: v.firstName, lastName: v.lastName, email: v.email, password: v.password, specialty: placement.specialty, group: placement.group, captchaToken: cap.token ?? undefined });
       // Supabase-də e-poçt təsdiqi aktivdirsə, sessiya e-poçta gələn 6 rəqəmli kod təsdiqlənəndən sonra açılır.
       if (res?.needsEmailConfirmation) { cap.reset(); setPendingEmail(v.email.trim()); return; }
       nav('/dashboard', { replace: true });
@@ -41,7 +41,7 @@ export default function Register() {
   });
 
   const onSubmit = (e: React.FormEvent) => {
-    setPlacementErrors(validateCollege(placement));
+    setPlacementErrors(validatePlacement(placement, rules));
     return run(e);
   };
 
@@ -69,7 +69,7 @@ export default function Register() {
           <TextField label="Soyad" autoComplete="family-name" error={errors.lastName?.message} {...register('lastName', { required: 'Soyadı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
         </div>
         <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'E-poçt ünvanı düzgün deyil' }, validate: (e) => isEmailDomainAllowed(e, rules.allowedDomains) || `Qeydiyyat yalnız bu e-poçt domenləri üçün açıqdır: ${rules.allowedDomains.join(', ')}` })} />
-        <CollegeFields value={placement} errors={placementErrors} onChange={(v) => { setPlacement(v); setPlacementErrors({}); }} />
+        <PlacementFields value={placement} errors={placementErrors} onChange={(v) => { setPlacement(v); setPlacementErrors({}); }} />
         <TextField label="Şifrə" type="password" autoComplete="new-password" hint="Ən azı 8 simvol, hərf və rəqəm" error={errors.password?.message}
           {...register('password', { required: 'Şifrəni yazın', minLength: { value: 8, message: 'Şifrə ən azı 8 simvol olmalıdır' }, validate: (p) => (/[A-Za-zƏəİıÖöÜüŞşÇçĞğ]/.test(p) && /\d/.test(p)) || 'Şifrədə hərf və rəqəm olmalıdır' })} />
         <TextField label="Şifrəni təkrarlayın" type="password" autoComplete="new-password" error={errors.confirm?.message}

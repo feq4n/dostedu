@@ -2,14 +2,14 @@ import { supabase } from '@/lib/supabase';
 import type { UserProfile } from '@/types';
 import { fromRow, iso, need, unwrap } from './db';
 
-export interface ProfileUpdate { firstName: string; lastName: string; college?: string; interests?: string }
+export interface ProfileUpdate { firstName: string; lastName: string; specialty?: string; group?: string }
 
-/** profiles sətri → UserProfile (`id` → `uid`). */
+/** profiles sətri → UserProfile (`id` → `uid`, `group_name` → `group`). */
 export function toProfile(row: Record<string, unknown>): UserProfile {
   const p = fromRow<Record<string, unknown>>(row);
-  const { id, createdAt, updatedAt, studentId, course, degree, firebaseUid, ...rest } = p;
+  const { id, groupName, createdAt, updatedAt, studentId, course, degree, firebaseUid, ...rest } = p;
   void updatedAt; void studentId; void course; void degree; void firebaseUid;
-  return { ...(rest as Omit<UserProfile, 'uid' | 'createdAt'>), uid: String(id), createdAt: iso(createdAt, '') || undefined };
+  return { ...(rest as Omit<UserProfile, 'uid' | 'group' | 'createdAt'>), uid: String(id), ...(groupName ? { group: String(groupName) } : {}), createdAt: iso(createdAt, '') || undefined };
 }
 
 export async function fetchProfile(uid: string): Promise<UserProfile | null> {
@@ -25,8 +25,11 @@ export async function updateOwnProfile(uid: string, data: ProfileUpdate): Promis
     first_name: data.firstName.trim(),
     last_name: data.lastName.trim(),
   };
-  if (data.college !== undefined) patch.college = data.college;
-  if (data.interests !== undefined) patch.interests = data.interests.trim();
+  // İxtisas və qrup birlikdə yenilənir; cütün düzgünlüyünü verilənlər bazası (groups cədvəli, FK) də yoxlayır.
+  if (data.specialty !== undefined || data.group !== undefined) {
+    patch.specialty = data.specialty || null;
+    patch.group_name = data.group || null;
+  }
   const row = unwrap(await supabase.from('profiles').update(patch).eq('id', uid).select('*').single());
   return toProfile(row as Record<string, unknown>);
 }

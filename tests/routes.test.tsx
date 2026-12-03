@@ -67,11 +67,11 @@ describe('ictimai səhifələr', () => {
     expect(await screen.findByText('Tədbir tapılmadı')).toBeInTheDocument();
   });
 
-  it('layihə adı yalnız “Sosial İş” kimi görünür', async () => {
+  it('layihə adı yalnız “DostEdu” kimi görünür', async () => {
     renderAt('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(document.body.textContent).not.toMatch(/Social Work|Sosial İş Hub|Hub/);
-    expect(document.title).toBe('Sosial İş');
+    expect(document.body.textContent).not.toMatch(/Social Work|DostEdu Hub|Hub/);
+    expect(document.title).toBe('DostEdu');
   });
 });
 

@@ -10,39 +10,39 @@ const root = process.cwd();
 const read = (f: string) => readFileSync(join(root, f), 'utf-8');
 
 describe('domen və metadata', () => {
-  it('sayt ünvanı https://sosial-is.info və skriptdəki ünvanla eynidir', () => {
-    expect(SITE_URL).toBe('https://sosial-is.info');
-    expect(OG_IMAGE_URL).toBe('https://sosial-is.info/og-image.png');
+  it('sayt ünvanı https://dostedu.vercel.app və skriptdəki ünvanla eynidir', () => {
+    expect(SITE_URL).toBe('https://dostedu.vercel.app');
+    expect(OG_IMAGE_URL).toBe('https://dostedu.vercel.app/og-image.png');
     expect(readSiteUrl()).toBe(SITE_URL);
-    expect(read('scripts/generate-seo.mjs')).not.toContain('https://sosial-is.info');
+    expect(read('scripts/generate-seo.mjs')).not.toContain('https://dostedu.vercel.app');
     expect(read('api/notify.ts')).toContain(`const SITE_URL = '${SITE_URL}';`);
     expect(read('api/notify.ts')).not.toContain('process.env.SITE_URL');
   });
 
   it('canonical hər marşrut üçün mütləq ünvandır (sorğu parametrsiz, son “/” olmadan)', () => {
-    expect(canonicalUrl('/')).toBe('https://sosial-is.info/');
-    expect(canonicalUrl('/schedule')).toBe('https://sosial-is.info/schedule');
-    expect(canonicalUrl('/schedule/')).toBe('https://sosial-is.info/schedule');
-    expect(canonicalUrl('/announcements/abc')).toBe('https://sosial-is.info/announcements/abc');
+    expect(canonicalUrl('/')).toBe('https://dostedu.vercel.app/');
+    expect(canonicalUrl('/schedule')).toBe('https://dostedu.vercel.app/schedule');
+    expect(canonicalUrl('/schedule/')).toBe('https://dostedu.vercel.app/schedule');
+    expect(canonicalUrl('/announcements/abc')).toBe('https://dostedu.vercel.app/announcements/abc');
   });
 
   it('index.html: başlıq, canonical, OG və Twitter teqləri', () => {
     const html = read('index.html');
-    expect(html).toContain('<title>Sosial İş</title>');
-    expect(html).toContain('<link rel="canonical" href="https://sosial-is.info/" />');
-    expect(html).toContain('<meta property="og:url" content="https://sosial-is.info/" />');
-    expect(html).toContain('<meta property="og:image" content="https://sosial-is.info/og-image.png" />');
+    expect(html).toContain('<title>DostEdu</title>');
+    expect(html).toContain('<link rel="canonical" href="https://dostedu.vercel.app/" />');
+    expect(html).toContain('<meta property="og:url" content="https://dostedu.vercel.app/" />');
+    expect(html).toContain('<meta property="og:image" content="https://dostedu.vercel.app/og-image.png" />');
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
     expect(html).toContain('<meta property="og:image:height" content="630" />');
     expect(html).toMatch(/<meta property="og:image:alt" content="[^"]+" \/>/);
     expect(html).toContain('<meta property="og:type" content="website" />');
     expect(html).toContain('<meta property="og:locale" content="az_AZ" />');
-    expect(html).toContain('<meta property="og:site_name" content="Sosial İş" />');
-    expect(html).toContain('<meta property="og:title" content="Sosial İş" />');
-    expect(html).toContain('<meta name="twitter:title" content="Sosial İş" />');
+    expect(html).toContain('<meta property="og:site_name" content="DostEdu" />');
+    expect(html).toContain('<meta property="og:title" content="DostEdu" />');
+    expect(html).toContain('<meta name="twitter:title" content="DostEdu" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain('<meta name="twitter:image" content="https://sosial-is.info/og-image.png" />');
-    expect(html).not.toMatch(/Hub|vercel\.app|localhost|example\.(com|az)/i);
+    expect(html).toContain('<meta name="twitter:image" content="https://dostedu.vercel.app/og-image.png" />');
+    expect(html).not.toMatch(/Hub|localhost|example\.(com|az)/i);
   });
 
   it('ikon bağlantıları mövcud fayllara yönəlir', () => {
@@ -78,8 +78,8 @@ describe('sitemap və robots', () => {
     const xml = read('public/sitemap.xml');
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toEqual(readPublicRoutes().map((r) => (r === '/' ? 'https://sosial-is.info/' : `https://sosial-is.info${r}`)));
-    expect(locs.every((l) => l.startsWith('https://sosial-is.info/'))).toBe(true);
+    expect(locs).toEqual(readPublicRoutes().map((r) => (r === '/' ? 'https://dostedu.vercel.app/' : `https://dostedu.vercel.app${r}`)));
+    expect(locs.every((l) => l.startsWith('https://dostedu.vercel.app/'))).toBe(true);
     expect([...xml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)]).toHaveLength(locs.length);
     expect([...xml.matchAll(/<changefreq>[a-z]+<\/changefreq>/g)]).toHaveLength(locs.length);
     expect([...xml.matchAll(/<priority>[01]\.\d<\/priority>/g)]).toHaveLength(locs.length);
@@ -88,7 +88,7 @@ describe('sitemap və robots', () => {
     const robots = read('public/robots.txt').split('\n');
     expect(robots).toContain('User-agent: *');
     expect(robots.some((l) => l.startsWith('Disallow:'))).toBe(false); // noindex başlığı oxunsun deyə
-    expect(robots).toContain('Sitemap: https://sosial-is.info/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://dostedu.vercel.app/sitemap.xml');
   });
 
   it('şəxsi yollar noindex sayılır', () => {

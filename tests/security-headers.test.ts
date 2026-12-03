@@ -48,7 +48,7 @@ describe('vercel.json təhlükəsizlik başlıqları', () => {
   });
 
   it('theme-init.js mövcuddur və rewrite-dan çıxarılıb', () => {
-    expect(readFileSync('public/theme-init.js', 'utf8')).toContain('sosial-is-theme');
+    expect(readFileSync('public/theme-init.js', 'utf8')).toContain('dostedu-theme');
     expect(JSON.stringify(config)).toContain('theme-init');
   });
 });

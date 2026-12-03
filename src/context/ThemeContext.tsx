@@ -5,7 +5,7 @@ import { useSiteConfig } from '@/services/siteConfig';
 export type ThemePreference = 'light' | 'dark' | 'system';
 type Theme = 'light' | 'dark';
 
-const KEY = 'sosial-is-theme';
+const KEY = 'dostedu-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 interface ThemeValue {

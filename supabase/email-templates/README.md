@@ -2,11 +2,11 @@
 
 Hər faylı Supabase Dashboard → Authentication → Email Templates bölməsində uyğun şablona yapışdırın və mövzunu yazın:
 
-- confirm-signup.html → mövzu: Sosial İş: qeydiyyat təsdiq kodu
-- recovery.html → mövzu: Sosial İş: şifrənin bərpası
-- magic-link.html → mövzu: Sosial İş: giriş keçidi
-- invite.html → mövzu: Sosial İş: dəvət
-- email-change.html → mövzu: Sosial İş: e-poçt dəyişikliyinin təsdiqi
-- reauthentication.html → mövzu: Sosial İş: təsdiq kodu
+- confirm-signup.html → mövzu: DostEdu: qeydiyyat təsdiq kodu
+- recovery.html → mövzu: DostEdu: şifrənin bərpası
+- magic-link.html → mövzu: DostEdu: giriş keçidi
+- invite.html → mövzu: DostEdu: dəvət
+- email-change.html → mövzu: DostEdu: e-poçt dəyişikliyinin təsdiqi
+- reauthentication.html → mövzu: DostEdu: təsdiq kodu
 
 Bu şablonlar yalnız `api/auth-email.ts` (Send Email Hook) istifadə edilmədikdə lazımdır. Yenidən yaratmaq: `node scripts/build-email-templates.mjs`.

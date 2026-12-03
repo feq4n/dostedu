@@ -11,7 +11,7 @@ const NID = '11111111-1111-4111-8111-111111111111';
 const UID = '22222222-2222-4222-8222-222222222222';
 
 const req = (body: unknown, headers: Record<string, string> = { 'x-webhook-secret': SECRET }) =>
-  new Request('https://sosial-is.test/api/notify', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  new Request('https://dostedu.test/api/notify', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 
 let notif: Record<string, unknown> | null;
 let prefs: Record<string, unknown>[];
@@ -23,7 +23,7 @@ beforeEach(() => {
   process.env.SUPABASE_URL = 'https://proj.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-xyz';
   process.env.VAPID_PUBLIC_KEY = 'pub'; process.env.VAPID_PRIVATE_KEY = 'priv';
-  process.env.RESEND_API_KEY = 're_test'; process.env.NOTIFY_EMAIL_FROM = 'Sosial İş <noreply@sosial-is.info>';
+  process.env.RESEND_API_KEY = 're_test'; process.env.NOTIFY_EMAIL_FROM = 'DostEdu <noreply@dostedu.vercel.app>';
   delete process.env.RESEND_ACCOUNTS; delete process.env.NOTIFY_EMAIL_FROM_NAME; delete process.env.NOTIFY_EMAIL_LOCAL;
   notif = { id: NID, user_id: UID, kind: 'reply', title: 'Yeni cavab: Elnur', body: '<b>Salam</b>', href: '/dashboard/messages' };
   prefs = []; subs = [{ id: 's1', endpoint: 'https://push.example/1', p256dh: 'k', auth: 'a' }]; calls = [];
@@ -124,7 +124,7 @@ describe('POST /api/notify', () => {
     expect(await res.json()).toEqual({ ok: true, pushed: 1, emailed: true, retry: false });
     const payload = JSON.parse(sendNotification.mock.calls[0][1] as string);
     expect(payload.title).toBe('Yeni cavab: Elnur');
-    expect(payload.url).toBe('https://sosial-is.info/dashboard/messages');
+    expect(payload.url).toBe('https://dostedu.vercel.app/dashboard/messages');
     const mail = calls.find((c) => c.url.includes('resend'))!;
     const sent = JSON.parse(String(mail.init!.body));
     expect(sent.to).toEqual(['stu@example.com']);
@@ -137,12 +137,12 @@ describe('POST /api/notify', () => {
   it('e-poçt rəsmi şablonla gedir: loqo, qurumun adı, növ başlığı, düymə və altlıq', async () => {
     await POST(req({ record: { id: NID } }));
     const sent = JSON.parse(String(calls.find((c) => c.url.includes('resend'))!.init!.body)) as { html: string; text: string };
-    expect(sent.html).toContain('https://sosial-is.info/email-logo.png');
-    expect(sent.html).toContain('ADPU-nun nəzdində Azərbaycan Dövlət Pedaqoji Kolleci');
+    expect(sent.html).toContain('https://dostedu.vercel.app/email-logo.png');
+    expect(sent.html).toContain('Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci');
     expect(sent.html).toContain('MESAJA CAVAB');
-    expect(sent.html).toContain('href="https://sosial-is.info/dashboard/messages"');
+    expect(sent.html).toContain('href="https://dostedu.vercel.app/dashboard/messages"');
     expect(sent.html).toContain('avtomatik göndərilib');
-    expect(sent.text).toContain('https://sosial-is.info/dashboard/messages');
+    expect(sent.text).toContain('https://dostedu.vercel.app/dashboard/messages');
   });
 
   it('form növü üçün yalnız push (e-poçt yoxdur)', async () => {
@@ -175,7 +175,7 @@ describe('POST /api/notify', () => {
   it('təhlükəli href ("//evil") sayt kökünə yönləndirilmir, bildiriş səhifəsinə düşür', async () => {
     notif = { ...notif!, href: '//evil.example' };
     await POST(req({ record: { id: NID } }));
-    expect(JSON.parse(sendNotification.mock.calls[0][1] as string).url).toBe('https://sosial-is.info/dashboard/notifications');
+    expect(JSON.parse(sendNotification.mock.calls[0][1] as string).url).toBe('https://dostedu.vercel.app/dashboard/notifications');
   });
 
   it('GET 405', () => { expect(GET().status).toBe(405); });
@@ -212,25 +212,25 @@ describe('e-poçt: bir neçə Resend hesabı sıra ilə', () => {
   const accounts = (...entries: string[]) => { delete process.env.RESEND_API_KEY; process.env.RESEND_ACCOUNTS = entries.join(';'); };
 
   it('domen verilibsə göndərən ünvan avtomatik qurulur; hesab sırası saxlanır', async () => {
-    accounts('re_a1|mail.sosial-is.info', 're_a2|mail1.sosial-is.info');
+    accounts('re_a1|mail.dostedu.vercel.app', 're_a2|mail1.dostedu.vercel.app');
     const body = await (await POST(req({ record: { id: NID } }))).json();
     expect(body).toMatchObject({ emailed: true, retry: false });
     expect(sends()).toHaveLength(1);
     expect(keyOf(sends()[0])).toBe('re_a1');
-    expect(fromOf(sends()[0])).toBe('Sosial İş <noreply@mail.sosial-is.info>');
+    expect(fromOf(sends()[0])).toBe('DostEdu <noreply@mail.dostedu.vercel.app>');
   });
 
   it('429 limitdə növbəti hesaba keçir və onun öz domenindən göndərir', async () => {
-    accounts('re_b1|mail.sosial-is.info', 're_b2|mail1.sosial-is.info');
+    accounts('re_b1|mail.dostedu.vercel.app', 're_b2|mail1.dostedu.vercel.app');
     failing({ re_b1: { status: 429, name: 'daily_quota_exceeded' } });
     const body = await (await POST(req({ record: { id: NID } }))).json();
     expect(body).toMatchObject({ emailed: true, retry: false });
     expect(sends().map(keyOf)).toEqual(['re_b1', 're_b2']);
-    expect(fromOf(sends()[1])).toBe('Sosial İş <noreply@mail1.sosial-is.info>');
+    expect(fromOf(sends()[1])).toBe('DostEdu <noreply@mail1.dostedu.vercel.app>');
   });
 
   it('limitə düşən hesab soyumaya düşür: növbəti bildirişdə ilk olaraq yoxlanılmır', async () => {
-    accounts('re_c1|mail.sosial-is.info', 're_c2|mail1.sosial-is.info');
+    accounts('re_c1|mail.dostedu.vercel.app', 're_c2|mail1.dostedu.vercel.app');
     failing({ re_c1: { status: 429, name: 'daily_quota_exceeded' } });
     await POST(req({ record: { id: NID } }));
     notif = { ...notif!, delivered_at: null, processing_until: null };
@@ -240,7 +240,7 @@ describe('e-poçt: bir neçə Resend hesabı sıra ilə', () => {
   });
 
   it('5xx və şəbəkə xətası da növbəti hesaba keçir; 401 də', async () => {
-    accounts('re_d1|mail.sosial-is.info', 're_d2|mail1.sosial-is.info', 're_d3|mail2.sosial-is.info', 're_d4|mail3.sosial-is.info');
+    accounts('re_d1|mail.dostedu.vercel.app', 're_d2|mail1.dostedu.vercel.app', 're_d3|mail2.dostedu.vercel.app', 're_d4|mail3.dostedu.vercel.app');
     failing({ re_d1: { status: 503 }, re_d2: 'network', re_d3: { status: 401 } });
     const body = await (await POST(req({ record: { id: NID } }))).json();
     expect(body).toMatchObject({ emailed: true });
@@ -248,7 +248,7 @@ describe('e-poçt: bir neçə Resend hesabı sıra ilə', () => {
   });
 
   it('bütün hesablar uğursuzdursa retry:true qaytarır', async () => {
-    accounts('re_e1|mail.sosial-is.info', 're_e2|mail1.sosial-is.info');
+    accounts('re_e1|mail.dostedu.vercel.app', 're_e2|mail1.dostedu.vercel.app');
     failing({ re_e1: { status: 429, name: 'rate_limit_exceeded' }, re_e2: { status: 500 } });
     const body = await (await POST(req({ record: { id: NID } }))).json();
     expect(body).toMatchObject({ emailed: false, retry: true });
@@ -257,24 +257,24 @@ describe('e-poçt: bir neçə Resend hesabı sıra ilə', () => {
 
   it('köhnə RESEND_API_KEY + NOTIFY_EMAIL_FROM siyahının əvvəlində qalır', async () => {
     process.env.RESEND_API_KEY = 're_legacy_f';
-    process.env.RESEND_ACCOUNTS = 're_f2|mail1.sosial-is.info';
+    process.env.RESEND_ACCOUNTS = 're_f2|mail1.dostedu.vercel.app';
     failing({ re_legacy_f: { status: 429, name: 'daily_quota_exceeded' } });
     await POST(req({ record: { id: NID } }));
     expect(sends().map(keyOf)).toEqual(['re_legacy_f', 're_f2']);
-    expect(fromOf(sends()[0])).toBe('Sosial İş <noreply@sosial-is.info>');
+    expect(fromOf(sends()[0])).toBe('DostEdu <noreply@dostedu.vercel.app>');
   });
 
   it('tam "Ad <ünvan>" yazılışı, ad/lokal hissə dəyişənləri və yeni sətirlə ayırma dəstəklənir; səhv qeydlər atlanır', async () => {
     delete process.env.RESEND_API_KEY;
-    process.env.NOTIFY_EMAIL_FROM_NAME = 'ADPK Sosial İş'; process.env.NOTIFY_EMAIL_LOCAL = 'bildiris';
-    process.env.RESEND_ACCOUNTS = 're_g1|mail.sosial-is.info\nre_g2|Xüsusi <x@mail1.sosial-is.info>\nre_g3|not a domain\n|mail9.sosial-is.info';
+    process.env.NOTIFY_EMAIL_FROM_NAME = 'ADPK DostEdu'; process.env.NOTIFY_EMAIL_LOCAL = 'bildiris';
+    process.env.RESEND_ACCOUNTS = 're_g1|mail.dostedu.vercel.app\nre_g2|Xüsusi <x@mail1.dostedu.vercel.app>\nre_g3|not a domain\n|mail9.dostedu.vercel.app';
     failing({ re_g1: { status: 429, name: 'daily_quota_exceeded' } });
     await POST(req({ record: { id: NID } }));
-    expect(sends().map(fromOf)).toEqual(['ADPK Sosial İş <bildiris@mail.sosial-is.info>', 'Xüsusi <x@mail1.sosial-is.info>']);
+    expect(sends().map(fromOf)).toEqual(['ADPK DostEdu <bildiris@mail.dostedu.vercel.app>', 'Xüsusi <x@mail1.dostedu.vercel.app>']);
   });
 
   it('API açarı Resend-dən başqa yerə və cavaba sızmır', async () => {
-    accounts('re_h1|mail.sosial-is.info');
+    accounts('re_h1|mail.dostedu.vercel.app');
     const res = await POST(req({ record: { id: NID } }));
     expect(JSON.stringify(await res.json())).not.toContain('re_h1');
     expect(calls.filter((c) => !c.url.startsWith('https://api.resend.com/')).some((c) => JSON.stringify(c.init?.headers ?? {}).includes('re_h1'))).toBe(false);

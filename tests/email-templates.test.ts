@@ -15,12 +15,12 @@ describe('rəsmi məktub loqosu', () => {
 describe('Supabase Auth məktub şablonları', () => {
   it.each(files)('%s: loqo, rəsmi ad, Azərbaycan dili və yalnız öz domenimiz', (name) => {
     const html = read(name);
-    expect(html).toContain('https://sosial-is.info/email-logo.png');
-    expect(html).toContain('ADPU-nun nəzdində Azərbaycan Dövlət Pedaqoji Kolleci');
+    expect(html).toContain('https://dostedu.vercel.app/email-logo.png');
+    expect(html).toContain('Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci');
     expect(html).toContain('lang="az"');
     expect(html).not.toMatch(/<script/i);
     const hosts = [...html.matchAll(/https?:\/\/([^/"'\s<]+)/g)].map((m) => m[1]);
-    expect(hosts.every((h) => h === 'sosial-is.info')).toBe(true);
+    expect(hosts.every((h) => h === 'dostedu.vercel.app')).toBe(true);
   });
 
   it.each(files.filter((f) => !['reauthentication', 'confirm-signup', 'recovery'].includes(f)))('%s: təsdiq keçidi dəyişəni var', (name) => {

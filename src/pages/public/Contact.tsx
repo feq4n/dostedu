@@ -10,7 +10,7 @@ import { Card, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { StaffMessageForm, type MessageTarget } from '@/components/StaffMessageForm';
 
 export default function Contact() {
-  useSeo('Əlaqə', 'Sosial İş şöbəsinin rəsmi əlaqə məlumatları və əməkdaşa mesaj göndərmə.');
+  useSeo('Əlaqə', 'DostEdu komandasının rəsmi əlaqə məlumatları və əməkdaşa mesaj göndərmə.');
   const contact = useContactInfo();
   const t = useText();
   const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);

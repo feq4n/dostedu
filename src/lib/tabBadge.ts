@@ -1,4 +1,4 @@
-const SOUND_KEY = 'sosial-is:notify-sound';
+const SOUND_KEY = 'dostedu:notify-sound';
 
 export const soundEnabled = () => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } };
 export const setSoundEnabled = (on: boolean) => { try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch { /* yaddaş əlçatan deyil */ } };
@@ -10,7 +10,7 @@ export const withBadge = (t: string, n: number) => (n > 0 ? `(${n > 99 ? '99+' :
 let observer: MutationObserver | null = null;
 let current = 0;
 
-/** Sekmə başlığına oxunmamış sayı əlavə edir: "(3) Mesajlar · Sosial İş". Səhifə başlığı dəyişəndə (useSeo) say qorunur. */
+/** Sekmə başlığına oxunmamış sayı əlavə edir: "(3) Mesajlar · DostEdu". Səhifə başlığı dəyişəndə (useSeo) say qorunur. */
 export function setTitleBadge(n: number) {
   if (typeof document === 'undefined') return;
   current = n;

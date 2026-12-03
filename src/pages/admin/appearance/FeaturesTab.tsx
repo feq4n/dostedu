@@ -23,7 +23,7 @@ export function FeaturesTab({ draft, update }: TabProps) {
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel title="Funksiyaları aç / bağla">
         {toggle('registration', 'Yeni istifadəçi qeydiyyatı açıq olsun')}
-        {toggle('chatWidget', 'Sosial İş AI söhbət düyməsi mövcud olsun')}
+        {toggle('chatWidget', 'DostEdu AI söhbət düyməsi mövcud olsun')}
         {toggle('themeToggle', 'Açıq/tünd tema düyməsi göstərilsin')}
         {toggle('installPrompt', 'Tətbiq kimi quraşdırma təklifi göstərilsin')}
         {toggle('topStrip', 'Yuxarıdakı qurum zolağı göstərilsin')}

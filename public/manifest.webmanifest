@@ -1,6 +1,6 @@
 {
-  "name": "Sosial İş",
-  "short_name": "Sosial İş",
+  "name": "DostEdu",
+  "short_name": "DostEdu",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

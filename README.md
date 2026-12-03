@@ -1,6 +1,6 @@
-# Sosial İş
+# DostEdu
 
-Azərbaycan Dövlət Pedaqoji Kollecinin Sosial iş şöbəsinin tələbələri üçün platforma: elanlar, tədris materialları, dərs cədvəli, tədbirlər, şəxsi tələbə kabineti və admin paneli. İnterfeys Azərbaycan dilindədir.
+Azərbaycan Dövlət Pedaqoji Kollecinin DostEdu platformasınin tələbələri üçün platforma: elanlar, tədris materialları, dərs cədvəli, tədbirlər, şəxsi tələbə kabineti və admin paneli. İnterfeys Azərbaycan dilindədir.
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Motion · Lucide · React Hook Form · Supabase (Auth + PostgreSQL + RLS)
 
@@ -19,7 +19,7 @@ npm run dev              # http://localhost:3000
 1. [supabase.com](https://supabase.com)-da layihə yaradın. **Project Settings → API** bölməsindən *Project URL* və *Publishable key*-i `.env`-ə yazın. `service_role`/secret açarını `.env`-ə **yazmayın**.
 2. **SQL Editor**-də `supabase/migrations/` qovluğundakı faylları **tarix ardıcıllığı ilə** işə salın: `20261003000001_initial_schema.sql`, sonra `20261004000001_adpk_placement.sql` (və ya `supabase link` + `supabase db push`). Birinci fayl artıq işə salınıbsa, yalnız ikincisini işə salın; mövcud profillər qorunur.
 3. **Authentication → Sign In / Providers → Email** aktiv olsun. **E-poçt təsdiqi** (Confirm email) açıqdırsa, qeydiyyatdan sonra istifadəçiyə təsdiq mesajı göstərilir.
-4. **Authentication → URL Configuration**: *Site URL* = `https://sosial-is.info`; *Redirect URLs* siyahısına `https://sosial-is.info/login` və `https://sosial-is.info/reset-password` (və lokal üçün `http://localhost:3000/**`) əlavə edin.
+4. **Authentication → URL Configuration**: *Site URL* = `https://dostedu.vercel.app`; *Redirect URLs* siyahısına `https://dostedu.vercel.app/login` və `https://dostedu.vercel.app/reset-password` (və lokal üçün `http://localhost:3000/**`) əlavə edin.
 5. **İlk admini təyin edin.** Rol interfeysdən və ya qeydiyyatdan verilə bilməz. Sayta qeydiyyatdan keçin, sonra **SQL Editor**-də:
    ```sql
    update public.profiles set role = 'admin' where email = 'sizin@eposta.az';
@@ -104,7 +104,7 @@ cd migration && npm install && npm test
 ## Vercel-ə yerləşdirmə
 
 1. Repozitoriyanı Vercel-ə qoşun (Framework: Vite; `vercel.json` hazırdır, SPA yönləndirməsi və təhlükəsizlik başlıqları daxildir).
-2. **Environment Variables** bölməsinə `.env.example`-dakı bütün `VITE_*` dəyərlərini əlavə edin. Saytın ünvanı (`https://sosial-is.info`) kodda sabitdir; `SITE_URL` dəyişəni lazım deyil. Build zamanı (`prebuild`) `scripts/generate-seo.mjs` `public/robots.txt` və `public/sitemap.xml` faylını `src/routes/AppRoutes.tsx`-dəki ictimai marşrutlardan avtomatik yaradır.
+2. **Environment Variables** bölməsinə `.env.example`-dakı bütün `VITE_*` dəyərlərini əlavə edin. Saytın ünvanı (`https://dostedu.vercel.app`) kodda sabitdir; `SITE_URL` dəyişəni lazım deyil. Build zamanı (`prebuild`) `scripts/generate-seo.mjs` `public/robots.txt` və `public/sitemap.xml` faylını `src/routes/AppRoutes.tsx`-dəki ictimai marşrutlardan avtomatik yaradır.
 3. Deploy edin. Vercel yalnız frontend-i yayımlayır (serverless funksiya və ya ikinci layihə yoxdur); verilənlər bazası, giriş, fayllar və formlar Supabase-dədir.
 
 ## Struktur
@@ -135,7 +135,7 @@ migration/      birdəfəlik Firebase → Supabase data miqrasiyası (ayrı pake
 
 Giriş, qeydiyyat, şifrə bərpası və hesabsız (qonaq) mesaj göndərmə Turnstile ilə qorunur.
 
-1. Cloudflare → Turnstile → widget yaradın (domen: `sosial-is.info`), **Managed** rejimi.
+1. Cloudflare → Turnstile → widget yaradın (domen: `dostedu.vercel.app`), **Managed** rejimi.
 2. Vercel mühit dəyişənləri: `VITE_TURNSTILE_SITE_KEY` (sayt açarı) və `TURNSTILE_SECRET_KEY` (secret, yalnız server). Yenidən deploy edin.
 3. Supabase → Authentication → Attack Protection → **Enable CAPTCHA protection** → Turnstile və eyni secret. Bu, giriş/qeydiyyat/şifrə bərpasını serverdə yoxlayır; sayt açarı təyin olunmadan Supabase-də aktiv etməyin, əks halda giriş işləməz.
 4. `/api/guest-message` tokeni Cloudflare `siteverify` ilə yoxlayır (Cloudflare cavab verməsə sorğu rədd edilir). `TURNSTILE_SECRET_KEY` boşdursa server tərəfi CAPTCHA söndürülür.
@@ -242,7 +242,7 @@ Hər kəs (**qeydiyyat və ya giriş olmadan da**) `/contact` səhifəsində əm
 ### Testlər
 `supabase/tests/rls_smoke.sql` (kart bağlantısı, giriş etmiş və qonaq göndərməsi, saxta `sender_id`, validation, snapshot, icazələr, oxundu keçidi, sürət limitləri), `tests/staff-messages.test.tsx`, `tests/staff-messages-service.test.ts`, `tests/routes.test.tsx` (yeni marşrutların qorunması).
 
-## Sosial İş AI (süni intellekt köməkçisi)
+## DostEdu AI (süni intellekt köməkçisi)
 
 Saytın sağ aşağı küncündə tədris köməkçisi çatı: server tərəfi Groq çağırışı (`api/chat.ts`), saytdakı materiallardan mənbəli cavab (RAG), rate limit və təhlükəsizlik qoruyucuları. Qurulum, mühit dəyişənləri (`GROQ_API_KEY`, `GROQ_MODEL`), materialların mətnini çıxarma skripti və deploy yoxlaması: **[AI_ASSISTANT.md](./AI_ASSISTANT.md)**.
 

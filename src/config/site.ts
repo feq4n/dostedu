@@ -3,7 +3,7 @@ export const SITE_NAME = 'DostEdu';
 /** Saytın rəsmi ünvanı. Bütün mütləq URL-lər (canonical, og:url, og:image, sitemap) bu domendən qurulur. */
 export const SITE_URL = 'https://dostedu.vercel.app';
 /** Səhifənin öz təsviri yoxdursa istifadə olunur (əks halda əvvəlki marşrutun təsviri qalırdı). */
-export const DEFAULT_DESCRIPTION = 'Sosial İş — Azərbaycan Dövlət Pedaqoji Kollecinin Sosial İş, KŞATS və KŞŞİ ixtisaslarının tələbələri üçün elanlar, dərs materialları, cədvəl və tədbirlər bir yerdə.';
+export const DEFAULT_DESCRIPTION = 'DostEdu — Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, cədvəl və birgə tədbirlər bir yerdə.';
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 export const OG_IMAGE_ALT = 'Azərbaycan Dövlət Pedaqoji Kolleci loqosu';
 
@@ -29,7 +29,7 @@ export const hasContactInfo = Boolean(contact.email || contact.phone || contact.
 export const DEVELOPER = { label: 'Developed by', name: 'Fəqan Gəraylı', url: 'https://feqandev.com' } as const;
 
 /**
- * Sosial İş AI hələ hazır deyil: yalnız admin və super admin istifadə edə bilir, qalanları "tezliklə" xəbərdarlığı görür.
+ * DostEdu AI hələ hazır deyil: yalnız admin və super admin istifadə edə bilir, qalanları "tezliklə" xəbərdarlığı görür.
  * Hamıya açmaq üçün: VITE_CHAT_PUBLIC=true (brauzer) və CHAT_PUBLIC=true (server, Vercel) təyin edib yenidən deploy edin.
  */
 export const CHAT_PUBLIC = import.meta.env.VITE_CHAT_PUBLIC === 'true';

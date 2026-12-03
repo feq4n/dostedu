@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from '../api/chat';
 
 const SECRET_KEY = 'gsk_TEST_SECRET_KEY_NOT_REAL';
-const ORIGIN = 'https://sosial-is.test';
+const ORIGIN = 'https://dostedu.test';
 const TOKEN = 'header.payload.signature-test-token';
 let uidCounter = 0;
 const nextUid = () => `22222222-2222-4222-8222-${String(++uidCounter).padStart(12, '0')}`;
@@ -64,7 +64,7 @@ const groqBody = () => JSON.parse(String(groqCall()?.init.body));
 
 describe('POST /api/chat: uğurlu cavab', () => {
   it('cavab, istinad edilən mənbə və səhifə qaytarır', async () => {
-    const res = await POST(req({ messages: [user('Sosial işçinin etik prinsipləri hansılardır?')] }));
+    const res = await POST(req({ messages: [user('Platformada hansı bölmələr var?')] }));
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const data = await res.json();
@@ -86,7 +86,7 @@ describe('POST /api/chat: uğurlu cavab', () => {
     expect(body.reasoning_effort).toBeUndefined();
     expect(body.stream).toBe(false);
     expect(body.messages[0].role).toBe('system');
-    expect(body.messages[0].content).toContain('Sosial İş AI');
+    expect(body.messages[0].content).toContain('DostEdu AI');
   });
 
   it('GROQ_MODEL təyin edilməyibsə defolt openai/gpt-oss-120b işlədilir: az düşünmə, düşünmə mətni gizli, token limiti', async () => {

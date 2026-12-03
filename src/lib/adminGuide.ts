@@ -68,6 +68,66 @@ export const GUIDE_STEPS: GuideStep[] = [
     to: '/admin/inbox',
   },
   {
+    id: 'specialties',
+    title: 'İxtisaslar',
+    summary: 'İxtisasların kodu, təsviri, müddəti, krediti və qəbul məlumatları.',
+    points: [
+      'Mövcud ixtisasların adını, təsvirini və qəbul məlumatlarını redaktə edə bilərsiniz.',
+      'Yeni ixtisas qrup cədvəlinə bağlı olduğu üçün yalnız SQL ilə əlavə olunur. Panelden əlavə etmək mümkün deyil.',
+      'Qəbul ballarını yalnız rəsmi mənbə ilə təsdiqlənmiş məlumatla yeniləyin.',
+    ],
+    to: '/admin/specialties',
+    adminOnly: true,
+  },
+  {
+    id: 'timetable',
+    title: 'Dərs cədvəli',
+    summary: 'Cədvəli Excel faylı ilə yeniləyin.',
+    points: [
+      'Excel (.xlsx) faylını yükləyin. Sistem faylı yoxlayır və tapdığı problemləri siyahı ilə göstərir.',
+      'Xəta yoxdursa cədvəli saytda dərc edə bilərsiniz. Xəta varsa əvvəlcə faylı düzəldin.',
+      'Dərc etməzdən əvvəl qrupların və günlərin düzgün oxunduğunu yoxlayın, çünki tələbələrin şəxsi cədvəli bu məlumata əsaslanır.',
+    ],
+    to: '/admin/timetable',
+    adminOnly: true,
+  },
+  {
+    id: 'colloquium',
+    title: 'Kollokvium',
+    summary: 'Kollokvium cədvəlini ayrıca Excel faylı ilə idarə edin.',
+    points: [
+      'Cədvəl Excel (.xlsx) ilə yüklənir. Hər tələbə yalnız öz fənn, tarix və saatını görür.',
+      'Bu bölmə dərs cədvəlindən ayrıdır və onu dəyişmir.',
+      'Eyni ad-soyadlı tələbələr qarışmasın deyin, hər tələbə ata adı ilə ayrıca yazılır. Faylda ata adı sütununu boş buraxmayın.',
+    ],
+    to: '/admin/colloquium',
+    adminOnly: true,
+  },
+  {
+    id: 'forms',
+    title: 'Formlar',
+    summary: 'Sorğu və qeydiyyat formları qurun, cavabları yükləyin.',
+    points: [
+      'Sualları özünüz qurur, formu ixtisas və ya qrup üzrə kimlərin görəcəyini seçirsiniz.',
+      'Tələbələr yalnız “Dərc olunub” statusunda olan və özlərinə aid formları görür. Qaralamanı hazır olana qədər dərc etməyin.',
+      'Cavablara baxa və CSV kimi yükləyə bilərsiniz. Giriş etmiş istifadəçinin cavabında ad və e-poçt görünür, qonaq cavabları isə anonimdir.',
+      'Formun paylaşım linki giriş tələb etmir, məhdud auditoriyalı formlar isə yenə də giriş istəyir.',
+    ],
+    to: '/admin/forms',
+    adminOnly: true,
+  },
+  {
+    id: 'team',
+    title: 'Şöbə əməkdaşları',
+    summary: 'Rəhbərlik, müəllim və əməkdaşların siyahısı.',
+    points: [
+      'Əməkdaşı əlavə edin, sıralayın, gizləyin və ya silin. Gizlədilmiş əməkdaş ictimai səhifədə görünmür.',
+      'Əməkdaşlara mesaj göndərmə bu siyahıya bağlıdır, ona görə əlaqə məlumatları aktual olmalıdır.',
+    ],
+    to: '/admin/team',
+    adminOnly: true,
+  },
+  {
     id: 'faq-footer',
     title: 'SSS və Footer',
     summary: 'Tez-tez verilən suallar və saytın alt hissəsi.',
@@ -85,7 +145,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     points: [
       'Dəyişikliklər saxlamazdan əvvəl bütün saytda canlı önizləmə kimi göstərilir. Səhifədən çıxdıqda və ya saxladıqda önizləmə söndürülür.',
       'Dəyişiklikləri yalnız “Saxla” düyməsi ilə tətbiq edin. Hər saxlama tarixçəyə yazılır.',
-      'Bölmələr: Rənglər, Şrift və forma, Mətnlər, Menyu, Ana səhifə, Funksiyalar, Brend, SEO, Kateqoriya və zəng, Qeydiyyat, Bildirişlər, Sosial İş AI, CSS və ehtiyat, Tarixçə.',
+      'Bölmələr: Rənglər, Şrift və forma, Mətnlər, Menyu, Ana səhifə, Funksiyalar, Brend, SEO, Kateqoriya və zəng, Qeydiyyat, Bildirişlər, DostEdu AI, CSS və ehtiyat, Tarixçə.',
       'Tarixçədə köhnə versiyaya qayıda bilərsiniz. Seçmə bərpa ilə yalnız lazım olan bölmələri qaytarmaq olur.',
       'Önizləmə linki saxlanmamış qaralamanı 48 saat müddətinə başqasına göstərməyə imkan verir.',
       'Funksiyalar bölməsində texniki iş rejimini işə salsanız, admin və redaktordan başqa hamı növbə səhifəsi görür.',
@@ -128,6 +188,18 @@ export const GUIDE_STEPS: GuideStep[] = [
     adminOnly: true,
   },
   {
+    id: 'roster',
+    title: 'Tələbə siyahısı',
+    summary: 'Qeydiyyat üçün rəsmi siyahı və rədd edilən cəhdlər.',
+    points: [
+      'Qeydiyyat rəsmi siyahı ilə yoxlanılır. Siyahıda olmayan şəxs hesab aça bilmir.',
+      'Burada qeydiyyat vəziyyətini və rədd edilən cəhdləri izləyə bilərsiniz.',
+      'Tələbə qeydiyyatdan keçə bilmirsə, əvvəlcə onun siyahıda düzgün yazıldığını yoxlayın.',
+    ],
+    to: '/admin/roster',
+    adminOnly: true,
+  },
+  {
     id: 'messages',
     title: 'Əlaqə mesajları',
     summary: 'Əlaqə formasından gələn mesajlar.',
@@ -164,7 +236,7 @@ export function computeProgress(steps: GuideStep[], read: ReadonlySet<string>): 
   return { done, total, percent, complete: total > 0 && done === total };
 }
 
-export const guideStorageKey = (uid: string) => `sosial-is:admin-guide:${uid}`;
+export const guideStorageKey = (uid: string) => `dostedu:admin-guide:${uid}`;
 
 export function parseRead(raw: string): Set<string> {
   if (!raw) return new Set();

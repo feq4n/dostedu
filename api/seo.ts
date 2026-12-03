@@ -13,9 +13,9 @@
  * Bu fayl bilərəkdən özünə yetərlidir (nisbi import yoxdur): Vercel ESM həlli ilə bağlı deploy riskini aradan qaldırır.
  */
 
-const SITE_NAME = 'Sosial İş';
+const SITE_NAME = 'DostEdu';
 // src/config/site.ts SITE_URL ilə eyni host (tests/seo-api.test.ts uyğunluğu yoxlayır). Preview deploy-lar üçün *.vercel.app və Vercel-in öz host dəyişənləri.
-const SITE_HOSTS = ['sosial-is.info', 'www.sosial-is.info'];
+const SITE_HOSTS = ['dostedu.vercel.app', 'www.dostedu.vercel.app'];
 const TIMEOUT_MS = 4_000;
 const CACHE_MS = 5 * 60_000;
 const PRIVATE_PATH_RE = /^\/(admin|dashboard|login|register|forgot-password|reset-password|f|api)(\/|$)/;
@@ -24,8 +24,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // src/lib/siteConfig.ts SEO_PAGES ilə eyni marşrutlar və adlar
 const PAGES: Record<string, { id: string; title: string }> = {
   '/': { id: 'home', title: SITE_NAME }, '/announcements': { id: 'announcements', title: 'Elanlar' }, '/materials': { id: 'materials', title: 'Materiallar' },
-  '/events': { id: 'events', title: 'Tədbirlər' }, '/about': { id: 'about', title: 'Haqqımızda' },
-  '/contact': { id: 'contact', title: 'Əlaqə' },
+  '/schedule': { id: 'schedule', title: 'Dərs cədvəli' }, '/events': { id: 'events', title: 'Tədbirlər' }, '/about': { id: 'about', title: 'İxtisaslar' },
+  '/staff': { id: 'staff', title: 'Şöbə əməkdaşları' }, '/contact': { id: 'contact', title: 'Əlaqə' },
 };
 
 interface SeoPage { title?: string; description?: string; image?: string }
@@ -109,7 +109,7 @@ export async function GET(request: Request): Promise<Response> {
   let shell: string;
   try {
     // Statik fayl birbaşa verilir (rewrite yalnız bot agentlərinə tətbiq olunur), dövr yaranmır.
-    const res = await fetch(new URL('/index.html', reqUrl.origin), { headers: { 'User-Agent': 'sosial-is-seo' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const res = await fetch(new URL('/index.html', reqUrl.origin), { headers: { 'User-Agent': 'dostedu-seo' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) return new Response('Not found', { status: 404 });
     shell = await res.text();
   } catch { return new Response('Bad gateway', { status: 502 }); }

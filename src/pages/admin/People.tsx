@@ -10,15 +10,16 @@ import { ResponsiveTable, type Column } from '@/components/admin/ResponsiveTable
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, ListSkeleton, Modal, PageHeader, SelectField, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
 import { formatDateTime, matchesQuery } from '@/utils/format';
-import { colleges, roleLabels } from '@/utils/labels';
+import { findGroup, shiftLabel, specialtyLabel } from '@/data/timetable';
+import { roleLabels } from '@/utils/labels';
 import type { ContactMessage, Role, UserProfile } from '@/types';
 
-const collegeText = (u: UserProfile) => (u.college ? colleges[u.college] : '—');
+const groupText = (u: UserProfile) => { const g = findGroup(u.group); return g && g.specialty === u.specialty ? `${specialtyLabel(g.specialty)} · ${g.code} · ${shiftLabel(g.shift)}` : '—'; };
 
 const userColumns = (selfId: string | undefined, ask: (v: { u: UserProfile; role: Role }) => void): Column<UserProfile>[] => [
   { key: 'name', header: 'Ad', primary: true, cell: (u) => `${u.firstName} ${u.lastName}` },
   { key: 'email', header: 'E-poçt', className: 'break-all', cell: (u) => u.email },
-  { key: 'college', header: 'Kollec', cell: collegeText },
+  { key: 'group', header: 'İxtisas / qrup / növbə', cell: groupText },
   {
     key: 'role', header: 'Rol',
     cell: (u) => (u.isSuperAdmin ? <Badge tone="brand"><ShieldCheck className="size-3" aria-hidden />Developer{u.uid === selfId ? ' (siz)' : ''}</Badge> : u.uid === selfId ? <Badge tone="brand">{roleLabels[u.role]} (siz)</Badge> : (
@@ -39,7 +40,7 @@ export function AdminUsers() {
   const [pending, setPending] = useState<{ u: UserProfile; role: Role } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const rows = useMemo(() => (data ?? []).filter((u) => (!roleF || u.role === roleF) && matchesQuery(q, u.firstName, u.lastName, u.email, u.college ? colleges[u.college] : '', u.interests)), [data, q, roleF]);
+  const rows = useMemo(() => (data ?? []).filter((u) => (!roleF || u.role === roleF) && matchesQuery(q, u.firstName, u.lastName, u.email, u.group, u.specialty)), [data, q, roleF]);
   const pages = Math.max(1, Math.ceil(rows.length / 10));
   const cur = Math.min(page, pages);
 

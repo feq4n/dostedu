@@ -68,7 +68,7 @@ function leafLabel(key: ConfigKey, path: string[]): string {
 }
 const CONFIG_KEY_LABELS_FALLBACK: Record<ConfigKey, string> = {
   theme: 'Rənglər', texts: 'Mətnlər', nav: 'Menyu', home: 'Ana səhifə', features: 'Funksiyalar', branding: 'Brend', custom_css: 'Xüsusi CSS',
-  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'Sosial İş AI', templates: 'Bildiriş şablonları',
+  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
 };
 
 /** Siyahı elementinin adı (menyu, sürətli keçid, sosial şəbəkə, ana səhifə bölməsi). */

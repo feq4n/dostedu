@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sosial-is.info/sitemap.xml
+Sitemap: https://dostedu.vercel.app/sitemap.xml

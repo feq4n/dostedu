@@ -20,7 +20,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import webpush from 'web-push';
 
-const SITE_URL = 'https://sosial-is.info';
+const SITE_URL = 'https://dostedu.vercel.app';
 const TIMEOUT_MS = 8_000;
 const MAX_BODY_BYTES = 20_000;
 const EMAIL_KINDS = new Set(['message', 'reply']);
@@ -107,10 +107,10 @@ const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
  * Resend hesabları sıra ilə. İki mənbə:
  *   1) köhnə cüt: RESEND_API_KEY + NOTIFY_EMAIL_FROM (varsa siyahının əvvəlində);
  *   2) RESEND_ACCOUNTS: `açar|hədəf` qeydləri, `;` və ya yeni sətirlə ayrılır. Hədəf ya domendir
- *      (mail.sosial-is.info → "Sosial İş <noreply@mail.sosial-is.info>"), ya da tam "Ad <ünvan>".
+ *      (mail.dostedu.vercel.app → "DostEdu <noreply@mail.dostedu.vercel.app>"), ya da tam "Ad <ünvan>".
  */
 function mailAccounts(): MailAccount[] {
-  const name = process.env.NOTIFY_EMAIL_FROM_NAME?.trim() || 'Sosial İş';
+  const name = process.env.NOTIFY_EMAIL_FROM_NAME?.trim() || 'DostEdu';
   const local = process.env.NOTIFY_EMAIL_LOCAL?.trim() || 'noreply';
   const out: MailAccount[] = [];
   const add = (apiKey: string, target: string) => {
@@ -146,8 +146,8 @@ function mailCooldownMs(status: number, errName: string): number {
 }
 
 const LOGO_URL = `${SITE_URL}/email-logo.png`;
-const ORG_NAME = 'ADPU-nun nəzdində Azərbaycan Dövlət Pedaqoji Kolleci';
-const DEPT_NAME = 'Sosial İş şöbəsi';
+const ORG_NAME = 'Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci';
+const DEPT_NAME = 'DostEdu komandası';
 const BRAND = '#087a50';
 
 interface EmailView {
@@ -193,7 +193,7 @@ function renderEmail(v: EmailView): { html: string; text: string } {
 ${paras}${code}${button}${note}
 </td></tr>
 <tr><td class="lm-foot" bgcolor="#f6f8f7" style="padding:18px 32px 24px;${solid('#f6f8f7')};border-top:1px solid #e3ebe6;font-size:12px;line-height:1.6;color:#6b7a73">
-Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">sosial-is.info</a> saytı tərəfindən avtomatik göndərilib. Zəhmət olmasa cavab yazmayın.<br>
+Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">dostedu.vercel.app</a> saytı tərəfindən avtomatik göndərilib. Zəhmət olmasa cavab yazmayın.<br>
 <strong style="color:#4a5a53">${esc(ORG_NAME)}</strong><br>${esc(DEPT_NAME)}
 </td></tr>
 </table></td></tr></table></body></html>`;
@@ -202,7 +202,7 @@ Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">sosial-is.info</a> sayt�
     ...(v.code ? ['', `Kod: ${v.code}`] : []),
     ...(v.action ? ['', `${v.action.label}: ${v.action.url}`] : []),
     ...(v.note ? ['', v.note] : []),
-    '', '--', 'Bu məktub Sosial İş saytı tərəfindən avtomatik göndərilib. Cavab yazmayın.', SITE_URL,
+    '', '--', 'Bu məktub DostEdu saytı tərəfindən avtomatik göndərilib. Cavab yazmayın.', SITE_URL,
   ].join('\n');
   return { html, text };
 }
@@ -219,7 +219,7 @@ async function sendEmail(to: string, n: Notification): Promise<'sent' | 'failed'
     kicker: EMAIL_KICKER[n.kind] ?? 'BİLDİRİŞ',
     title: n.title,
     paragraphs: [n.body],
-    action: { label: 'Sosial İş-də aç', url: link },
+    action: { label: 'DostEdu-da aç', url: link },
     note: 'Bildiriş seçimlərini kabinetdə «Bildirişlər» bölməsindən dəyişə bilərsiniz.',
   });
 

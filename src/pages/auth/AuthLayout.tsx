@@ -16,7 +16,7 @@ export function AuthLayout({ title, text, children }: { title: string; text?: st
         <Card className="p-6 shadow-pop sm:p-8">
           <h1 className="text-2xl font-extrabold">{title}</h1>
           {text && <p className="mt-1.5 text-sm text-muted">{text}</p>}
-          {!isConfigured && <p role="alert" className="mt-4 rounded-xl bg-accent-soft p-3 text-sm text-accent-ink dark:text-accent">Autentifikasiya xidməti hələ qoşulmayıb (Supabase konfiqurasiyası yoxdur). Formu doldurmaq mümkündür, lakin daxil olmaq işləməyəcək.</p>}
+          {!isConfigured && <p role="alert" className="mt-4 rounded-xl bg-accent-soft p-3 text-sm text-accent-ink dark:text-accent">Test rejimi: verilənlər bazası (Supabase) qoşulmayıb. Admin panelinə baxmaq üçün “Daxil ol” səhifəsində ad: admin, parol: admin yazın. Qeydiyyat və e-poçt xidmətləri bu rejimdə işləmir.</p>}
           <div className="mt-6">{children}</div>
         </Card>
         <p className="mt-6 text-center text-sm text-muted"><Link to="/" className="hover:text-brand">← Ana səhifəyə qayıt</Link></p>

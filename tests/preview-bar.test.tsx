@@ -33,7 +33,7 @@ describe('PreviewBar', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Önizləməni bağla' }));
     expect(screen.queryByRole('status')).toBeNull();
     expect(getSiteConfig().texts['home.hero.login']).toBeUndefined();
-    expect(sessionStorage.getItem('sosial-is-preview')).toBeNull();
+    expect(sessionStorage.getItem('dostedu-preview')).toBeNull();
   });
 
   it('vaxtı bitmiş/yanlış link: sayt adi qalır, zolaq göstərilmir', async () => {
@@ -42,14 +42,14 @@ describe('PreviewBar', () => {
     render(<PreviewBar />);
     await vi.waitFor(() => expect(fetchPreviewConfig).toHaveBeenCalled());
     expect(screen.queryByRole('status')).toBeNull();
-    expect(sessionStorage.getItem('sosial-is-preview')).toBeNull();
+    expect(sessionStorage.getItem('dostedu-preview')).toBeNull();
   });
 
   it('parametr yoxdursa heç nə çağırılmır; sessiyadakı id səhifələr arası saxlanır', async () => {
     vi.mocked(fetchPreviewConfig).mockClear();
     render(<PreviewBar />);
     expect(fetchPreviewConfig).not.toHaveBeenCalled();
-    sessionStorage.setItem('sosial-is-preview', ID);
+    sessionStorage.setItem('dostedu-preview', ID);
     vi.mocked(fetchPreviewConfig).mockResolvedValue(normalizeConfig({}));
     render(<PreviewBar />);
     expect(await screen.findByText(/hələ saytda dərc olunmayıb/)).toBeInTheDocument();

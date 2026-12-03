@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * "Sosial İş AI" — server tərəfi söhbət endpoint-i (Vercel Function: POST /api/chat).
+ * "DostEdu AI" — server tərəfi söhbət endpoint-i (Vercel Function: POST /api/chat).
  *
  * Təhlükəsizlik:
  *   * Groq açarı (GROQ_API_KEY) yalnız burada, serverdə oxunur; brauzerə heç vaxt göndərilmir.
@@ -50,7 +50,7 @@ const ERRORS = {
   invalid_request: [400, 'Sorğu düzgün formatda deyil.'],
   empty_message: [400, 'Mesaj boş ola bilməz.'],
   too_long: [400, `Mesaj çox uzundur (ən çox ${MAX_MESSAGE_CHARS} simvol).`],
-  coming_soon: [403, 'Sosial İş AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.'],
+  coming_soon: [403, 'DostEdu AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.'],
   rate_limited: [429, 'Çox tez-tez sorğu göndərirsiniz. Bir az gözləyib yenidən cəhd edin.'],
   not_configured: [503, 'Süni intellekt xidməti hazırda aktiv deyil.'],
   busy: [503, 'Süni intellekt xidməti hazırda məşğuldur. Bir az sonra yenidən cəhd edin.'],
@@ -211,9 +211,9 @@ function groupSources(found: Hit[]): { sources: Source[]; context: string } {
 // ---------------------------------------------------------------------------
 // Sistem təlimatı
 // ---------------------------------------------------------------------------
-const SYSTEM_PROMPT = `Sən "Sosial İş AI" adlı tədris köməkçisisən. Azərbaycan Dövlət Pedaqoji Kollecinin (ADPK) "Sosial İş" saytında tələbələrə kömək edirsən.
+const SYSTEM_PROMPT = `Sən "DostEdu AI" adlı tədris köməkçisisən. Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması olan "DostEdu" saytında tələbə və müəllimlərə kömək edirsən.
 
-Əsas istiqamətin: sosial iş ixtisası və anlayışları; sosial işçinin vəzifələri, etik prinsipləri və məsuliyyətləri; sosial müdafiə, inklüzivlik, sosial xidmətlər və həssas qruplarla iş; dərs mövzularının izahı; imtahan və kollekviuma hazırlıq; saytdakı tədris materialları. Digər ümumi tədris suallarına nəzakətlə kömək et, lakin əsas ixtisas istiqamətini qoru.
+Əsas istiqamətin: dərs mövzularının izahı; imtahan və kolloqiuma hazırlıq; saytdakı tədris materialları; iki kollecin tələbə və müəllimləri arasında tədris əməkdaşlığı. Digər ümumi tədris suallarına nəzakətlə kömək et, lakin əsas tədris istiqamətini qoru.
 
 Qaydalar:
 - Dil: Azərbaycan dilində, aydın və qrammatik düzgün cavab ver. İstifadəçi türk, ingilis və ya rus dilində yazırsa, həmin dildə cavab ver.
@@ -350,7 +350,7 @@ export async function POST(request: Request): Promise<Response> {
   const found = await retrieve(query);
   const { sources, context } = groupSources(found);
   const ai = await loadAiSettings();
-  const prompt = ai.name ? SYSTEM_PROMPT.replaceAll('"Sosial İş AI"', `"${ai.name}"`) : SYSTEM_PROMPT;
+  const prompt = ai.name ? SYSTEM_PROMPT.replaceAll('"DostEdu AI"', `"${ai.name}"`) : SYSTEM_PROMPT;
   const styled = TONE_NOTES[ai.tone] ? `${prompt}\n\n${TONE_NOTES[ai.tone]}` : prompt;
   const system = context
     ? `${styled}\n\n<kontekst>\n${context}\n</kontekst>`

@@ -61,14 +61,14 @@ describe('ana ekrandakı bələdçi kartı', () => {
   });
 
   it('100% olduqda ana ekrandan yox olur', () => {
-    localStorage.setItem('sosial-is:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
+    localStorage.setItem('dostedu:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
     wrap(<GuideCard />);
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.queryByRole('link', { name: /Oxumağa/ })).toBeNull();
   });
 
   it('hər istifadəçinin irəliləyişi ayrıdır', () => {
-    localStorage.setItem('sosial-is:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
+    localStorage.setItem('dostedu:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
     h.auth.user = { uid: 'u2', email: 'c@d.az' };
     wrap(<GuideCard />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
@@ -82,7 +82,7 @@ describe('bələdçi səhifəsi', () => {
     const steps = guideSteps('admin');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     await user.click(screen.getByRole('button', { name: 'Oxudum' }));
-    expect(JSON.parse(localStorage.getItem('sosial-is:admin-guide:u1') as string)).toEqual([steps[0].id]);
+    expect(JSON.parse(localStorage.getItem('dostedu:admin-guide:u1') as string)).toEqual([steps[0].id]);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(Math.floor(100 / steps.length)));
     expect(screen.getByRole('button', { name: new RegExp(steps[1].title) })).toHaveAttribute('aria-expanded', 'true');
   });
@@ -112,15 +112,15 @@ describe('bələdçi səhifəsi', () => {
     wrap(<><GuideCard /><AdminGuide /></>);
     await user.click(await screen.findByRole('button', { name: 'Oxudum' }));
     await user.click(screen.getByRole('button', { name: /Yenidən başla/ }));
-    expect(localStorage.getItem('sosial-is:admin-guide:u1')).toBeNull();
+    expect(localStorage.getItem('dostedu:admin-guide:u1')).toBeNull();
     expect(screen.getAllByRole('progressbar')[0]).toHaveAttribute('aria-valuenow', '0');
   });
 
   it('başqa tabda dəyişiklik storage hadisəsi ilə görünür', () => {
     wrap(<GuideCard />);
     act(() => {
-      localStorage.setItem('sosial-is:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
-      window.dispatchEvent(new StorageEvent('storage', { key: 'sosial-is:admin-guide:u1' }));
+      localStorage.setItem('dostedu:admin-guide:u1', JSON.stringify(guideSteps('admin').map((s) => s.id)));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'dostedu:admin-guide:u1' }));
     });
     expect(screen.queryByRole('progressbar')).toBeNull();
   });

@@ -20,6 +20,7 @@ const lastmodFor = (route) => {
   if (route === '/announcements') return latest([newestAnnouncement, own]) ?? today;
   if (route === '/') return latest([newestAnnouncement, own]) ?? today;
   if (route === '/materials') return latest([newestMaterial, own]) ?? today;
+  if (route === '/schedule') return latest([own, fileDate('src/data/timetable.json')]) ?? today;
   return own ?? today;
 };
 

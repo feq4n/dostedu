@@ -26,7 +26,7 @@ import { TextsTab } from './appearance/TextsTab';
 const TABS = [
   { id: 'colors', label: 'Rənglər' }, { id: 'look', label: 'Şrift və forma' }, { id: 'texts', label: 'Mətnlər' }, { id: 'nav', label: 'Menyu' },
   { id: 'home', label: 'Ana səhifə' }, { id: 'features', label: 'Funksiyalar' }, { id: 'brand', label: 'Brend' },
-  { id: 'seo', label: 'SEO' }, { id: 'content', label: 'Kateqoriya və zəng' }, { id: 'auth', label: 'Qeydiyyat' }, { id: 'notify', label: 'Bildirişlər' }, { id: 'ai', label: 'Sosial İş AI' },
+  { id: 'seo', label: 'SEO' }, { id: 'content', label: 'Kateqoriya və zəng' }, { id: 'auth', label: 'Qeydiyyat' }, { id: 'notify', label: 'Bildirişlər' }, { id: 'ai', label: 'DostEdu AI' },
   { id: 'advanced', label: 'CSS və ehtiyat' }, { id: 'history', label: 'Tarixçə' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];

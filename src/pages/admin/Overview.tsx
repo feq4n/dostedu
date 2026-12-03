@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { announcementsApi, eventsApi, materialsApi } from '@/services/content';
+import { groups, lessons } from '@/data/timetable';
 import { listMessages, listUsers } from '@/services/users';
 import { Card, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { GuideCard } from '@/components/admin/GuideCard';
@@ -23,6 +24,7 @@ export default function AdminOverview() {
     { label: 'Elan', value: data.a.length, icon: Megaphone, to: '/admin/announcements' },
     { label: 'Material', value: data.m.length, icon: BookOpen, to: '/admin/materials' },
     { label: 'Yaxın tədbir', value: data.e.filter((x) => x.startsAt >= now).length, icon: CalendarDays, to: '/admin/events' },
+    { label: `Qrup (${lessons.length} dərs rəsmi cədvəldə)`, value: groups.length, icon: CalendarDays, to: '/schedule' },
     { label: 'İstifadəçi', value: data.u.length, icon: Users, to: '/admin/users', show: isAdmin },
     { label: 'Oxunmamış mesaj', value: data.unread, icon: Mail, to: '/admin/messages', show: isAdmin },
   ] : [];

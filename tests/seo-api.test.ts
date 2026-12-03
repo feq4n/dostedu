@@ -17,7 +17,7 @@ function stubFetch(routes: { seo?: unknown; announcement?: unknown; indexStatus?
   }));
   return calls;
 }
-const call = (path: string) => GET(new Request(`https://sosial-is.info/api/seo?path=${encodeURIComponent(path)}`));
+const call = (path: string) => GET(new Request(`https://dostedu.vercel.app/api/seo?path=${encodeURIComponent(path)}`));
 const meta = (html: string, re: RegExp) => re.exec(html)?.[1];
 
 beforeEach(() => { vi.resetModules(); process.env.SUPABASE_URL = 'https://x.supabase.co'; process.env.SUPABASE_ANON_KEY = 'sb_publishable_x'; });
@@ -28,28 +28,28 @@ describe('api/seo (bot üçün statik meta)', () => {
     stubFetch({ seo: { ogImageUrl: 'https://x.supabase.co/og.png', pages: { events: { title: 'Tədbirlər 2026', description: 'Yaxın tədbirlər', image: '' } } } });
     // modul keşi: hər testdə təzə import
     const { GET: fresh } = await import('../api/seo');
-    const html = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/events'))).text();
+    const html = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/events'))).text();
     expect(meta(html, /<title>([^<]*)<\/title>/)).toBe('Tədbirlər 2026');
     expect(meta(html, /property="og:description" content="([^"]*)"/)).toBe('Yaxın tədbirlər');
     expect(meta(html, /property="og:image" content="([^"]*)"/)).toBe('https://x.supabase.co/og.png');
-    expect(meta(html, /rel="canonical" href="([^"]*)"/)).toBe('https://sosial-is.info/events');
-    expect(meta(html, /property="og:url" content="([^"]*)"/)).toBe('https://sosial-is.info/events');
+    expect(meta(html, /rel="canonical" href="([^"]*)"/)).toBe('https://dostedu.vercel.app/events');
+    expect(meta(html, /property="og:url" content="([^"]*)"/)).toBe('https://dostedu.vercel.app/events');
   });
 
   it('tənzimləmə yoxdursa səhifə adı + sayt adı yazılır, ana səhifə dəyişmir', async () => {
     stubFetch({});
     const { GET: fresh } = await import('../api/seo');
-    const ev = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/schedule'))).text();
-    expect(meta(ev, /<title>([^<]*)<\/title>/)).toBe('Dərs cədvəli · Sosial İş');
-    const home = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/'))).text();
-    expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('Sosial İş');
+    const ev = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/schedule'))).text();
+    expect(meta(ev, /<title>([^<]*)<\/title>/)).toBe('Dərs cədvəli · DostEdu');
+    const home = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/'))).text();
+    expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('DostEdu');
   });
 
   it('elan detalı: başlıq və xülasə bazadan, HTML escape olunur', async () => {
     stubFetch({ announcement: { title: 'Qəbul "2026" <b>', summary: 'Sənədlər & tarixlər' } });
     const { GET: fresh } = await import('../api/seo');
-    const html = await (await fresh(new Request(`https://sosial-is.info/api/seo?path=/announcements/${ID}`))).text();
-    expect(meta(html, /<title>([^<]*)<\/title>/)).toBe('Qəbul &quot;2026&quot; &lt;b&gt; · Sosial İş');
+    const html = await (await fresh(new Request(`https://dostedu.vercel.app/api/seo?path=/announcements/${ID}`))).text();
+    expect(meta(html, /<title>([^<]*)<\/title>/)).toBe('Qəbul &quot;2026&quot; &lt;b&gt; · DostEdu');
     expect(meta(html, /name="description" content="([^"]*)"/)).toBe('Sənədlər &amp; tarixlər');
     expect(html).not.toContain('<b>');
   });
@@ -57,10 +57,10 @@ describe('api/seo (bot üçün statik meta)', () => {
   it('özəl yollar və yanlış id dəyişmədən qayıdır, bazaya sorğu getmir', async () => {
     const calls = stubFetch({});
     const { GET: fresh } = await import('../api/seo');
-    const adm = await fresh(new Request('https://sosial-is.info/api/seo?path=/admin/appearance'));
+    const adm = await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/admin/appearance'));
     expect(await adm.text()).toBe(INDEX);
     expect(adm.headers.get('Cache-Control')).toBe('no-store');
-    const bad = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/announcements/not-a-uuid'))).text();
+    const bad = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/announcements/not-a-uuid'))).text();
     expect(bad).toBe(INDEX);
     expect(calls.some((c) => c.includes('/rest/v1/announcements'))).toBe(false);
   });
@@ -68,8 +68,8 @@ describe('api/seo (bot üçün statik meta)', () => {
   it('http şəkil rədd edilir; baza xətasında index.html qaytarılır', async () => {
     stubFetch({ seo: { ogImageUrl: 'http://evil.example/x.png', pages: {} } });
     const { GET: fresh } = await import('../api/seo');
-    const html = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/about'))).text();
-    expect(meta(html, /property="og:image" content="([^"]*)"/)).toBe('https://sosial-is.info/og-image.png');
+    const html = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/about'))).text();
+    expect(meta(html, /property="og:image" content="([^"]*)"/)).toBe('https://dostedu.vercel.app/og-image.png');
   });
 
   it('index.html tapılmasa 404; keş başlığı bot cavabında var', async () => {
@@ -84,11 +84,11 @@ describe('təhlükəsizlik', () => {
   it('yad host rədd edilir, öz host-lar və *.vercel.app qəbul olunur; fetch çağırılmır', async () => {
     const calls = stubFetch({});
     const { GET: fresh } = await import('../api/seo');
-    for (const bad of ['https://evil.example/api/seo?path=/', 'http://sosial-is.info/api/seo?path=/', 'https://sosial-is.info.evil.example/api/seo?path=/']) {
+    for (const bad of ['https://evil.example/api/seo?path=/', 'http://dostedu.vercel.app/api/seo?path=/', 'https://dostedu.vercel.app.evil.example/api/seo?path=/']) {
       expect((await fresh(new Request(bad))).status, bad).toBe(400);
     }
     expect(calls).toHaveLength(0);
-    for (const ok of ['https://sosial-is.info/api/seo?path=/', 'https://www.sosial-is.info/api/seo?path=/', 'https://sosial-is-git-x-team.vercel.app/api/seo?path=/']) {
+    for (const ok of ['https://dostedu.vercel.app/api/seo?path=/', 'https://www.dostedu.vercel.app/api/seo?path=/', 'https://dostedu-git-x-team.vercel.app/api/seo?path=/']) {
       expect((await fresh(new Request(ok))).status, ok).toBe(200);
     }
   });
@@ -101,10 +101,10 @@ describe('təhlükəsizlik', () => {
   it('SEO tənzimləməsində __proto__ və naməlum açarlar nəzərə alınmır', async () => {
     stubFetch({ seo: JSON.parse('{"pages":{"__proto__":{"title":"HACK"},"evil":{"title":"X"},"events":{"title":"Real"}}}') });
     const { GET: fresh } = await import('../api/seo');
-    const html = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/events'))).text();
+    const html = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/events'))).text();
     expect(meta(html, /<title>([^<]*)<\/title>/)).toBe('Real');
-    const home = await (await fresh(new Request('https://sosial-is.info/api/seo?path=/'))).text();
-    expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('Sosial İş');
+    const home = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/'))).text();
+    expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('DostEdu');
   });
 });
 

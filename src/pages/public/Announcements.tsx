@@ -14,7 +14,7 @@ import type { AnnouncementCategory } from '@/types';
 export function Announcements() {
   const cats = useCategoryMaps();
   const t = useText();
-  useSeo('Elanlar', 'ADPK ixtisaslarının (Sosial İş, KŞATS, KŞŞİ) son elanları: tədris, imtahan, təcrübə və tələbə həyatı.');
+  useSeo('Elanlar', 'DostEdu elanları: tədris, imtahan, təcrübə və tələbə həyatı.');
   const { data, loading, error, reload, refresh } = useAsync(() => announcementsApi.list(), []);
   useRealtime({ table: 'announcements' }, refresh, refresh);
   const [q, setQ] = useState('');

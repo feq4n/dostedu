@@ -1,16 +1,18 @@
 import { useSeo } from '@/hooks/useSeo';
 import { PageHeader } from '@/components/ui';
-import { CollegeCards } from '@/components/CollegeCards';
+import { SpecialtyCards } from '@/components/SpecialtyCard';
 import { useBranding, useText } from '@/services/siteConfig';
+import { useSpecialties } from '@/services/specialties';
 
 export default function About() {
-  useSeo('Haqqımızda', 'DostEdu: Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kollecinin birgə platforması.');
+  useSeo('İxtisaslar', 'Azərbaycan Dövlət Pedaqoji Kollecinin Sosial İş, KŞATS və KŞŞİ ixtisaslarının tam adı, kodu, müddəti, krediti və qəbul balları.');
+  const specs = useSpecialties();
   const t = useText();
   const { orgName } = useBranding();
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <PageHeader title={t('page.about.title')} text={t('page.about.text', { org: orgName })} />
-      <CollegeCards />
+      <SpecialtyCards items={specs} />
     </div>
   );
 }

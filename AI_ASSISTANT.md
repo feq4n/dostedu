@@ -1,4 +1,4 @@
-# Sosial İş AI: tədris köməkçisi
+# DostEdu AI: tədris köməkçisi
 
 Saytın sağ aşağı küncündə açılan çat köməkçisi. Sosial iş üzrə sualları Azərbaycan dilində cavablandırır (türk, ingilis, rus dilində yazana həmin dildə cavab verir) və saytdakı tədris materiallarından **mənbə** göstərir.
 

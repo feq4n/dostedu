@@ -1,5 +1,4 @@
-export type Role = 'student' | 'teacher' | 'staff' | 'editor' | 'admin';
-export type College = 'az' | 'kz';
+export type Role = 'student' | 'editor' | 'admin';
 
 /** Giriş etmiş istifadəçinin minimal auth məlumatı (Supabase Auth istifadəçisindən götürülür). */
 export interface AuthUser {
@@ -15,8 +14,8 @@ export interface UserProfile {
   role: Role;
   isSuperAdmin?: boolean;
   identityLocked?: boolean;
-  college?: College;
-  interests?: string;
+  specialty?: string;
+  group?: string;
   createdAt?: string;
 }
 
@@ -47,6 +46,8 @@ export interface Material {
   fileName?: string;
   fileSize?: number;
   mimeType?: string;
+  specialty?: string;
+  groupName?: string;
   createdAt: string;
 }
 

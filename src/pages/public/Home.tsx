@@ -5,13 +5,14 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { announcementsApi, eventsApi, isSampleMode, materialsApi } from '@/services/content';
 import { useAuth } from '@/context/AuthContext';
+import { dayFromJsDate, dayHeading, findGroup, lessonsOfGroup, lessonView, variantLabel } from '@/data/timetable';
 import { AdpkLogo } from '@/components/Logo';
 import { ICONS } from '@/components/icons';
 import { AnnouncementCard, EventCard, MaterialCard } from '@/components/cards';
 import { ButtonLink, Card, EmptyState, ErrorState, ListSkeleton, SampleNotice } from '@/components/ui';
 import { useSiteSettings } from '@/services/site';
-import { CollegeCards } from '@/components/CollegeCards';
-import { colleges } from '@/utils/labels';
+import { SpecialtyCarousel } from '@/components/SpecialtyCard';
+import { useSpecialties } from '@/services/specialties';
 import { useBranding, useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
 import { isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
 import { mix, readableOn } from '@/lib/color';
@@ -30,20 +31,35 @@ function heroLook(h: HeroBgConfig): { style?: React.CSSProperties; overlay?: str
 function TodayPanel() {
   const { profile } = useAuth();
   const t = useText();
+  const group = findGroup(profile?.group);
+  const day = dayFromJsDate(new Date().getDay());
+  const today = group && day ? lessonsOfGroup(group.code).filter((l) => l.day === day) : [];
   const note = (text: string) => <p className="rounded-xl bg-surface-2 p-3.5 text-sm text-muted">{text}</p>;
   return (
     <Card className="p-5 shadow-pop">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-semibold text-muted">{t('home.today.label')}</p>
-          <h2 className="text-lg font-bold">{profile ? `${profile.firstName} ${profile.lastName}` : 'DostEdu'}</h2>
+          <p className="text-sm font-semibold text-muted">{t('home.today.label')}{group ? ` · ${group.code}` : ''}</p>
+          <h2 className="text-lg font-bold">{day ? dayHeading(day) : t('home.today.weekend')}</h2>
         </div>
         <Clock className="size-5 text-brand" aria-hidden />
       </div>
       <div className="mt-4 grid gap-2.5">
-        {profile?.college ? note(colleges[profile.college]) : note('Daxil olun və ya qeydiyyatdan keçin: iki kollecin tələbə və müəllimləri ilə tanış olun.')}
+        {!group && note(t('home.today.noGroup'))}
+        {group && !day && note(t('home.today.weekendNote'))}
+        {group && day && today.length === 0 && note(t('home.today.noLessons'))}
+        {today.map((l, i) => {
+          const v = lessonView(l);
+          const variant = variantLabel(l);
+          return (
+            <div key={`${l.day}-${l.lesson}-${l.week}-${l.subgroup ?? 0}-${i}`} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+              <div className="w-14 shrink-0 text-center text-sm font-bold text-brand">{l.start}<div className="text-xs font-medium text-muted">{l.end}</div></div>
+              <div className="min-w-0"><p className="truncate font-semibold">{v.subject}</p><p className="truncate text-xs text-muted">{[v.kind, variant, v.room ? `Otaq ${v.room}` : 'Otaq göstərilməyib'].filter(Boolean).join(' · ')}</p></div>
+            </div>
+          );
+        })}
       </div>
-      <Link to={profile ? '/dashboard' : '/register'} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{profile ? 'Kabinetə keç' : 'Qeydiyyatdan keç'} <ArrowRight className="size-4" aria-hidden /></Link>
+      <Link to="/schedule" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{t('home.today.link')} <ArrowRight className="size-4" aria-hidden /></Link>
     </Card>
   );
 }
@@ -85,8 +101,9 @@ function SectionHead({ id, title, to, linkText }: { id: string; title: string; t
 
 /** Home: bölmələrin sırası, görünüşü, sürətli keçidlər və say admin panelindən (Görünüş → Ana səhifə) idarə olunur. */
 export default function Home() {
-  useSeo('Sosial İş', 'Azərbaycan Dövlət Pedaqoji Kollecinin Sosial İş, KŞATS və KŞŞİ ixtisasları üçün elanlar, dərs materialları, dərs cədvəli və tədbirlər bir yerdə.');
+  useSeo('DostEdu', 'Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, dərs cədvəli və birgə tədbirlər bir yerdə.');
   const { user } = useAuth();
+  const specs = useSpecialties();
   const site = useSiteSettings();
   const t = useText();
   const home = useHomeConfig();
@@ -151,7 +168,7 @@ export default function Home() {
     specialties: (
       <section key="specialties" aria-labelledby="spec-h">
         <SectionHead id="spec-h" title={t('home.section.specialties')} to="/about" />
-        <CollegeCards />
+        <SpecialtyCarousel items={specs} />
       </section>
     ),
     announcements: (

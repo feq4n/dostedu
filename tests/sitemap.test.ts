@@ -12,11 +12,11 @@ const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) 
 const mods = (xml: string) => [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
 
 describe('buildSitemap', () => {
-  const base = { siteUrl: 'https://sosial-is.info', routes: ['/', '/announcements', '/about'], routeMeta: ROUTE_META, lastmodFor: (r: string) => (r === '/about' ? '2026-01-02' : '2026-03-04') };
+  const base = { siteUrl: 'https://dostedu.vercel.app', routes: ['/', '/announcements', '/about'], routeMeta: ROUTE_META, lastmodFor: (r: string) => (r === '/about' ? '2026-01-02' : '2026-03-04') };
 
   it('elan detal səhifələri əlavə olunur, lastmod elanın real yaranma tarixidir', () => {
     const xml = buildSitemap({ ...base, announcements: [{ id: ID1, created_at: '2026-10-05T09:00:00Z' }, { id: ID2, created_at: '2026-11-01T23:30:00+00:00' }] });
-    expect(locs(xml)).toEqual(['https://sosial-is.info/', 'https://sosial-is.info/announcements', 'https://sosial-is.info/about', `https://sosial-is.info/announcements/${ID1}`, `https://sosial-is.info/announcements/${ID2}`]);
+    expect(locs(xml)).toEqual(['https://dostedu.vercel.app/', 'https://dostedu.vercel.app/announcements', 'https://dostedu.vercel.app/about', `https://dostedu.vercel.app/announcements/${ID1}`, `https://dostedu.vercel.app/announcements/${ID2}`]);
     expect(mods(xml)).toEqual(['2026-03-04', '2026-03-04', '2026-01-02', '2026-10-05', '2026-11-01']);
   });
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eye, X } from 'lucide-react';
 import { fetchPreviewConfig, setPreviewConfig } from '@/services/siteConfig';
 
-const KEY = 'sosial-is-preview';
+const KEY = 'dostedu-preview';
 
 const readId = (): string | null => {
   try {

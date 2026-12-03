@@ -23,7 +23,7 @@ Sual növləri (mətn, uzun mətn, ədəd, e-poçt, tarix, bir/çox seçim, 1–
 ## Faylar
 Yeni: `supabase/migrations/20261004000003_native_forms.sql`, `src/lib/forms.ts`, `src/components/forms/FormRenderer.tsx`, `src/pages/admin/{FormEditor,FormResponses}.tsx`, testlər `tests/forms-{lib,service,pages}.test*`, `supabase/tests/rls_smoke.sql`-ə əlavə testlər.
 Dəyişən: `src/services/forms.ts`, `src/pages/admin/Forms.tsx`, `src/pages/dashboard/Forms.tsx`, `src/pages/public/FormEntry.tsx`, `src/routes/AppRoutes.tsx`, `src/utils/errors.ts`, `vercel.json`, `tsconfig.json`, `.env.example`, `README.md`, `robots.txt`.
-Silinən: `api/` (körpü funksiyaları), `tests/forms-bridge.test.ts`, `.env.example`-dakı `FORMS_*`. `OpnForm-sosial-is-fork.zip` artıq lazım deyil, silə bilərsiniz.
+Silinən: `api/` (körpü funksiyaları), `tests/forms-bridge.test.ts`, `.env.example`-dakı `FORMS_*`. `OpnForm-dostedu-fork.zip` artıq lazım deyil, silə bilərsiniz.
 
 ## Yoxlama vəziyyəti (birləşdirmədən sonra)
 **İcra olunub:** `npm install`, `npm run lint` (xətasız), `npm test` (10 fayl, 177 test keçdi, formlar daxil), `npm run build` (uğurlu), `supabase/tests/run-local-pg.sh` (bütün miqrasiyalar ardıcıllıqla, 213 RLS yoxlaması keçdi, formlar daxil).

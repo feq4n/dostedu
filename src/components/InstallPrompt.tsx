@@ -96,7 +96,7 @@ export function InstallPrompt() {
 
             <div className="px-6 pb-6 pt-5 text-center">
               <h2 id="install-title" className="text-xl font-extrabold">Tətbiqi quraşdırın</h2>
-              <p id="install-text" className="mt-1.5 text-sm text-muted">Sosial İş saytını ana ekranınıza əlavə edin, ayrıca tətbiq kimi işləsin.</p>
+              <p id="install-text" className="mt-1.5 text-sm text-muted">DostEdu saytını ana ekranınıza əlavə edin, ayrıca tətbiq kimi işləsin.</p>
 
               <ul className="mt-5 grid gap-2.5 text-left">
                 {BENEFITS.map(({ icon: Icon, text }, i) => (

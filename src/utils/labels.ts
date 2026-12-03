@@ -26,9 +26,7 @@ export const materialTypes: Record<MaterialType, string> = {
 };
 export const roleLabels: Record<Role, string> = {
   student: 'Tələbə',
-  teacher: 'Müəllim',
-  staff: 'İnzibati heyət',
-  editor: 'Kollec koordinatoru',
+  editor: 'Redaktor',
   admin: 'Admin',
 };
 export const weekdays = ['Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə', 'Bazar'];
@@ -36,9 +34,3 @@ export const weekdaysShort = ['B.e.', 'Ç.a.', 'Çər.', 'C.a.', 'Cümə', 'Şə
 
 /** JS Date.getDay() (0 = Bazar) → bizim 1..7 (1 = Bazar ertəsi) */
 export const jsDayToIso = (d: number) => (d === 0 ? 7 : d);
-
-export const colleges: Record<'az' | 'kz', string> = {
-  az: 'Azərbaycan Dövlət Pedaqoji Kolleci',
-  kz: 'J.K. Bukenov adına Qaraqanda kolleci',
-};
-export const selfRoles = ['student', 'teacher', 'staff'] as const;

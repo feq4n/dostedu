@@ -137,10 +137,12 @@ export const DEFAULT_THEME: ThemeConfig = {
 export interface NavItem { id: string; label: string; to: string; visible: boolean }
 export const DEFAULT_NAV: NavItem[] = [
   { id: 'home', label: 'Ana səhifə', to: '/', visible: true },
-  { id: 'announcements', label: 'Xəbərlər', to: '/announcements', visible: true },
-  { id: 'materials', label: 'Resurslar', to: '/materials', visible: true },
+  { id: 'announcements', label: 'Elanlar', to: '/announcements', visible: true },
+  { id: 'materials', label: 'Materiallar', to: '/materials', visible: true },
+  { id: 'schedule', label: 'Dərs cədvəli', to: '/schedule', visible: true },
   { id: 'events', label: 'Tədbirlər', to: '/events', visible: true },
-  { id: 'about', label: 'Haqqımızda', to: '/about', visible: true },
+  { id: 'about', label: 'İxtisaslar', to: '/about', visible: true },
+  { id: 'staff', label: 'Şöbə əməkdaşları', to: '/staff', visible: true },
   { id: 'contact', label: 'Əlaqə', to: '/contact', visible: true },
 ];
 
@@ -173,8 +175,9 @@ export interface HomeConfig {
   hero: HeroBgConfig;
 }
 export const DEFAULT_QUICK_LINKS: QuickLink[] = [
-  { id: 'q-announcements', to: '/announcements', title: 'Xəbərlər', text: 'Rəsmi xəbərlər və elanlar', icon: 'Megaphone' },
-  { id: 'q-materials', to: '/materials', title: 'Resurslar', text: 'Təqdimatlar, metodik vəsaitlər, tədris materialları', icon: 'BookOpen' },
+  { id: 'q-schedule', to: '/schedule', title: 'Dərs cədvəli', text: 'Qrupunuzun həftəlik cədvəli', icon: 'CalendarDays' },
+  { id: 'q-announcements', to: '/announcements', title: 'Elanlar', text: 'Rəsmi elanlar və xəbərlər', icon: 'Megaphone' },
+  { id: 'q-materials', to: '/materials', title: 'Materiallar', text: 'Mühazirə və tədris materialları', icon: 'BookOpen' },
   { id: 'q-events', to: '/events', title: 'Tədbirlər', text: 'Yaxın tədbirlər və qeydiyyat', icon: 'CalendarCheck' },
 ];
 export const DEFAULT_HOME: HomeConfig = {
@@ -246,7 +249,7 @@ export interface BrandingConfig {
   faviconUrl: string;
   /** Boş = “Azərbaycan Dövlət Pedaqoji Kolleci”. */
   orgName: string;
-  /** Boş = “{orgName} · Sosial iş şöbəsi”. */
+  /** Boş = “{orgName} · DostEdu platforması”. */
   topStripText: string;
   showSiteName: boolean;
   logoShape: LogoShape;
@@ -261,9 +264,9 @@ export const DEFAULT_BRANDING: BrandingConfig = { logoUrl: '', faviconUrl: '', o
 /** SEO ayarı olan ictimai səhifələr (marşrut → açar). */
 export const SEO_PAGES = [
   { id: 'home', path: '/', label: 'Ana səhifə' }, { id: 'announcements', path: '/announcements', label: 'Elanlar' },
-  { id: 'materials', path: '/materials', label: 'Materiallar' },
-  { id: 'events', path: '/events', label: 'Tədbirlər' }, { id: 'about', path: '/about', label: 'Haqqımızda' },
-  { id: 'contact', path: '/contact', label: 'Əlaqə' },
+  { id: 'materials', path: '/materials', label: 'Materiallar' }, { id: 'schedule', path: '/schedule', label: 'Dərs cədvəli' },
+  { id: 'events', path: '/events', label: 'Tədbirlər' }, { id: 'about', path: '/about', label: 'İxtisaslar' },
+  { id: 'staff', path: '/staff', label: 'Şöbə əməkdaşları' }, { id: 'contact', path: '/contact', label: 'Əlaqə' },
 ] as const;
 export type SeoPageId = (typeof SEO_PAGES)[number]['id'];
 export const SEO_PAGE_IDS: readonly SeoPageId[] = SEO_PAGES.map((x) => x.id);
@@ -328,17 +331,17 @@ export interface AuthConfig {
 export const DEFAULT_AUTH: AuthConfig = { allowedDomains: [], requireSpecialty: true, requireGroup: true };
 export const DOMAIN_RE = /^(?=.{3,100}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-/* ------------------------------ Sosial İş AI ------------------------------ */
+/* ------------------------------ DostEdu AI ------------------------------ */
 
 export type AiTone = 'default' | 'formal' | 'friendly' | 'brief';
 export const AI_TONE_OPTIONS: { value: AiTone; label: string }[] = [
   { value: 'default', label: 'Standart' }, { value: 'formal', label: 'Rəsmi' }, { value: 'friendly', label: 'Səmimi' }, { value: 'brief', label: 'Qısa və konkret' },
 ];
 export interface AiConfig { name: string; greeting: string; samples: string[]; tone: AiTone }
-export const DEFAULT_AI_NAME = 'Sosial İş AI';
-export const DEFAULT_AI_GREETING = 'Salam! Mən Sosial İş AI-yam, sosial iş üzrə tədris köməkçisi. Mövzuları izah edə, imtahana hazırlığa kömək edə və saytdakı materiallardan mənbə göstərə bilərəm. AI səhv edə bilər, vacib məlumatı yoxlayın.';
+export const DEFAULT_AI_NAME = 'DostEdu AI';
+export const DEFAULT_AI_GREETING = 'Salam! Mən DostEdu AI-yam, tədris köməkçisi. Mövzuları izah edə, imtahana hazırlığa kömək edə və saytdakı materiallardan mənbə göstərə bilərəm. AI səhv edə bilər, vacib məlumatı yoxlayın.';
 export const DEFAULT_AI_SAMPLES: string[] = [
-  'Sosial iş nədir?', 'Sosial işçinin etik prinsipləri hansılardır?', 'Bu mövzunu sadə dildə izah et.', 'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
+  'DostEdu nədir?', 'Platformada hansı bölmələr var?', 'Bu mövzunu sadə dildə izah et.', 'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
 ];
 /** Boş sahə = standart. samples boşdursa standart sualları göstərmək üçün `[]` saxlanılır. */
 export const DEFAULT_AI: AiConfig = { name: '', greeting: '', samples: [], tone: 'default' };
@@ -351,15 +354,15 @@ export interface TemplateDef { key: string; group: string; label: string; defaul
  * standart mətnlər də orada təkrarlanır. `{ad}` yer tutucuları göndərilmə anında doldurulur.
  */
 export const TEMPLATES: TemplateDef[] = [
-  { key: 'message.title', group: 'Yeni mesaj (əməkdaşa)', label: 'Başlıq', default: 'Sosial İş: {sender} sizə mesaj göndərdi', vars: ['sender', 'subject'] },
+  { key: 'message.title', group: 'Yeni mesaj (əməkdaşa)', label: 'Başlıq', default: 'DostEdu: {sender} sizə mesaj göndərdi', vars: ['sender', 'subject'] },
   { key: 'message.body', group: 'Yeni mesaj (əməkdaşa)', label: 'Mətn', default: '{subject}', vars: ['sender', 'subject'] },
-  { key: 'guest.title', group: 'Təsdiqlənməmiş qonaq mesajı (əməkdaşa)', label: 'Başlıq', default: 'Sosial İş: təsdiqlənməmiş qonaq mesajı ({sender})', vars: ['sender', 'subject'] },
+  { key: 'guest.title', group: 'Təsdiqlənməmiş qonaq mesajı (əməkdaşa)', label: 'Başlıq', default: 'DostEdu: təsdiqlənməmiş qonaq mesajı ({sender})', vars: ['sender', 'subject'] },
   { key: 'guest.body', group: 'Təsdiqlənməmiş qonaq mesajı (əməkdaşa)', label: 'Mətn', default: '{subject}', vars: ['sender', 'subject'] },
-  { key: 'read.title', group: 'Mesaj oxundu (tələbəyə)', label: 'Başlıq', default: 'Sosial İş: mesajınız oxundu', vars: ['subject'] },
+  { key: 'read.title', group: 'Mesaj oxundu (tələbəyə)', label: 'Başlıq', default: 'DostEdu: mesajınız oxundu', vars: ['subject'] },
   { key: 'read.body', group: 'Mesaj oxundu (tələbəyə)', label: 'Mətn', default: '{subject}', vars: ['subject'] },
-  { key: 'reply.title', group: 'Yeni cavab', label: 'Başlıq', default: 'Sosial İş: {sender} cavab yazdı', vars: ['sender', 'text'] },
+  { key: 'reply.title', group: 'Yeni cavab', label: 'Başlıq', default: 'DostEdu: {sender} cavab yazdı', vars: ['sender', 'text'] },
   { key: 'reply.body', group: 'Yeni cavab', label: 'Mətn', default: '{text}', vars: ['sender', 'text'] },
-  { key: 'form.title', group: 'Yeni form açıldı (tələbələrə)', label: 'Başlıq', default: 'Sosial İş: yeni form açıldı', vars: ['title'] },
+  { key: 'form.title', group: 'Yeni form açıldı (tələbələrə)', label: 'Başlıq', default: 'DostEdu: yeni form açıldı', vars: ['title'] },
   { key: 'form.body', group: 'Yeni form açıldı (tələbələrə)', label: 'Mətn', default: '{title}', vars: ['title'] },
 ];
 export const TEMPLATE_BY_KEY: ReadonlyMap<string, TemplateDef> = new Map(TEMPLATES.map((x) => [x.key, x]));
@@ -401,7 +404,7 @@ export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'featu
 /** Bölmələrin admin panelindəki adları (tarixçədə “nə dəyişib” göstərmək üçün). */
 export const CONFIG_KEY_LABELS: Record<ConfigKey, string> = {
   theme: 'Rənglər və şrift', texts: 'Mətnlər', nav: 'Menyu', home: 'Ana səhifə', features: 'Funksiyalar', branding: 'Brend', custom_css: 'Xüsusi CSS',
-  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'Sosial İş AI', templates: 'Bildiriş şablonları',
+  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
 };
 
 /* ------------------------------ Yoxlama köməkçiləri ------------------------------ */
