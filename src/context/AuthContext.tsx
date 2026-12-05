@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { User } from '@supabase/supabase-js';
 import { supabase, isConfigured, NotConfiguredError } from '@/lib/supabase';
 import { fetchProfile, updateOwnProfile, type ProfileUpdate } from '@/services/profiles';
-import { isValidPlacement } from '@/data/timetable';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import { getSavedConfig } from '@/services/siteConfig';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
@@ -11,19 +10,12 @@ import type { AuthUser, Role, UserProfile } from '@/types';
 
 export interface RegisterInput {
   firstName: string; lastName: string; email: string; password: string;
-  specialty: string; group: string;
+  college: string; role: string; interests: string;
   /** Cloudflare Turnstile tokeni (Supabase Auth → Attack Protection ilə yoxlanılır). */
   captchaToken?: string;
 }
 export type { ProfileUpdate };
 
-const invalidPlacement = () => Object.assign(new Error('invalid-placement'), { code: 'invalid-placement' });
-
-const rejectedByRoster = (e: unknown) => {
-  const x = (typeof e === 'object' && e ? e : {}) as { code?: unknown; message?: unknown };
-  return x.code === 'unexpected_failure' || /database error saving new user/i.test(String(x.message ?? ''))
-    ? Object.assign(new Error('registration-rejected'), { code: 'registration-rejected' }) : null;
-};
 
 /** E-poçt təsdiqi Supabase-də aktivdirsə, qeydiyyatdan sonra sessiya təsdiq keçidinə qədər açılmır. */
 export interface RegisterResult { needsEmailConfirmation: boolean }
@@ -119,12 +111,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async register(input) {
       if (!isConfigured) throw new NotConfiguredError();
-      // Admin qaydaları (Görünüş → Qeydiyyat); domen siyahısı boşdursa env dəyəri qüvvədədir. Seçilmiş ixtisas/qrup cütü həmişə düzgün olmalıdır.
+      // Admin qaydaları (Görünüş → Qeydiyyat); domen siyahısı boşdursa env dəyəri qüvvədədir. Kollec seçimi məcburidir.
       const rules = getSavedConfig().auth;
       const domains = rules.allowedDomains.length ? rules.allowedDomains : ALLOWED_EMAIL_DOMAINS;
-      if (input.group ? !isValidPlacement(input.specialty, input.group) : (rules.requireGroup || (rules.requireSpecialty && !input.specialty))) throw invalidPlacement();
+      if (!['az', 'kz'].includes(input.college)) throw Object.assign(new Error('invalid-college'), { code: 'invalid-college' });
       if (!isEmailDomainAllowed(input.email, domains)) throw Object.assign(new Error('email-domain-not-allowed'), { code: 'email-domain-not-allowed' });
-      // Profil sətri verilənlər bazasındakı tətik ilə yaranır; rol həmişə "student"-dir (metadata-dan oxunmur).
+      // Profil sətri verilənlər bazasındakı tətik ilə yaranır; rol yalnız student/teacher/staff ola bilər (server tətiyi yoxlayır; koordinator və admin rolunu yalnız admin verir).
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
         password: input.password,
@@ -134,18 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             first_name: input.firstName.trim(),
             last_name: input.lastName.trim(),
-            specialty: input.specialty,
-            group: input.group,
+            college: input.college,
+            role: input.role,
+            interests: input.interests,
           },
         },
       });
-      const rejected = rejectedByRoster(error);
-      if (rejected) {
-        void Promise.resolve(supabase.rpc('log_registration_rejected', {
-          p_first: input.firstName.trim(), p_last: input.lastName.trim(), p_group: input.group, p_email: input.email.trim(),
-        })).then(() => undefined, () => undefined);
-        throw rejected;
-      }
       if (error) throw error;
       // E-poçt təsdiqi aktivdirsə, mövcud e-poçt xəta vermir, lakin identities boş qayıdır.
       if (data.user && data.user.identities?.length === 0) throw { code: 'user_already_exists', message: 'user_already_exists' };
@@ -185,7 +171,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     async updateProfile(data) {
-      if ((data.specialty !== undefined || data.group !== undefined) && !isValidPlacement(data.specialty ?? '', data.group ?? '')) throw invalidPlacement();
       if (user?.uid === demoUser.uid && readDemoSession()) { setProfile((p) => (p ? { ...p, ...data } : p)); return; }
       if (!isConfigured || !user) throw new NotConfiguredError();
       setProfile(await updateOwnProfile(user.uid, data));

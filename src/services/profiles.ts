@@ -2,14 +2,14 @@ import { supabase } from '@/lib/supabase';
 import type { UserProfile } from '@/types';
 import { fromRow, iso, need, unwrap } from './db';
 
-export interface ProfileUpdate { firstName: string; lastName: string; specialty?: string; group?: string }
+export interface ProfileUpdate { firstName: string; lastName: string; college?: string; interests?: string }
 
-/** profiles sətri → UserProfile (`id` → `uid`, `group_name` → `group`). */
+/** profiles sətri → UserProfile (`id` → `uid`). */
 export function toProfile(row: Record<string, unknown>): UserProfile {
   const p = fromRow<Record<string, unknown>>(row);
-  const { id, groupName, createdAt, updatedAt, studentId, course, degree, firebaseUid, ...rest } = p;
-  void updatedAt; void studentId; void course; void degree; void firebaseUid;
-  return { ...(rest as Omit<UserProfile, 'uid' | 'group' | 'createdAt'>), uid: String(id), ...(groupName ? { group: String(groupName) } : {}), createdAt: iso(createdAt, '') || undefined };
+  const { id, createdAt, updatedAt, studentId, course, degree, firebaseUid, specialty, groupName, ...rest } = p;
+  void updatedAt; void studentId; void course; void degree; void firebaseUid; void specialty; void groupName;
+  return { ...(rest as Omit<UserProfile, 'uid' | 'createdAt'>), uid: String(id), createdAt: iso(createdAt, '') || undefined };
 }
 
 export async function fetchProfile(uid: string): Promise<UserProfile | null> {
@@ -25,11 +25,8 @@ export async function updateOwnProfile(uid: string, data: ProfileUpdate): Promis
     first_name: data.firstName.trim(),
     last_name: data.lastName.trim(),
   };
-  // İxtisas və qrup birlikdə yenilənir; cütün düzgünlüyünü verilənlər bazası (groups cədvəli, FK) də yoxlayır.
-  if (data.specialty !== undefined || data.group !== undefined) {
-    patch.specialty = data.specialty || null;
-    patch.group_name = data.group || null;
-  }
+  if (data.college !== undefined) patch.college = data.college || null;
+  if (data.interests !== undefined) patch.interests = data.interests.trim().slice(0, 300);
   const row = unwrap(await supabase.from('profiles').update(patch).eq('id', uid).select('*').single());
   return toProfile(row as Record<string, unknown>);
 }

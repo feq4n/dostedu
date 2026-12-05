@@ -38,7 +38,7 @@ export function AdminForms() {
   const forms = data ?? [];
   return (
     <>
-      <PageHeader title="Formlar" text="Sorğu və qeydiyyat formları. Sualları özünüz qurur, kimlərin görəcəyini ixtisas və ya qrup üzrə seçir, cavabları isə burada görüb CSV kimi yükləyirsiniz."
+      <PageHeader title="Formlar" text="Sorğu və qeydiyyat formları. Sualları özünüz qurur, cavabları isə burada görüb CSV kimi yükləyirsiniz."
         actions={<ButtonLink to="/admin/forms/new"><Plus className="size-4" aria-hidden />Yeni form</ButtonLink>} />
       {err && <div className="mb-4"><ErrorBanner>{err}</ErrorBanner></div>}
       {loading ? <ListSkeleton /> : error ? <ErrorState message={error} onRetry={reload} /> : forms.length === 0 ? (
@@ -52,7 +52,7 @@ export function AdminForms() {
                 <div className="min-w-0">
                   <h2 className="break-words text-lg font-bold">{f.title || 'Adsız form'}</h2>
                   <p className="mt-1 text-sm text-muted">
-                    Auditoriya: <span className="font-semibold text-ink">{audienceLabel(f.audience)}</span> · Cavab sayı: <span className="font-semibold text-ink">{f.responseCount ?? 0}</span>
+                    İştirak: <span className="font-semibold text-ink">{audienceLabel(f.audience)}</span> · Cavab sayı: <span className="font-semibold text-ink">{f.responseCount ?? 0}</span>
                     {f.closesAt && <> · Son tarix: <span className="font-semibold text-ink">{formatDateTime(f.closesAt)}</span></>}
                   </p>
                 </div>

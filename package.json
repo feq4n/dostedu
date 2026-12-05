@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "lint": "eslint . && tsc --noEmit",
     "test": "vitest run",
-    "timetable": "python3 scripts/import-timetable.py",
     "clean": "rm -rf dist"
   },
   "dependencies": {

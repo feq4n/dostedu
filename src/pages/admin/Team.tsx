@@ -31,7 +31,7 @@ const baseFields: FieldDef[] = [
 const urlKeys = ['websiteUrl', 'linkedinUrl', 'instagramUrl', 'githubUrl', 'telegramUrl'] as const;
 
 export function AdminTeam() {
-  useSeo('Şöbə əməkdaşları (admin)', undefined, { noindex: true });
+  useSeo('Əməkdaşlar (admin)', undefined, { noindex: true });
   const { data: users } = useAsync(() => listUsers(), []);
   const fields = useMemo<FieldDef[]>(() => {
     const accounts = (users ?? []).filter((u) => u.role === 'admin' || u.role === 'editor')
@@ -45,7 +45,7 @@ export function AdminTeam() {
       },
     }));
   }, [users]);
-  return <CrudPage<TeamMember> title="Şöbə əməkdaşları" text="Şöbə rəhbərliyini, müəllimləri və əməkdaşları əlavə edin, redaktə edin, sıralayın, gizlədin və ya silin." singular="Əməkdaş" api={teamAdminApi} fields={fields} includeDrafts sortKey="sortOrder"
+  return <CrudPage<TeamMember> title="Əməkdaşlar" text="Koordinatorları, müəllimləri və əməkdaşları əlavə edin, redaktə edin, sıralayın, gizlədin və ya silin." singular="Əməkdaş" api={teamAdminApi} fields={fields} includeDrafts sortKey="sortOrder"
     searchKeys={['fullName', 'jobTitle']}
     validate={(v) => {
       if (urlKeys.some((k) => v[k] && !isSafeHttpsUrl(String(v[k])))) return 'Keçidlər düzgün https:// ünvanı olmalıdır';

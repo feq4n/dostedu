@@ -56,7 +56,7 @@ function ContentLog() {
   const shown = useMemo(() => (data ?? []).filter((e) => !entity || e.entity === entity), [data, entity]);
   if (loading) return <ListSkeleton rows={4} />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data?.length) return <EmptyState title="Jurnal boşdur" text="Elan, material, tədbir, form, əməkdaş, ixtisas, əlavə səhifə və rol dəyişiklikləri burada görünəcək." />;
+  if (!data?.length) return <EmptyState title="Jurnal boşdur" text="Elan, material, tədbir, form, əməkdaş, əlavə səhifə və rol dəyişiklikləri burada görünəcək." />;
   return (
     <>
       <div className="mb-4 max-w-xs">
@@ -87,7 +87,7 @@ export function AdminActivity() {
   const [tab, setTab] = useState<TabId>('settings');
   return (
     <>
-      <PageHeader title="Hərəkət jurnalı" text="Kim, nə vaxt, nəyi dəyişib: sayt tənzimləmələri və məzmun əməliyyatları (elan, material, tədbir, form, əməkdaş, ixtisas, əlavə səhifə, rol)." />
+      <PageHeader title="Hərəkət jurnalı" text="Kim, nə vaxt, nəyi dəyişib: sayt tənzimləmələri və məzmun əməliyyatları (elan, material, tədbir, form, əməkdaş, əlavə səhifə, rol)." />
       <div role="tablist" aria-label="Jurnal bölmələri" className="mb-6 flex gap-1 border-b border-line">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" id={`atab-${t.id}`} aria-selected={tab === t.id} aria-controls={`apanel-${t.id}`} onClick={() => setTab(t.id)}

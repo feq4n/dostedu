@@ -21,8 +21,8 @@ describe('domen və metadata', () => {
 
   it('canonical hər marşrut üçün mütləq ünvandır (sorğu parametrsiz, son “/” olmadan)', () => {
     expect(canonicalUrl('/')).toBe('https://dostedu.vercel.app/');
-    expect(canonicalUrl('/schedule')).toBe('https://dostedu.vercel.app/schedule');
-    expect(canonicalUrl('/schedule/')).toBe('https://dostedu.vercel.app/schedule');
+    expect(canonicalUrl('/events')).toBe('https://dostedu.vercel.app/events');
+    expect(canonicalUrl('/events/')).toBe('https://dostedu.vercel.app/events');
     expect(canonicalUrl('/announcements/abc')).toBe('https://dostedu.vercel.app/announcements/abc');
   });
 
@@ -69,7 +69,7 @@ describe('domen və metadata', () => {
 describe('sitemap və robots', () => {
   it('ictimai marşrutlar AppRoutes.tsx-dən oxunur; giriş, dashboard, admin və formlar daxil deyil', () => {
     const routes = readPublicRoutes();
-    expect(routes).toEqual(['/', '/announcements', '/materials', '/schedule', '/events', '/about', '/staff', '/contact']);
+    expect(routes).toEqual(['/', '/announcements', '/materials', '/events', '/about', '/staff', '/contact']);
     expect(routes.some((r) => PRIVATE_PATH_RE.test(r))).toBe(false);
   });
 
@@ -95,7 +95,7 @@ describe('sitemap və robots', () => {
     for (const p of ['/admin', '/admin/users', '/dashboard', '/dashboard/profile', '/login', '/register', '/forgot-password', '/reset-password', '/f/abc']) {
       expect(PRIVATE_PATH_RE.test(p)).toBe(true);
     }
-    for (const p of ['/', '/schedule', '/announcements', '/about', '/contact', '/staff', '/formlar']) {
+    for (const p of ['/', '/events', '/announcements', '/about', '/contact', '/staff', '/formlar']) {
       expect(PRIVATE_PATH_RE.test(p)).toBe(false);
     }
   });
@@ -111,7 +111,7 @@ describe('vercel.json', () => {
     for (const f of ['/sitemap.xml', '/robots.txt', '/og-image.png', '/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/logo-profile.png', '/assets/index-abc.js']) {
       expect(rewrite.test(f)).toBe(false);
     }
-    for (const r of ['/', '/schedule', '/announcements/abc', '/admin/users', '/f/abc']) expect(rewrite.test(r)).toBe(true);
+    for (const r of ['/', '/events', '/announcements/abc', '/admin/users', '/f/abc']) expect(rewrite.test(r)).toBe(true);
     expect(spa.has).toBeUndefined();
   });
 

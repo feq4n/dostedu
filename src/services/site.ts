@@ -19,14 +19,14 @@ export interface SiteSettings {
 
 export const defaultSettings: SiteSettings = {
   siteName: SITE_NAME,
-  homeTitle: 'Kollec tələbəsinin gündəlik iş masası',
-  homeText: 'Elanlar, dərs materialları, cədvəl və tədbirlər bir səhifədə. Daxil olun, materialları yadda saxlayın, bildirişləri qaçırmayın.',
+  homeTitle: 'İki kollec, bir rəqəmsal körpü',
+  homeText: 'Azərbaycan və Qaraqanda kolleclərinin tələbə və müəllimləri üçün elanlar, materiallar, layihələr və birgə tədbirlər bir səhifədə.',
   aboutTitle: 'Platformanın məqsədi',
-  aboutText: '“DostEdu” platforması ADPK və Qaraqanda kollecinin tələbə və müəllimlərinin tədris həyatı ilə bağlı bütün məlumatlara bir yerdən, sürətli və rahat çıxışını təmin edir. Məzmunu administratorlar idarə edir.',
+  aboutText: '“DostEdu” platforması Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin tələbə və müəllimlərini bir araya gətirir: ünsiyyət, ortaq layihələr, müsabiqələr və akademik resurslar bir yerdə. Məzmunu administratorlar idarə edir.',
   contactEmail: '',
   contactPhone: '',
   contactAddress: '',
-  footerText: 'ADPK və Qaraqanda kollecinin tələbə və müəllimləri üçün elanlar, tədris materialları, cədvəl və birgə tədbirlər bir yerdə.',
+  footerText: 'Azərbaycan və Qaraqanda kolleclərinin əməkdaşlıq platforması: elanlar, materiallar, layihələr və birgə tədbirlər.',
 };
 
 /** camelCase sahə → site_settings.key (DB-dəki CHECK yalnız bu açarlara icazə verir). */

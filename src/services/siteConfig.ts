@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isConfigured, supabase } from '@/lib/supabase';
-import { ADPK_DEFAULT_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_AI_GREETING, DEFAULT_AI_NAME, DEFAULT_AI_SAMPLES, DEFAULT_CONFIG, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type SiteConfig } from '@/lib/siteConfig';
+import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_AI_GREETING, DEFAULT_AI_NAME, DEFAULT_AI_SAMPLES, DEFAULT_CONFIG, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type SiteConfig } from '@/lib/siteConfig';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import type { AnnouncementCategory, EventCategory } from '@/types';
 import { BOOT_KEY, bootPayload } from '@/lib/themeCss';
@@ -243,7 +243,6 @@ export function useCategoryMaps() {
     };
   }, [c]);
 }
-export const useScheduleConfig = () => useSiteConfig().schedule;
 
 /** DostEdu AI: admin dəyəri varsa o, yoxsa standart. */
 export function useAiConfig() {
@@ -254,7 +253,7 @@ export function useAiConfig() {
 /** Qeydiyyat qaydaları: admin domen siyahısı boşdursa env (VITE_ALLOWED_EMAIL_DOMAINS) qüvvədədir. */
 export function useAuthRules() {
   const a = useSiteConfig().auth;
-  return { allowedDomains: a.allowedDomains.length ? a.allowedDomains : ALLOWED_EMAIL_DOMAINS, requireSpecialty: a.requireSpecialty, requireGroup: a.requireGroup };
+  return { allowedDomains: a.allowedDomains.length ? a.allowedDomains : ALLOWED_EMAIL_DOMAINS };
 }
 
 export const useThemeConfig = () => useSiteConfig().theme;
@@ -265,6 +264,6 @@ export const useNavItems = () => useSiteConfig().nav;
 /** Brend: qurumun adı və loqo/ixtisas qaydaları. */
 export function useBranding() {
   const b = useSiteConfig().branding;
-  const orgName = b.orgName || ADPK_DEFAULT_NAME;
+  const orgName = b.orgName || DEFAULT_ORG_NAME;
   return { ...b, orgName, topStripText: b.topStripText || `${orgName} · DostEdu platforması` };
 }

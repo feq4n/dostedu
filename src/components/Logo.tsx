@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useSiteSettings } from '@/services/site';
 import { useBranding } from '@/services/siteConfig';
-import { ADPK_DEFAULT_NAME } from '@/lib/siteConfig';
+import { DEFAULT_ORG_NAME } from '@/lib/siteConfig';
 
 /** Standart qurum adı. Admin brend tənzimləməsində dəyişdirilə bilər: komponentlərdə `useBranding().orgName` istifadə edin. */
-export const ADPK_NAME = ADPK_DEFAULT_NAME;
+export const ORG_NAME = DEFAULT_ORG_NAME;
 
 /** Qurum loqosu: standart olaraq rəsmi profil loqosu (public/logo-profile.png), admin başqa şəkil yükləyə, formasını seçə və ya gizlədə bilər. */
-export function AdpkLogo({ className = 'size-10' }: { className?: string }) {
+export function BrandLogo({ className = 'size-10' }: { className?: string }) {
   const { logoUrl, logoShape, orgName } = useBranding();
   if (logoShape === 'none') return null;
   const shape = logoShape === 'square' ? 'rounded-xl' : 'rounded-full';
@@ -24,7 +24,7 @@ export function Logo({ to = '/', logoClass = 'size-10', textClass = 'text-xl' }:
   const showName = showSiteName || logoShape === 'none';
   return (
     <Link to={to} className="inline-flex min-w-0 items-center gap-2.5" aria-label={`${siteName} — ana səhifə`}>
-      <AdpkLogo className={logoClass} />
+      <BrandLogo className={logoClass} />
       {showName && <span className={`truncate font-display font-extrabold tracking-tight ${textClass}`}>{siteName}</span>}
     </Link>
   );

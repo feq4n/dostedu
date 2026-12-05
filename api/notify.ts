@@ -24,7 +24,7 @@ const SITE_URL = 'https://dostedu.vercel.app';
 const TIMEOUT_MS = 8_000;
 const MAX_BODY_BYTES = 20_000;
 const EMAIL_KINDS = new Set(['message', 'reply']);
-const PUSH_KINDS = new Set(['message', 'reply', 'form', 'schedule', 'system']);
+const PUSH_KINDS = new Set(['message', 'reply', 'form', 'system']);
 
 interface Notification { id: string; user_id: string; kind: string; title: string; body: string; href: string; delivered_at?: string | null; processing_until?: string | null; push_done?: boolean | null; email_done?: boolean | null }
 interface Sub { id: string; endpoint: string; p256dh: string; auth: string }

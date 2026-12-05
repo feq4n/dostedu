@@ -39,7 +39,7 @@ describe('api/seo (bot üçün statik meta)', () => {
   it('tənzimləmə yoxdursa səhifə adı + sayt adı yazılır, ana səhifə dəyişmir', async () => {
     stubFetch({});
     const { GET: fresh } = await import('../api/seo');
-    const ev = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/schedule'))).text();
+    const ev = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/events'))).text();
     expect(meta(ev, /<title>([^<]*)<\/title>/)).toBe('Dərs cədvəli · DostEdu');
     const home = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/'))).text();
     expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('DostEdu');

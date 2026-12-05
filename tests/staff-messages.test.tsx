@@ -65,18 +65,18 @@ describe('SendMessageDialog', () => {
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     expect(screen.getByLabelText('Ad və soyad')).toHaveValue('');
     expect(screen.getByLabelText('Ad və soyad')).not.toHaveAttribute('readonly');
-    expect(screen.getByLabelText('Qrup')).toHaveValue('');
-    expect(screen.getByLabelText('Qrup')).not.toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Kollec')).toHaveValue('');
+    expect(screen.getByLabelText('Kollec')).not.toHaveAttribute('readonly');
   });
 
   it('girişli istifadəçidə ad və qrup profildən avtomatik gəlir və dəyişdirilə bilmir', () => {
     h.auth.user = { uid: 'student-1', email: 'a@b.az' };
-    h.auth.profile = { firstName: 'Aysel', lastName: 'Məmmədova', group: 'KŞATS 25/01' };
+    h.auth.profile = { firstName: 'Aysel', lastName: 'Məmmədova', college: 'az' };
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     expect(screen.getByLabelText('Ad və soyad')).toHaveValue('Aysel Məmmədova');
     expect(screen.getByLabelText('Ad və soyad')).toHaveAttribute('readonly');
-    expect(screen.getByLabelText('Qrup')).toHaveValue('KŞATS 25/01');
-    expect(screen.getByLabelText('Qrup')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Kollec')).toHaveValue('Azərbaycan Dövlət Pedaqoji Kolleci');
+    expect(screen.getByLabelText('Kollec')).toHaveAttribute('readonly');
   });
 
   it('profildə qrup yoxdursa girişli istifadəçi qrupu özü yazır, ad yenə kilidlidir', async () => {
@@ -85,8 +85,8 @@ describe('SendMessageDialog', () => {
     h.send.mockResolvedValue(undefined);
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     expect(screen.getByLabelText('Ad və soyad')).toHaveAttribute('readonly');
-    expect(screen.getByLabelText('Qrup')).not.toHaveAttribute('readonly');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    expect(screen.getByLabelText('Kollec')).not.toHaveAttribute('readonly');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(h.send).toHaveBeenCalledWith({ recipientId: UUID, senderName: 'Aysel Məmmədova', senderGroup: 'KŞATS 25/01', subject: 'İmtahan barədə', message: 'Salam, sualım var.', website: '' });
@@ -105,7 +105,7 @@ describe('SendMessageDialog', () => {
   it('yalnız boşluqdan ibarət ad qəbul edilmir', async () => {
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     await userEvent.type(screen.getByLabelText('Ad və soyad'), '   ');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(await screen.findByText('Ad və soyad boş ola bilməz')).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe('SendMessageDialog', () => {
     const onClose = vi.fn();
     wrap(<SendMessageDialog target={target} onClose={onClose} />);
     await userEvent.type(screen.getByLabelText('Ad və soyad'), 'Fəqan Gəraylı');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(h.send).toHaveBeenCalledWith({ recipientId: UUID, senderName: 'Fəqan Gəraylı', senderGroup: 'KŞATS 25/01', subject: 'İmtahan barədə', message: 'Salam, sualım var.', website: '' });
@@ -133,7 +133,7 @@ describe('SendMessageDialog', () => {
     const onClose = vi.fn();
     wrap(<SendMessageDialog target={target} onClose={onClose} />);
     await userEvent.type(screen.getByLabelText('Ad və soyad'), 'Fəqan Gəraylı');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await fill('Mövzu', 'Mesaj mətni');
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(await screen.findByText('Bu əməkdaşa hazırda mesaj göndərmək mümkün deyil.')).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe('SendMessageDialog', () => {
     h.send.mockRejectedValue(Object.assign(new Error('message-rate-limit'), { code: '54000' }));
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     await userEvent.type(screen.getByLabelText('Ad və soyad'), 'Fəqan Gəraylı');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await fill('Mövzu', 'Mesaj mətni');
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(await screen.findByText('Qısa müddətdə çox mesaj göndərdiniz. Bir az gözləyib yenidən cəhd edin.')).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
 
   const pick = async () => userEvent.selectOptions(await screen.findByLabelText('Kimə'), UUID);
   const typeAll = async (skip?: string) => {
-    const values: [string, string][] = [['Ad və soyad', 'Fəqan Gəraylı'], ['Qrup', 'KŞATS 25/01'], ['Mövzu', 'Dərs cədvəli'], ['Mesaj', 'Salam, dərs cədvəli ilə bağlı sualım var.']];
+    const values: [string, string][] = [['Ad və soyad', 'Fəqan Gəraylı'], ['Kollec', 'KŞATS 25/01'], ['Mövzu', 'Dərs cədvəli'], ['Mesaj', 'Salam, dərs cədvəli ilə bağlı sualım var.']];
     for (const [l, v] of values) if (l !== skip) await userEvent.type(screen.getByLabelText(l), v);
   };
 
@@ -227,18 +227,18 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
 
   it('girişli istifadəçidə ad və qrup profildən doldurulur və dəyişdirilə bilmir', async () => {
     h.auth.user = { uid: 'student-1', email: 'a@b.az' };
-    h.auth.profile = { firstName: 'Fəqan', lastName: 'Gəraylı', group: 'KŞATS 25/01' };
+    h.auth.profile = { firstName: 'Fəqan', lastName: 'Gəraylı', college: 'az' };
     h.send.mockResolvedValue(undefined);
     wrap(<Contact />);
     await pick();
     expect(screen.getByLabelText('Ad və soyad')).toHaveValue('Fəqan Gəraylı');
     expect(screen.getByLabelText('Ad və soyad')).toHaveAttribute('readonly');
-    expect(screen.getByLabelText('Qrup')).toHaveValue('KŞATS 25/01');
-    expect(screen.getByLabelText('Qrup')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Kollec')).toHaveValue('Azərbaycan Dövlət Pedaqoji Kolleci');
+    expect(screen.getByLabelText('Kollec')).toHaveAttribute('readonly');
     await userEvent.type(screen.getByLabelText('Mövzu'), 'Dərs cədvəli');
     await userEvent.type(screen.getByLabelText('Mesaj'), 'Salam, dərs cədvəli ilə bağlı sualım var.');
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
-    expect(h.send).toHaveBeenCalledWith({ recipientId: UUID, senderName: 'Fəqan Gəraylı', senderGroup: 'KŞATS 25/01', subject: 'Dərs cədvəli', message: 'Salam, dərs cədvəli ilə bağlı sualım var.', website: '' });
+    expect(h.send).toHaveBeenCalledWith({ recipientId: UUID, senderName: 'Fəqan Gəraylı', senderGroup: 'Azərbaycan Dövlət Pedaqoji Kolleci', subject: 'Dərs cədvəli', message: 'Salam, dərs cədvəli ilə bağlı sualım var.', website: '' });
   });
 
   it('əməkdaş siyahısı boşdursa izahat göstərilir', async () => {
@@ -281,7 +281,7 @@ describe('Staff səhifəsi', () => {
     expect(screen.queryByText('login səhifəsi')).toBeNull();
     expect(screen.getByTestId('where')).toHaveTextContent('/staff');
     expect(within(dlg).getByLabelText('Ad və soyad')).toBeInTheDocument();
-    expect(within(dlg).getByLabelText('Qrup')).toBeInTheDocument();
+    expect(within(dlg).getByLabelText('Kollec')).toBeInTheDocument();
     expect((within(dlg).getByLabelText('Kimə') as HTMLInputElement).value).toContain('Bağlı Əməkdaş');
   });
 
@@ -292,7 +292,7 @@ describe('Staff səhifəsi', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Mesaj göndər: Bağlı Əməkdaş' }));
     const dlg = await screen.findByRole('dialog');
     await userEvent.type(within(dlg).getByLabelText('Ad və soyad'), 'Fəqan Gəraylı');
-    await userEvent.type(within(dlg).getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(within(dlg).getByLabelText('Kollec'), 'KŞATS 25/01');
     await userEvent.type(within(dlg).getByLabelText('Mövzu'), 'Dərs cədvəli');
     await userEvent.type(within(dlg).getByLabelText('Mesaj'), 'Salam, sualım var.');
     await userEvent.click(within(dlg).getByRole('button', { name: 'Göndər' }));
@@ -393,7 +393,7 @@ describe('qonaq mesajının təsdiqlənməməsi və honeypot', () => {
     expect(screen.getByTestId('guest-unverified-note')).toHaveTextContent('təsdiqlənmir');
     unmount();
     h.auth.user = { uid: 'student-1', email: 'a@b.az' };
-    h.auth.profile = { firstName: 'Aysel', lastName: 'Məmmədova', group: 'KŞATS 25/01' };
+    h.auth.profile = { firstName: 'Aysel', lastName: 'Məmmədova', college: 'az' };
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     expect(screen.queryByTestId('guest-unverified-note')).toBeNull();
   });
@@ -405,7 +405,7 @@ describe('qonaq mesajının təsdiqlənməməsi və honeypot', () => {
     expect(trap.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(trap).toHaveAttribute('tabindex', '-1');
     await userEvent.type(screen.getByLabelText('Ad və soyad'), 'Fəqan Gəraylı');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'KŞATS 25/01');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'KŞATS 25/01');
     await userEvent.type(screen.getByLabelText('Mövzu'), 'Dərs cədvəli');
     await userEvent.type(screen.getByLabelText('Mesaj'), 'Salam, sualım var.');
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
@@ -418,7 +418,7 @@ describe('qonaq mesajının təsdiqlənməməsi və honeypot', () => {
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     await userEvent.type(screen.getByTestId('honeypot'), 'https://spam.example');
     await userEvent.type(screen.getByLabelText('Ad və soyad'), 'Bot Adı');
-    await userEvent.type(screen.getByLabelText('Qrup'), 'B 1');
+    await userEvent.type(screen.getByLabelText('Kollec'), 'B 1');
     await userEvent.type(screen.getByLabelText('Mövzu'), 'Spam mövzu');
     await userEvent.type(screen.getByLabelText('Mesaj'), 'Spam mesajı burada.');
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));

@@ -48,7 +48,7 @@ describe('köməkçilər', () => {
   it('readRouteSources marşrutu səhifə faylı ilə əlaqələndirir', () => {
     const map = readRouteSources('src/routes/AppRoutes.tsx');
     expect(map['/announcements']).toBe('src/pages/public/Announcements.tsx');
-    expect(map['/schedule']).toBe('src/pages/public/Schedule.tsx');
+    expect(map['/events']).toBe('src/pages/public/Events.tsx');
     expect(map['/']).toBe('src/pages/public/Home.tsx');
   });
 

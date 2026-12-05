@@ -33,7 +33,7 @@ describe('miqrasiya 20261130000001: jurnal və önizləmə', () => {
   });
 
   it('məzmun cədvəlləri və rol dəyişikliyi tətiklə izlənir', () => {
-    for (const t of ['announcements', 'materials', 'events', 'forms', 'specialties', 'team_members', 'custom_pages']) {
+    for (const t of ['announcements', 'materials', 'events', 'forms', 'team_members', 'custom_pages']) {
       expect(sql).toMatch(new RegExp(`after insert or update or delete on public\\.${t}\\b`));
     }
     expect(sql).toMatch(/after update of role on public\.profiles[\s\S]*when \(old\.role is distinct from new\.role\)/);

@@ -16,13 +16,11 @@ const Announcements = lazy(() => named(import('@/pages/public/Announcements'), '
 const AnnouncementDetail = lazy(() => named(import('@/pages/public/Announcements'), 'AnnouncementDetail'));
 const Materials = lazy(() => named(import('@/pages/public/Materials'), 'Materials'));
 const MaterialDetail = lazy(() => named(import('@/pages/public/Materials'), 'MaterialDetail'));
-const Schedule = lazy(() => import('@/pages/public/Schedule'));
 const Events = lazy(() => named(import('@/pages/public/Events'), 'Events'));
 const EventDetail = lazy(() => named(import('@/pages/public/Events'), 'EventDetail'));
 const About = lazy(() => import('@/pages/public/About'));
 const Contact = lazy(() => import('@/pages/public/Contact'));
 const Staff = lazy(() => import('@/pages/public/Staff'));
-const SpecialtyDetail = lazy(() => import('@/pages/public/SpecialtyDetail'));
 const Maintenance = lazy(() => import('@/pages/public/Maintenance'));
 const CustomPage = lazy(() => import('@/pages/public/CustomPage'));
 const NotFound = lazy(() => import('@/pages/public/NotFound'));
@@ -36,8 +34,6 @@ const Overview = lazy(() => import('@/pages/dashboard/Overview'));
 const Profile = lazy(() => import('@/pages/dashboard/Profile'));
 const Saved = lazy(() => import('@/pages/dashboard/Saved'));
 const Notifications = lazy(() => import('@/pages/dashboard/Notifications'));
-const PersonalSchedule = lazy(() => import('@/pages/dashboard/PersonalSchedule'));
-const Colloquium = lazy(() => import('@/pages/dashboard/Colloquium'));
 const SentMessages = lazy(() => import('@/pages/dashboard/SentMessages'));
 
 const AdminOverview = lazy(() => import('@/pages/admin/Overview'));
@@ -45,9 +41,7 @@ const AdminGuide = lazy(() => import('@/pages/admin/Guide'));
 const AdminAnnouncements = lazy(() => named(import('@/pages/admin/Content'), 'AdminAnnouncements'));
 const AdminMaterials = lazy(() => named(import('@/pages/admin/Content'), 'AdminMaterials'));
 const AdminEvents = lazy(() => named(import('@/pages/admin/Content'), 'AdminEvents'));
-const AdminSpecialties = lazy(() => named(import('@/pages/admin/Specialties'), 'AdminSpecialties'));
 const AdminUsers = lazy(() => named(import('@/pages/admin/People'), 'AdminUsers'));
-const AdminRoster = lazy(() => named(import('@/pages/admin/Roster'), 'AdminRoster'));
 const AdminMessages = lazy(() => named(import('@/pages/admin/People'), 'AdminMessages'));
 const AdminSite = lazy(() => named(import('@/pages/admin/Site'), 'AdminSite'));
 const AdminFaq = lazy(() => named(import('@/pages/admin/Site'), 'AdminFaq'));
@@ -57,8 +51,6 @@ const AdminActivity = lazy(() => named(import('@/pages/admin/Activity'), 'AdminA
 const AdminPages = lazy(() => named(import('@/pages/admin/Pages'), 'AdminPages'));
 const AdminInbox = lazy(() => named(import('@/pages/admin/Inbox'), 'AdminInbox'));
 const AdminTeam = lazy(() => named(import('@/pages/admin/Team'), 'AdminTeam'));
-const AdminTimetable = lazy(() => named(import('@/pages/admin/Timetable'), 'AdminTimetable'));
-const AdminColloquium = lazy(() => named(import('@/pages/admin/Colloquium'), 'AdminColloquium'));
 const AdminForms = lazy(() => named(import('@/pages/admin/Forms'), 'AdminForms'));
 const AdminFormEditor = lazy(() => named(import('@/pages/admin/FormEditor'), 'AdminFormEditor'));
 const AdminFormResponses = lazy(() => named(import('@/pages/admin/FormResponses'), 'AdminFormResponses'));
@@ -89,11 +81,9 @@ export default function AppRoutes() {
           <Route path="announcements/:id" element={<AnnouncementDetail />} />
           <Route path="materials" element={<Materials />} />
           <Route path="materials/:id" element={<MaterialDetail />} />
-          <Route path="schedule" element={<Schedule />} />
           <Route path="events" element={<Events />} />
           <Route path="events/:id" element={<EventDetail />} />
           <Route path="about" element={<About />} />
-          <Route path="specialties/:code" element={<SpecialtyDetail />} />
           <Route path="staff" element={<Staff />} />
           <Route path="team" element={<Navigate to="/staff" replace />} />
           <Route path="contact" element={<Contact />} />
@@ -118,8 +108,6 @@ export default function AppRoutes() {
             <Route path="profile" element={<Profile />} />
             <Route path="saved" element={<Saved />} />
             <Route path="notifications" element={<Notifications />} />
-            <Route path="schedule" element={<PersonalSchedule />} />
-            <Route path="colloquium" element={<Colloquium />} />
             <Route path="forms" element={<StudentForms />} />
             <Route path="forms/:formId" element={<FormSubmission />} />
             <Route path="messages" element={<SentMessages />} />
@@ -134,9 +122,6 @@ export default function AppRoutes() {
               <Route path="inbox" element={<AdminInbox />} />
               <Route path="guide" element={<AdminGuide />} />
               <Route element={<RequireRole roles={['admin']} />}>
-                <Route path="specialties" element={<AdminSpecialties />} />
-                <Route path="timetable" element={<AdminTimetable />} />
-                <Route path="colloquium" element={<AdminColloquium />} />
                 <Route path="team" element={<AdminTeam />} />
                 <Route path="faq" element={<AdminFaq />} />
                 <Route path="footer" element={<AdminFooter />} />
@@ -145,7 +130,6 @@ export default function AppRoutes() {
                 <Route path="activity" element={<AdminActivity />} />
                 <Route path="pages" element={<AdminPages />} />
                 <Route path="users" element={<AdminUsers />} />
-                <Route path="roster" element={<AdminRoster />} />
                 <Route path="messages" element={<AdminMessages />} />
                 <Route path="forms" element={<AdminForms />} />
                 <Route path="forms/new" element={<AdminFormEditor />} />

@@ -16,8 +16,8 @@ export const sampleAnnouncements: Announcement[] = [
 ];
 
 export const sampleMaterials: Material[] = [
-  { id: 'sample-m1', title: 'Nümunə: Sosial işə giriş — mühazirə konspekti', subject: 'Sosial işə giriş', author: 'Nümunə müəllif', description: 'Nümunə qeyd. Real material əlavə edildikdə burada onun təsviri görünəcək.', url: 'https://example.com/numune.pdf', fileType: 'pdf', createdAt: d(-3) },
-  { id: 'sample-m2', title: 'Nümunə: Sosial işdə etika — təqdimat', subject: 'Peşə etikası', author: 'Nümunə müəllif', description: 'Nümunə qeyd.', url: 'https://example.com/numune.pptx', fileType: 'ppt', createdAt: d(-8) },
+  { id: 'sample-m1', title: 'Nümunə: Birgə layihə bələdçisi', subject: 'Layihə fəaliyyəti', author: 'Nümunə müəllif', description: 'Nümunə qeyd. Real material əlavə edildikdə burada onun təsviri görünəcək.', url: 'https://example.com/numune.pdf', fileType: 'pdf', createdAt: d(-3) },
+  { id: 'sample-m2', title: 'Nümunə: Kolleclərarası əməkdaşlıq — təqdimat', subject: 'Əməkdaşlıq', author: 'Nümunə müəllif', description: 'Nümunə qeyd.', url: 'https://example.com/numune.pptx', fileType: 'ppt', createdAt: d(-8) },
 ];
 
 export const sampleEvents: EventItem[] = [

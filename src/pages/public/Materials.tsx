@@ -7,7 +7,6 @@ import { useSeo } from '@/hooks/useSeo';
 import { useText } from '@/services/siteConfig';
 import { isSampleMode, materialsApi } from '@/services/content';
 import { MaterialCard, materialAction } from '@/components/cards';
-import { specialtyLabel } from '@/data/timetable';
 import { formatBytes } from '@/utils/upload';
 import { Badge, Button, ButtonLink, EmptyState, ErrorState, ListSkeleton, PageHeader, SampleNotice, SelectField, Skeleton, TextField } from '@/components/ui';
 import { formatDate, matchesQuery } from '@/utils/format';
@@ -22,23 +21,20 @@ export function Materials() {
   const [q, setQ] = useState('');
   const [subject, setSubject] = useState('');
   const [type, setType] = useState<'' | MaterialType>('');
-  const [spec, setSpec] = useState('');
 
   const subjects = useMemo(() => [...new Set((data ?? []).map((m) => m.subject))].sort((a, b) => a.localeCompare(b, 'az')), [data]);
   const items = useMemo(() => (data ?? []).filter((m) =>
-    (!subject || m.subject === subject) && (!type || m.fileType === type) && (!spec || !m.specialty || m.specialty === spec)
-    && matchesQuery(q, m.title, m.subject, m.author, m.description, m.fileName)), [data, q, subject, type, spec]);
-  const specs = useMemo(() => [...new Set((data ?? []).map((m) => m.specialty).filter((x): x is string => Boolean(x)))], [data]);
+    (!subject || m.subject === subject) && (!type || m.fileType === type)
+    && matchesQuery(q, m.title, m.subject, m.author, m.description, m.fileName)), [data, q, subject, type]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <PageHeader title={t('page.materials.title')} text={t('page.materials.text')} />
       {isSampleMode && <SampleNotice />}
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_13rem_11rem_11rem]" role="search">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_13rem_11rem]" role="search">
         <div className="relative"><TextField label="Axtarış" type="search" placeholder="Ad, fənn və ya müəllif" value={q} onChange={(e) => setQ(e.target.value)} className="pl-10" /><Search className="pointer-events-none absolute bottom-3 left-3 size-5 text-muted" aria-hidden /></div>
         <SelectField label="Fənn" value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">Bütün fənlər</option>{subjects.map((s) => <option key={s}>{s}</option>)}</SelectField>
         <SelectField label="Növ" value={type} onChange={(e) => setType(e.target.value as '' | MaterialType)}><option value="">Hamısı</option>{Object.entries(materialTypes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SelectField>
-        {specs.length > 0 && <SelectField label="İxtisas" value={spec} onChange={(e) => setSpec(e.target.value)}><option value="">Hamısı</option>{specs.map((s) => <option key={s} value={s}>{specialtyLabel(s)}</option>)}</SelectField>}
       </div>
       {loading ? <ListSkeleton /> : error ? <ErrorState message={error} onRetry={reload} /> :
         items.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">{items.map((m) => <MaterialCard key={m.id} m={m} signedIn={saved.signedIn} saved={saved.ids.has(m.id)} onToggle={() => saved.toggle(m.id)} />)}</div> :
@@ -60,7 +56,7 @@ export function MaterialDetail() {
       {loading ? <div className="grid gap-3"><Skeleton className="h-8 w-3/4" /><Skeleton className="h-32" /></div> : error ? <ErrorState message={error} onRetry={reload} /> :
         !data ? <EmptyState title="Material tapılmadı" action={<ButtonLink to="/materials">Materiallara qayıt</ButtonLink>} /> : (
           <>
-            <div className="flex flex-wrap items-center gap-2"><Badge tone="brand">{materialTypes[data.fileType]}</Badge><span className="text-sm text-muted">{data.subject}</span>{data.specialty && <Badge>{specialtyLabel(data.specialty)}{data.groupName ? ` · ${data.groupName}` : ''}</Badge>}</div>
+            <div className="flex flex-wrap items-center gap-2"><Badge tone="brand">{materialTypes[data.fileType]}</Badge><span className="text-sm text-muted">{data.subject}</span></div>
             <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{data.title}</h1>
             <dl className="mt-5 grid grid-cols-2 gap-4 rounded-2xl border border-line bg-surface p-5 text-sm">
               <div><dt className="text-muted">Müəllif</dt><dd className="font-semibold">{data.author}</dd></div>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ImageUp, Plus, RotateCcw } from 'lucide-react';
 import { Button, ErrorBanner, SelectField, TextField, CheckField } from '@/components/ui';
 import { useToast } from '@/components/Toast';
-import { ADPK_DEFAULT_NAME, SOCIAL_KEYS, SOCIAL_PLATFORMS, type BrandingConfig, type LogoShape, type SocialLink, type SocialPlatform } from '@/lib/siteConfig';
+import { DEFAULT_ORG_NAME, SOCIAL_KEYS, SOCIAL_PLATFORMS, type BrandingConfig, type LogoShape, type SocialLink, type SocialPlatform } from '@/lib/siteConfig';
 import { uploadSiteAsset } from '@/services/siteConfig';
 import { friendlyError } from '@/utils/errors';
 import { PHOTO_ACCEPT } from '@/utils/upload';
@@ -51,8 +51,8 @@ export function BrandTab({ draft, update }: TabProps) {
         <p className="text-xs text-muted">PWA ikonu (ana ekrana əlavə) və paylaşım şəkli (og-image) quraşdırma faylları olduğundan burada dəyişmir.</p>
       </Panel>
       <Panel title="Qurum">
-        <TextField label="Qurumun adı" maxLength={120} placeholder={ADPK_DEFAULT_NAME} value={b.orgName} onChange={(e) => set({ orgName: e.target.value })} hint="Ana səhifə, footer və giriş səhifələrində göstərilir. Boş = standart." />
-        <TextField label="Yuxarı zolağın mətni" maxLength={160} placeholder={`${b.orgName || ADPK_DEFAULT_NAME} · DostEdu platforması`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
+        <TextField label="Qurumun adı" maxLength={120} placeholder={DEFAULT_ORG_NAME} value={b.orgName} onChange={(e) => set({ orgName: e.target.value })} hint="Ana səhifə, footer və giriş səhifələrində göstərilir. Boş = standart." />
+        <TextField label="Yuxarı zolağın mətni" maxLength={160} placeholder={`${b.orgName || DEFAULT_ORG_NAME} · DostEdu platforması`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
       </Panel>
       <div className="lg:col-span-2">
         <Panel title="Sosial şəbəkələr" text="Footer-də, Əlaqə səhifəsində və texniki iş səhifəsində göstərilir. Keçid https:// ilə başlamalıdır (məs. https://instagram.com/adpk, https://t.me/kanal). Ən çox 8.">

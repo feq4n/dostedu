@@ -43,8 +43,8 @@ export default function FormEntry() {
   if (!form) {
     return wrap(<EmptyState icon={<ClipboardList className="size-7" aria-hidden />} title="Form tapılmadı"
       text={user
-        ? 'Bu form mövcud deyil, bağlanıb və ya sizin ixtisas/qrupunuz üçün nəzərdə tutulmayıb.'
-        : 'Bu form mövcud deyil, bağlanıb və ya yalnız müəyyən ixtisas/qrup tələbələri üçündür. Qeydiyyatlısınızsa, daxil olub yenidən yoxlayın.'}
+        ? 'Bu form mövcud deyil, bağlanıb və ya sizin üçün nəzərdə tutulmayıb.'
+        : 'Bu form mövcud deyil, bağlanıb və ya yalnız qeydiyyatlı istifadəçilər üçündür. Qeydiyyatlısınızsa, daxil olub yenidən yoxlayın.'}
       action={user ? back : <ButtonLink to="/login" state={{ from: `/f/${slug}` }}>Daxil ol</ButtonLink>} />);
   }
   if (done || data?.submitted) {

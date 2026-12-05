@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { Button, CheckField } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { DOMAIN_RE, type AuthConfig } from '@/lib/siteConfig';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import { Panel, selectCls, type TabProps } from './shared';
@@ -30,11 +30,6 @@ export function AuthTab({ draft, update }: TabProps) {
           {a.allowedDomains.length ? 'Yalnız yuxarıdakı domenlər qəbul edilir.' : ALLOWED_EMAIL_DOMAINS.length ? `Hazırda serverin siyahısı qüvvədədir: ${ALLOWED_EMAIL_DOMAINS.join(', ')}.` : 'Hazırda məhdudiyyət yoxdur: istənilən e-poçt qəbul edilir.'}
           {' '}Bu yoxlama qeydiyyat formunda aparılır; ciddi məhdudiyyət üçün Supabase Auth tərəfində də qayda qurun.
         </p>
-      </Panel>
-      <Panel title="Qeydiyyatda məcburi sahələr" text="Ad, soyad, e-poçt və şifrə həmişə məcburidir. Aşağıdakılar seçimlidir.">
-        <CheckField label="İxtisas seçilməsi məcburi olsun" checked={a.requireSpecialty || a.requireGroup} disabled={a.requireGroup} onChange={(e) => set({ requireSpecialty: e.target.checked })} />
-        <CheckField label="Qrup seçilməsi məcburi olsun" checked={a.requireGroup} onChange={(e) => set({ requireGroup: e.target.checked, ...(e.target.checked ? { requireSpecialty: true } : {}) })} />
-        <p className="text-xs text-muted">Qrup məcburidirsə ixtisas da məcburidir (qrup ixtisasa görə seçilir). Tələbə siyahısı (Excel) üzrə avtomatik yoxlama aktivdirsə, qrup həmişə lazımdır: onu məcburi saxlayın, əks halda qeydiyyat siyahı yoxlamasından keçməyəcək. Qrupsuz tələbələrin “Bu gün” cədvəli boş görünəcək.</p>
       </Panel>
     </div>
   );

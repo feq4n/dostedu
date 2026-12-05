@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
-import { AdpkLogo, Logo } from '@/components/Logo';
+import { BrandLogo, Logo } from '@/components/Logo';
 import { DEVELOPER } from '@/config/site';
 import { useContactInfo, useFooterLinks, useSiteSettings } from '@/services/site';
 import { SocialLinks } from '@/components/SocialLinks';
@@ -25,7 +25,7 @@ export function SiteFooter() {
           <SocialLinks className="mt-4 max-w-sm" />
           {footerInstitutionCard && (
             <div className="mt-5 flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-surface p-3">
-              <AdpkLogo className="size-14" />
+              <BrandLogo className="size-14" />
               <p className="text-sm font-semibold leading-snug text-brand-dark dark:text-brand">{orgName}</p>
             </div>
           )}

@@ -23,7 +23,7 @@ const HOME_LABELS: Record<string, string> = {
   'counts.announcements': 'Elan sayı', 'counts.materials': 'Material sayı', 'counts.events': 'Tədbir sayı',
   'hero.mode': 'Ana səhifə fonu: növ', 'hero.imageUrl': 'Ana səhifə fonu: şəkil', 'hero.from': 'Ana səhifə fonu: ilk rəng', 'hero.to': 'Ana səhifə fonu: son rəng', 'hero.angle': 'Ana səhifə fonu: bucaq', 'hero.overlay': 'Ana səhifə fonu: qaranlıq qat',
 };
-const AUTH_LABELS: Record<string, string> = { allowedDomains: 'İcazəli e-poçt domenləri', requireSpecialty: 'İxtisas məcburidir', requireGroup: 'Qrup məcburidir' };
+const AUTH_LABELS: Record<string, string> = { allowedDomains: 'İcazəli e-poçt domenləri' };
 const AI_LABELS: Record<string, string> = { name: 'AI adı', greeting: 'AI salamlama', samples: 'AI nümunə suallar', tone: 'AI tonu' };
 const SEO_LABELS: Record<string, string> = { ogImageUrl: 'Paylaşım şəkli (og-image)' };
 
@@ -68,7 +68,7 @@ function leafLabel(key: ConfigKey, path: string[]): string {
 }
 const CONFIG_KEY_LABELS_FALLBACK: Record<ConfigKey, string> = {
   theme: 'Rənglər', texts: 'Mətnlər', nav: 'Menyu', home: 'Ana səhifə', features: 'Funksiyalar', branding: 'Brend', custom_css: 'Xüsusi CSS',
-  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
+  seo: 'SEO', categories: 'Kateqoriyalar', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
 };
 
 /** Siyahı elementinin adı (menyu, sürətli keçid, sosial şəbəkə, ana səhifə bölməsi). */
@@ -85,7 +85,6 @@ const listTitle = (key: ConfigKey, path: string[]): string => {
   if (key === 'home') return p === 'sections' ? 'Ana səhifə bölməsi' : 'Sürətli keçid';
   if (key === 'branding') return 'Sosial şəbəkə';
   if (key === 'features') return 'Planlanmış zolaq';
-  if (key === 'schedule') return 'Zəng';
   return p;
 };
 const FIELD_LABELS: Record<string, string> = { enabled: 'aktiv', tone: 'rəng', startsAt: 'başlama vaxtı', endsAt: 'bitmə vaxtı', label: 'ad', title: 'başlıq', text: 'mətn', to: 'keçid', visible: 'görünür', icon: 'ikon', url: 'keçid', platform: 'şəbəkə', start: 'başlama', end: 'bitmə' };
@@ -118,7 +117,6 @@ function walk(key: ConfigKey, a: unknown, b: unknown, path: string[], out: DiffI
     const sa = A.map((x) => (isObj(x) ? JSON.stringify(x) : String(x))), sb = B.map((x) => (isObj(x) ? JSON.stringify(x) : String(x)));
     const added = sb.filter((x) => !sa.includes(x)), removed = sa.filter((x) => !sb.includes(x));
     const label = leafLabel(key, path);
-    if (key === 'schedule') { out.push({ key, label: 'Zəng cədvəli', from: `${A.length} dərs`, to: `${B.length} dərs (dəyişdirildi)` }); return; }
     if (added.length || removed.length) out.push({ key, label, from: removed.length ? `çıxarıldı: ${removed.join(', ')}` : '—', to: added.length ? `əlavə olundu: ${added.join(', ')}` : '—' });
     else out.push({ key, label: `${label}: sıra`, from: 'əvvəlki', to: 'dəyişdi' });
     return;

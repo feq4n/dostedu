@@ -24,8 +24,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // src/lib/siteConfig.ts SEO_PAGES ilə eyni marşrutlar və adlar
 const PAGES: Record<string, { id: string; title: string }> = {
   '/': { id: 'home', title: SITE_NAME }, '/announcements': { id: 'announcements', title: 'Elanlar' }, '/materials': { id: 'materials', title: 'Materiallar' },
-  '/schedule': { id: 'schedule', title: 'Dərs cədvəli' }, '/events': { id: 'events', title: 'Tədbirlər' }, '/about': { id: 'about', title: 'İxtisaslar' },
-  '/staff': { id: 'staff', title: 'Şöbə əməkdaşları' }, '/contact': { id: 'contact', title: 'Əlaqə' },
+  '/events': { id: 'events', title: 'Tədbirlər' }, '/about': { id: 'about', title: 'Haqqımızda' },
+  '/staff': { id: 'staff', title: 'Əməkdaşlar' }, '/contact': { id: 'contact', title: 'Əlaqə' },
 };
 
 interface SeoPage { title?: string; description?: string; image?: string }

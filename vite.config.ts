@@ -44,7 +44,7 @@ export default defineConfig(({ command, mode }) => ({
     globals: true,
     include: ['tests/**/*.test.{ts,tsx}'],
     css: false,
-    // /schedule 29 qrupun cədvəlini render edir; yavaş maşınlarda 5 san. kifayət etmir.
+    // Yavaş maşınlarda standart 5 san. kifayət etməyə bilər.
     testTimeout: 20000,
   },
 }));

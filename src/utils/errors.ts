@@ -6,11 +6,10 @@ import { UploadError } from '@/utils/upload';
 const FORM_ERRORS: Record<string, string> = {
   'form-unavailable': 'Bu form tapılmadı, bağlanıb və ya sizin üçün açıq deyil.',
   'form-closed': 'Bu formun qəbul müddəti bitib.',
-  'form-not-allowed': 'Bu form sizin ixtisas və ya qrupunuz üçün nəzərdə tutulmayıb.',
+  'form-not-allowed': 'Bu form sizin üçün nəzərdə tutulmayıb.',
   'form-already-submitted': 'Siz bu formu artıq doldurmusunuz.',
   'invalid-answers': 'Cavablar düzgün deyil. Sahələri yoxlayıb yenidən göndərin.',
   'invalid-form': 'Formun sualları düzgün deyil. Sual mətnlərini və variantları yoxlayın.',
-  'invalid-audience': 'Seçilmiş ixtisas və ya qrup tapılmadı.',
   'login-required': 'Bu form yalnız daxil olmuş tələbələr üçündür. Zəhmət olmasa daxil olun.',
   // Əməkdaşlara mesajlar (supabase/migrations/20261007000001_staff_messages.sql)
   'invalid-recipient': 'Bu əməkdaşa hazırda mesaj göndərmək mümkün deyil.',
@@ -18,23 +17,12 @@ const FORM_ERRORS: Record<string, string> = {
   'message-rate-limit': 'Qısa müddətdə çox mesaj göndərdiniz. Bir az gözləyib yenidən cəhd edin.',
   'message-immutable': 'Göndərilmiş mesajı dəyişmək mümkün deyil.',
   'invalid-staff-account': 'Seçilən hesab admin və ya redaktor olmalıdır.',
-  'invalid-message': 'Ad, qrup, mövzu və mesaj düzgün doldurulmalıdır.',
+  'invalid-message': 'Ad, kollec, mövzu və mesaj düzgün doldurulmalıdır.',
   'invalid-sender-name': 'Ad və soyadı düzgün daxil edin.',
-  'invalid-sender-group': 'Qrupu düzgün daxil edin.',
+  'invalid-sender-group': 'Kolleci düzgün daxil edin.',
   'captcha-failed': 'Təhlükəsizlik yoxlaması (CAPTCHA) uğursuz oldu. Yenidən cəhd edin.',
-  'student-not-in-roster': 'Bu ad, soyad və qrup üzrə tələbə siyahıda tapılmadı. Soyad və adı (məs. Əliyeva Aysun) və qrupu yoxlayın. Səhv olduğunu düşünürsünüzsə, şöbəyə müraciət edin.',
-  'identity-locked': 'Ad, soyad və qrup rəsmi siyahı ilə bağlıdır. Dəyişiklik üçün şöbəyə müraciət edin.',
-  'roster-not-found': 'Siyahı qeydi tapılmadı. Siyahını yeniləyin.',
-  'invalid-roster-entry': 'Ad və qrup düzgün yazılmayıb.',
-  'registration-rejected': 'Qeydiyyat mümkün olmadı. Ad, soyad və qrupu yoxlayın.',
   'email-domain-not-allowed': 'Qeydiyyat yalnız icazə verilmiş e-poçt domenləri üçün açıqdır.',
   'guest-no-reply': 'Bu mesajı hesabsız istifadəçi göndərib, ona cavab vermək mümkün deyil.',
-  // Kollokvium (supabase/migrations/20261123000001_colloquium.sql)
-  'invalid-colloquium': 'Kollokvium cədvəli düzgün deyil: ad, fənn, qrup, tarix və saatları yoxlayın.',
-  'session-not-found': 'Kollokvium sessiyası tapılmadı və ya aktivdir (aktiv sessiya silinə bilməz).',
-  'student-not-found': 'Bu tələbə aktiv kollokvium cədvəlində tapılmadı. Axtarışı təzələyib yenidən seçin.',
-  'entry-not-found': 'Sətir tapılmadı: başqa admin silmiş ola bilər. Siyahını yeniləyin.',
-  'colloquium-locked': 'Seçiminiz təsdiqlənib və onu yalnız admin dəyişə bilər. Səhv olduğunu düşünürsünüzsə, şöbəyə müraciət edin.',
   'reply-not-allowed': 'Bu mesaja cavab vermək icazəniz yoxdur.',
 };
 
@@ -53,7 +41,7 @@ export function friendlyError(err: unknown): string {
   const formMsg = FORM_ERRORS[message];
   if (formMsg) return formMsg;
 
-  if (code === 'invalid-placement' || message === 'invalid-placement') return 'Seçilmiş qrup bu ixtisasa aid deyil. İxtisası və qrupu yenidən seçin.';
+  if (code === 'invalid-college' || message === 'invalid-college') return 'Kolleci seçin.';
 
   if (name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed/i.test(message)) {
     return 'Şəbəkə xətası. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
@@ -103,7 +91,7 @@ export function friendlyError(err: unknown): string {
     case '22P02':
       return 'Axtarılan məlumat tapılmadı.';
     case '23503':
-      return 'Seçilmiş qrup bu ixtisasa aid deyil. İxtisası və qrupu yenidən seçin.';
+      return 'Seçilmiş məlumat düzgün deyil. Yenidən yoxlayın.';
     case '23505':
       return 'Bu qeyd artıq mövcuddur.';
     case 'validation_failed':

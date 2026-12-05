@@ -6,7 +6,6 @@ import { FormRenderer } from '@/components/forms/FormRenderer';
 import { useToast } from '@/components/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
-import { groupsOfSpecialty, specialties as specialtyList } from '@/data/timetable';
 import {
   FIELD_TYPES, isChoice, newField, shareLink, STATUS_LABELS, validateDefinition,
   type FieldType, type FormAudience, type FormField, type FormStatus,
@@ -37,7 +36,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
   const [description, setDescription] = useState(initial?.description ?? '');
   const [status, setStatus] = useState<FormStatus>(initial?.status ?? 'draft');
   const [closesAt, setClosesAt] = useState(toLocalInput(initial?.closesAt));
-  const [audience, setAudience] = useState<FormAudience>(initial?.audience ?? { mode: 'all', specialties: [], groups: [] });
+  const audience: FormAudience = { mode: 'all', specialties: [], groups: [] };
   const [fields, setFields] = useState<FormField[]>(initial?.fields ?? []);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -55,10 +54,6 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
   const changeType = (i: number, type: FieldType) => setFields((fs) => fs.map((f, j) => {
     if (j !== i) return f;
     return { ...f, type, options: isChoice(type) ? (f.options?.length ? f.options : ['Variant 1', 'Variant 2']) : f.options };
-  }));
-
-  const toggle = (key: 'specialties' | 'groups', code: string) => setAudience((a) => ({
-    ...a, [key]: a[key].includes(code) ? a[key].filter((x) => x !== code) : [...a[key], code],
   }));
 
   const save = async () => {
@@ -108,34 +103,6 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
             </SelectField>
             <TextField label="Son tarix (istəyə görə)" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} hint="Bu vaxtdan sonra cavab qəbul olunmur." />
           </div>
-        </Card>
-
-        <Card className="grid gap-4 p-5">
-          <h2 className="text-lg font-bold">Auditoriya</h2>
-          <div className="grid gap-2.5">
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-              <input type="radio" name="aud" className="size-4.5 accent-[var(--brand)]" checked={audience.mode === 'all'} onChange={() => setAudience((a) => ({ ...a, mode: 'all' }))} />Bütün tələbələr
-            </label>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-              <input type="radio" name="aud" className="size-4.5 accent-[var(--brand)]" checked={audience.mode === 'restricted'} onChange={() => setAudience((a) => ({ ...a, mode: 'restricted' }))} />Yalnız seçilmiş ixtisas və qruplar
-            </label>
-          </div>
-          {audience.mode === 'restricted' && (
-            <div className="grid gap-3">
-              <p className="text-sm text-muted">İxtisası seçsəniz, həmin ixtisasın bütün qrupları daxildir. Konkret qrup seçmək üçün ixtisası açın.</p>
-              {specialtyList.map((s) => (
-                <div key={s.code} className="rounded-xl border border-line p-3">
-                  <CheckField label={`${s.code} (bütün qruplar)`} checked={audience.specialties.includes(s.code)} onChange={() => toggle('specialties', s.code)} />
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-sm font-semibold text-brand">Qruplar</summary>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                      {groupsOfSpecialty(s.code).map((g) => <CheckField key={g.code} label={g.code} checked={audience.groups.includes(g.code)} onChange={() => toggle('groups', g.code)} />)}
-                    </div>
-                  </details>
-                </div>
-              ))}
-            </div>
-          )}
         </Card>
 
         <Card className="grid gap-4 p-5">

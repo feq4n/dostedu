@@ -7,6 +7,8 @@ import { sendStaffMessage } from '@/services/staffMessages';
 import { friendlyError } from '@/utils/errors';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
 
+import { colleges } from '@/utils/labels';
+
 export interface MessageTarget { profileId: string; name: string; jobTitle?: string }
 
 interface Props {
@@ -35,9 +37,9 @@ export function StaffMessageForm({ target, recipients = [], onSent, onCancel, on
 
   const profileName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : '';
   const nameLocked = !!profileName;
-  const groupLocked = !!profile?.group;
+  const groupLocked = !!profile?.college;
   const senderName = nameLocked ? profileName : guestName;
-  const senderGroup = groupLocked ? String(profile?.group) : guestGroup;
+  const senderGroup = groupLocked ? colleges[profile!.college!] : guestGroup;
   const effectiveRecipient = target?.profileId ?? recipientId;
 
   const fields = { recipientId: effectiveRecipient, senderName, senderGroup, subject, message };
@@ -81,9 +83,9 @@ export function StaffMessageForm({ target, recipients = [], onSent, onCancel, on
         )}
       <TextField label="Ad və soyad" value={senderName} onChange={(e) => setGuestName(e.target.value)} readOnly={nameLocked} maxLength={SENDER_NAME_MAX}
         autoComplete="name" disabled={busy} error={errors.senderName} />
-      <TextField label="Qrup" value={senderGroup} onChange={(e) => setGuestGroup(e.target.value)} readOnly={groupLocked} maxLength={SENDER_GROUP_MAX}
+      <TextField label="Kollec" value={senderGroup} onChange={(e) => setGuestGroup(e.target.value)} readOnly={groupLocked} maxLength={SENDER_GROUP_MAX}
         autoComplete="off" disabled={busy} error={errors.senderGroup} />
-      {!profile && <p className="text-sm text-muted" data-testid="guest-unverified-note">Hesabsız göndərdiyiniz mesajda yazdığınız ad və qrup təsdiqlənmir; əməkdaş onu «təsdiqlənməmiş» kimi görəcək.</p>}
+      {!profile && <p className="text-sm text-muted" data-testid="guest-unverified-note">Hesabsız göndərdiyiniz mesajda yazdığınız ad və kollec təsdiqlənmir; əməkdaş onu «təsdiqlənməmiş» kimi görəcək.</p>}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Bu sahəni boş buraxın<input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} data-testid="honeypot" /></label>
       </div>

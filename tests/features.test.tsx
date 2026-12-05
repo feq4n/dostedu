@@ -61,7 +61,7 @@ const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 describe('qeydiyyat və profildə bilet nömrəsi / kurs yoxdur', () => {
   it('qeydiyyat formunda tələbə bileti sahəsi yoxdur', async () => {
     renderAt('/register');
-    await screen.findByLabelText('Qrup');
+    await screen.findByLabelText('Kollec');
     expect(screen.queryByLabelText(/bilet/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/kurs/i)).not.toBeInTheDocument();
   });
@@ -73,13 +73,6 @@ describe('qeydiyyat və profildə bilet nömrəsi / kurs yoxdur', () => {
     expect(screen.queryByLabelText(/bilet/i)).not.toBeInTheDocument();
   });
 
-  it('dərs cədvəlində kurs filtri yoxdur, növbə filtri qalır', async () => {
-    renderAt('/schedule');
-    await screen.findByLabelText('Növbə');
-    expect(screen.queryByLabelText('Kurs')).not.toBeInTheDocument();
-    const shift = screen.getByLabelText('Növbə');
-    expect([...shift.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Hamısı', 'I növbə', 'II növbə']);
-  });
 });
 
 describe('footer', () => {
@@ -178,10 +171,6 @@ describe('rəng mövzusu', () => {
   it('index.css-də narıncı/kəhrəba rəng qalmayıb', () => {
     const css = readFileSync('src/index.css', 'utf8').toLowerCase();
     for (const old of ['#b7791f', '#fbf1dc', '#4a3000', '#e0b25c', '#35290f', '#1e1400']) expect(css).not.toContain(old);
-  });
-  it('qəbul balları başlığı yaşıl fonda açıq (brand-ink) mətnlə yazılır', () => {
-    const src = readFileSync('src/components/SpecialtyCard.tsx', 'utf8');
-    expect(src).not.toMatch(/text-accent"[^>]*>Qəbul balları/);
   });
 });
 

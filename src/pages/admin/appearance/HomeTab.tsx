@@ -31,7 +31,6 @@ export function HomeTab({ draft, update }: TabProps) {
       <div className="grid h-fit gap-6">
         <Panel title="Giriş bölməsi">
           <CheckField label="Qurum adı ilə nişan göstərilsin" checked={h.showInstitutionChip} onChange={(e) => set({ showInstitutionChip: e.target.checked })} />
-          <CheckField label="“Bu gün” dərs kartı göstərilsin" checked={h.showTodayPanel} onChange={(e) => set({ showTodayPanel: e.target.checked })} />
           <CheckField label="Say göstəriciləri (material, tədbir sayı) göstərilsin" checked={h.showStats} onChange={(e) => set({ showStats: e.target.checked })} />
         </Panel>
         <Panel title="Giriş bölməsinin fonu" text="Standart fon, öz şəkliniz və ya iki rəngli gradient. Mətn rəngi fona görə avtomatik seçilir (şəkildə tünd qat əlavə olunur).">

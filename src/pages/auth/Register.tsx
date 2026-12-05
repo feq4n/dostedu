@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
-import { hasPlacementErrors, PlacementFields, validatePlacement, type Placement, type PlacementErrors } from '@/components/PlacementFields';
+import { CollegeFields, emptyCollege, hasCollegeErrors, validateCollege, type CollegeErrors, type CollegeValue } from '@/components/CollegeFields';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
 import { friendlyError } from '@/utils/errors';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
@@ -19,8 +19,8 @@ export default function Register() {
   const { register: signUp } = useAuth();
   const nav = useNavigate();
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<Form>();
-  const [placement, setPlacement] = useState<Placement>({ specialty: '', group: '' });
-  const [placementErrors, setPlacementErrors] = useState<PlacementErrors>({});
+  const [college, setCollege] = useState<CollegeValue>(emptyCollege);
+  const [collegeErrors, setCollegeErrors] = useState<CollegeErrors>({});
   const [err, setErr] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
   const cap = useCaptcha();
@@ -30,10 +30,10 @@ export default function Register() {
 
   const run = handleSubmit(async (v) => {
     setErr('');
-    if (hasPlacementErrors(validatePlacement(placement, rules))) return;
+    if (hasCollegeErrors(validateCollege(college))) return;
     if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
     try {
-      const res = await signUp({ firstName: v.firstName, lastName: v.lastName, email: v.email, password: v.password, specialty: placement.specialty, group: placement.group, captchaToken: cap.token ?? undefined });
+      const res = await signUp({ firstName: v.firstName, lastName: v.lastName, email: v.email, password: v.password, college: college.college, role: college.role, interests: college.interests.trim(), captchaToken: cap.token ?? undefined });
       // Supabase-də e-poçt təsdiqi aktivdirsə, sessiya e-poçta gələn 6 rəqəmli kod təsdiqlənəndən sonra açılır.
       if (res?.needsEmailConfirmation) { cap.reset(); setPendingEmail(v.email.trim()); return; }
       nav('/dashboard', { replace: true });
@@ -41,7 +41,7 @@ export default function Register() {
   });
 
   const onSubmit = (e: React.FormEvent) => {
-    setPlacementErrors(validatePlacement(placement, rules));
+    setCollegeErrors(validateCollege(college));
     return run(e);
   };
 
@@ -69,13 +69,13 @@ export default function Register() {
           <TextField label="Soyad" autoComplete="family-name" error={errors.lastName?.message} {...register('lastName', { required: 'Soyadı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
         </div>
         <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'E-poçt ünvanı düzgün deyil' }, validate: (e) => isEmailDomainAllowed(e, rules.allowedDomains) || `Qeydiyyat yalnız bu e-poçt domenləri üçün açıqdır: ${rules.allowedDomains.join(', ')}` })} />
-        <PlacementFields value={placement} errors={placementErrors} onChange={(v) => { setPlacement(v); setPlacementErrors({}); }} />
+        <CollegeFields value={college} errors={collegeErrors} onChange={(v) => { setCollege(v); setCollegeErrors({}); }} />
         <TextField label="Şifrə" type="password" autoComplete="new-password" hint="Ən azı 8 simvol, hərf və rəqəm" error={errors.password?.message}
           {...register('password', { required: 'Şifrəni yazın', minLength: { value: 8, message: 'Şifrə ən azı 8 simvol olmalıdır' }, validate: (p) => (/[A-Za-zƏəİıÖöÜüŞşÇçĞğ]/.test(p) && /\d/.test(p)) || 'Şifrədə hərf və rəqəm olmalıdır' })} />
         <TextField label="Şifrəni təkrarlayın" type="password" autoComplete="new-password" error={errors.confirm?.message}
           {...register('confirm', { required: 'Şifrəni təkrar yazın', validate: (c) => c === watch('password') || 'Şifrələr eyni deyil' })} />
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
-        {err && <ErrorBanner>{err}{err === friendlyError({ message: 'registration-rejected' }) && <> <Link to="/contact" className="font-semibold underline">Şöbəyə yazın</Link></>}</ErrorBanner>}
+        {err && <ErrorBanner>{err}</ErrorBanner>}
         <Button type="submit" size="lg" loading={isSubmitting}>Hesab yarat</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">Artıq hesabınız var? <Link to="/login" className="font-semibold text-brand hover:underline">Daxil olun</Link></p>

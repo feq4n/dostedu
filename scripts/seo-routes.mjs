@@ -37,7 +37,6 @@ export const ROUTE_META = {
   '/': { changefreq: 'daily', priority: '1.0' },
   '/announcements': { changefreq: 'daily', priority: '0.9' },
   '/materials': { changefreq: 'weekly', priority: '0.8' },
-  '/schedule': { changefreq: 'weekly', priority: '0.9' },
   '/events': { changefreq: 'weekly', priority: '0.7' },
   '/about': { changefreq: 'monthly', priority: '0.6' },
   '/staff': { changefreq: 'monthly', priority: '0.5' },

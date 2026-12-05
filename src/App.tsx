@@ -9,7 +9,6 @@ import { SiteConfigEffects } from '@/components/SiteConfigEffects';
 import { PreviewBar } from '@/components/PreviewBar';
 import { useFeatures } from '@/services/siteConfig';
 import AppRoutes from '@/routes/AppRoutes';
-import { useTimetable } from '@/services/timetable';
 
 // DostEdu AI çatı ayrıca (lazy) yüklənir: ilk səhifə yükünə təsir etmir
 const ChatWidget = lazy(() => import('@/components/chat/ChatWidget'));
@@ -26,7 +25,6 @@ function GlobalWidgets() {
 }
 
 export default function App() {
-  useTimetable();
   return (
     <BrowserRouter>
       <LazyMotion features={domAnimation} strict>

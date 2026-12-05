@@ -48,7 +48,7 @@ describe('normalizeConfig', () => {
   });
   it('ana səhifə bölmələri həmişə tam və təkrarsızdır', () => {
     const c = normalizeConfig({ home: { sections: [{ id: 'events', visible: false }, { id: 'events' }, { id: 'zzz' }] } });
-    expect(c.home.sections.map((s) => s.id)).toEqual(['events', 'hero', 'quick', 'specialties', 'announcements', 'materials']);
+    expect(c.home.sections.map((s) => s.id)).toEqual(['events', 'hero', 'quick', 'colleges', 'announcements', 'materials']);
     expect(c.home.sections[0].visible).toBe(false);
   });
   it('xüsusi CSS təmizlənir', () => {

@@ -1,4 +1,4 @@
-import type { AnnouncementCategory, EventCategory, MaterialType, Role } from '@/types';
+import type { AnnouncementCategory, CollegeId, EventCategory, MaterialType, Role } from '@/types';
 
 export const announcementCategories: Record<AnnouncementCategory, string> = {
   umumi: 'Ümumi',
@@ -26,8 +26,16 @@ export const materialTypes: Record<MaterialType, string> = {
 };
 export const roleLabels: Record<Role, string> = {
   student: 'Tələbə',
-  editor: 'Redaktor',
+  teacher: 'Müəllim',
+  staff: 'Əməkdaş',
+  editor: 'Kollec koordinatoru',
   admin: 'Admin',
+};
+/** Qeydiyyatda özü seçə biləcəyi rollar; koordinator və admin rolunu yalnız admin verir. */
+export const selfRoles = ['student', 'teacher', 'staff'] as const;
+export const colleges: Record<CollegeId, string> = {
+  az: 'Azərbaycan Dövlət Pedaqoji Kolleci',
+  kz: 'J.K. Bukenov adına Qaraqanda kolleci',
 };
 export const weekdays = ['Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə', 'Bazar'];
 export const weekdaysShort = ['B.e.', 'Ç.a.', 'Çər.', 'C.a.', 'Cümə', 'Şən.', 'Baz.'];

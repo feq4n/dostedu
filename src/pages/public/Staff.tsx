@@ -9,10 +9,10 @@ import { SendMessageDialog, type MessageTarget } from '@/components/SendMessageD
 import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import type { TeamMember } from '@/types';
 
-/** Şöbə rəhbərliyi, müəllimlər və əməkdaşlar. Məlumat admin paneldəki «Şöbə əməkdaşları» bölməsindən gəlir (cədvəl: team_members). */
+/** Koordinatorlar, müəllimlər və əməkdaşlar. Məlumat admin paneldəki «Əməkdaşlar» bölməsindən gəlir (cədvəl: team_members). */
 export default function Staff() {
   const t = useText();
-  useSeo('Şöbə əməkdaşları', 'Şöbə rəhbərliyi, müəllimlər və əməkdaşlar haqqında akademik məlumat.');
+  useSeo('Əməkdaşlar', 'Hər iki kollecin koordinatorları, müəllimləri və əməkdaşları.');
   const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
   const { user } = useAuth();
   const [target, setTarget] = useState<MessageTarget | null>(null);

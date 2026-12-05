@@ -31,7 +31,7 @@ export default function SentMessages() {
 
   return (
     <>
-      <PageHeader title="Göndərdiyim mesajlar" text="Şöbə əməkdaşlarına göndərdiyiniz müraciətlər və onların oxunma vəziyyəti." />
+      <PageHeader title="Göndərdiyim mesajlar" text="Əməkdaşlarna göndərdiyiniz müraciətlər və onların oxunma vəziyyəti." />
       {loading ? <ListSkeleton rows={3} /> : error ? <ErrorState message={error} onRetry={reload} /> :
         data?.length ? (
           <ul className="grid gap-3">
@@ -51,7 +51,7 @@ export default function SentMessages() {
               </li>
             ))}
           </ul>
-        ) : <EmptyState icon={<Send className="size-7" aria-hidden />} title="Hələ mesaj göndərməmisiniz" text="Şöbə əməkdaşları səhifəsində əməkdaşın kartındakı «Mesaj göndər» düyməsindən istifadə edin."
+        ) : <EmptyState icon={<Send className="size-7" aria-hidden />} title="Hələ mesaj göndərməmisiniz" text="Əməkdaşlar səhifəsində əməkdaşın kartındakı «Mesaj göndər» düyməsindən istifadə edin."
             action={<ButtonLink to="/staff">Əməkdaşlara bax</ButtonLink>} />}
       <StaffMessageDialog message={open} perspective="sender" viewerId={user?.uid} onClose={() => setOpen(null)} />
     </>

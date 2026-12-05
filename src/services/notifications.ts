@@ -5,7 +5,7 @@ import { iso, need, unwrap } from './db';
 
 /** Daimi bildirişlər (public.notifications). Yalnız sahibi oxuyur; yazmanı tətiklər edir. */
 
-const KINDS: readonly StoredNotificationKind[] = ['message', 'reply', 'message_read', 'form', 'schedule', 'system'];
+const KINDS: readonly StoredNotificationKind[] = ['message', 'reply', 'message_read', 'form', 'system'];
 export const STORED_PREFIX = 'n-';
 export const isStoredKey = (key: string) => key.startsWith(STORED_PREFIX);
 const idOf = (key: string) => key.slice(STORED_PREFIX.length);

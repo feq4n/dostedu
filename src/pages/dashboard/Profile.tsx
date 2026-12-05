@@ -5,9 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import { useToast } from '@/components/Toast';
 import { Badge, Button, Card, ErrorBanner, PageHeader, TextField } from '@/components/ui';
-import { hasPlacementErrors, PlacementFields, validatePlacement, type Placement, type PlacementErrors } from '@/components/PlacementFields';
+import { CollegeFields, hasCollegeErrors, validateCollege, type CollegeErrors, type CollegeValue } from '@/components/CollegeFields';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
-import { isValidPlacement } from '@/data/timetable';
 import { friendlyError } from '@/utils/errors';
 import { roleLabels } from '@/utils/labels';
 
@@ -20,25 +19,24 @@ export default function Profile() {
   const [err, setErr] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
   const cap = useCaptcha();
-  const saved: Placement = profile?.specialty && profile.group && isValidPlacement(profile.specialty, profile.group)
-    ? { specialty: profile.specialty, group: profile.group } : { specialty: '', group: '' };
-  const [placement, setPlacement] = useState<Placement>(saved);
-  const [placementErrors, setPlacementErrors] = useState<PlacementErrors>({});
+  const saved: CollegeValue = { college: profile?.college ?? '', role: profile?.role ?? 'student', interests: profile?.interests ?? '' };
+  const [college, setCollege] = useState<CollegeValue>(saved);
+  const [collegeErrors, setCollegeErrors] = useState<CollegeErrors>({});
   const locked = Boolean(profile?.identityLocked);
-  const placementDirty = placement.specialty !== saved.specialty || placement.group !== saved.group;
+  const collegeDirty = college.college !== saved.college || college.interests !== saved.interests;
   const { register, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm<Form>({
     defaultValues: { firstName: profile?.firstName ?? '', lastName: profile?.lastName ?? '' },
   });
 
   const run = handleSubmit(async (v) => {
     setErr('');
-    if (hasPlacementErrors(validatePlacement(placement))) return;
-    try { await updateProfile({ ...v, specialty: placement.specialty, group: placement.group }); toast.success('Profil yeniləndi'); }
+    if (hasCollegeErrors(validateCollege({ ...college, role: 'student' }))) return;
+    try { await updateProfile({ ...v, college: college.college, interests: college.interests }); toast.success('Profil yeniləndi'); }
     catch (e) { setErr(friendlyError(e)); }
   });
 
   const onSubmit = (e: React.FormEvent) => {
-    setPlacementErrors(validatePlacement(placement));
+    setCollegeErrors(validateCollege({ ...college, role: 'student' }));
     return run(e);
   };
 
@@ -61,11 +59,11 @@ export default function Profile() {
               <TextField label="Ad" readOnly={locked} error={errors.firstName?.message} {...register('firstName', { required: 'Adı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
               <TextField label="Soyad" readOnly={locked} error={errors.lastName?.message} {...register('lastName', { required: 'Soyadı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
             </div>
-            {locked && <p role="note" className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-muted">Ad, soyad və qrup rəsmi tələbə siyahısı ilə bağlıdır. Dəyişiklik üçün şöbəyə müraciət edin.</p>}
-            {!locked && !saved.group && <p role="note" className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-ink dark:text-accent">İxtisas və qrup hələ seçilməyib. Dərs cədvəlinizin avtomatik görünməsi üçün onları seçin.</p>}
-            <PlacementFields value={placement} disabled={locked} errors={placementErrors} onChange={(v) => { setPlacement(v); setPlacementErrors({}); }} />
+            {locked && <p role="note" className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-muted">Ad və soyad kilidlənib. Dəyişiklik üçün koordinatora müraciət edin.</p>}
+            {!locked && !saved.college && <p role="note" className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-ink dark:text-accent">Kollec hələ seçilməyib. İştirakçı kimi görünmək üçün kolleci seçin.</p>}
+            <CollegeFields hideRole value={college} errors={collegeErrors} onChange={(v) => { setCollege(v); setCollegeErrors({}); }} />
             {err && <ErrorBanner>{err}</ErrorBanner>}
-            {!locked && <div><Button type="submit" loading={isSubmitting} disabled={!isDirty && !placementDirty}>Dəyişiklikləri saxla</Button></div>}
+            {!locked && <div><Button type="submit" loading={isSubmitting} disabled={!isDirty && !collegeDirty}>Dəyişiklikləri saxla</Button></div>}
           </form>
         </Card>
         <div className="grid h-fit gap-6">

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, fillTemplate, isBannerLive, normalizeConfig, unknownPlaceholders, validateDraft } from '@/lib/siteConfig';
-import { getSlots, setBellSlots } from '@/lib/bells';
-import { validatePlacement } from '@/components/PlacementFields';
 
 const banner = (p: object) => ({ ...DEFAULT_CONFIG.features.banner, enabled: true, text: 'Qəbul', ...p });
 
@@ -42,21 +40,8 @@ describe('kateqoriya, zəng, qeydiyyat, AI, şablon', () => {
     expect(c.categories.announcements.umumi).toEqual({ label: 'Ümumi', tone: 'brand' });
     expect(c.categories.announcements.imtahan).toEqual({ label: 'Sınaq', tone: 'danger' });
   });
-  it('zəng cədvəli: səhv və təkrar sətirlər atılır, boş olarsa standart; idxal yoxlaması cari cədvəllə işləyir', () => {
-    const c = normalizeConfig({ schedule: { bells: [{ shift: 1, lesson: 1, start: '08:30', end: '09:50' }, { shift: 1, lesson: 1, start: '10:00', end: '11:00' }, { shift: 2, lesson: 1, start: '12:00', end: '11:00' }] } });
-    expect(c.schedule.bells).toEqual([{ shift: 1, lesson: 1, start: '08:30', end: '09:50' }]);
-    expect(normalizeConfig({ schedule: { bells: [] } }).schedule.bells.length).toBe(7);
-    setBellSlots(c.schedule.bells);
-    expect(getSlots().get('1|08:30|09:50')).toBe(1);
-    expect(getSlots().has('1|09:00|10:20')).toBe(false);
-    setBellSlots([]);
-    expect(getSlots().get('1|09:00|10:20')).toBe(1);
-  });
-  it('domenlər təmizlənir; qrup məcburidirsə ixtisas da məcburidir', () => {
+  it('domenlər təmizlənir', () => {
     expect(normalizeConfig({ auth: { allowedDomains: ['@ADPK.edu.az', 'bad domain', 'adpk.edu.az'] } }).auth.allowedDomains).toEqual(['adpk.edu.az']);
-    expect(validatePlacement({ specialty: '', group: '' }, { requireSpecialty: false, requireGroup: false })).toEqual({ specialty: undefined, group: undefined });
-    expect(validatePlacement({ specialty: '', group: '' }, { requireSpecialty: false, requireGroup: true }).specialty).toBeTruthy();
-    expect(validatePlacement({ specialty: 'Sİ', group: '' }, { requireSpecialty: true, requireGroup: false }).group).toBeUndefined();
   });
   it('AI: nümunə suallar məhdudlaşır, naməlum üslub standarta düşür', () => {
     const a = normalizeConfig({ ai: { name: 'Köməkçi', samples: ['a', ' ', 'b', 'c', 'd', 'e', 'f', 'g'], tone: 'rude' } }).ai;

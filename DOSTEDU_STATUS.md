@@ -1,17 +1,15 @@
-# DostEdu (sosial-is bazası üzərində) — status
+# DostEdu — status
 
-Əsas: sosial-is layihəsinin kopyası. Giriş (şifrə + 6 rəqəmli kod + şifrə bərpası + Turnstile), marşrutlar (/login, /dashboard, /admin), dock + Menyu, çıxış, admin qabığı, Görünüş, fəaliyyət jurnalı olduğu kimi qalır.
-
-## Edilib (yoxlanıb: `tsc` src üzrə xətasız, `vite build` keçir)
-- ADPK-ya aid modullar silindi: dərs cədvəli, kolloqium, tələbə siyahısı, ixtisaslar, formalar, əməkdaşlar.
-- Qeydiyyat və Profil: ixtisas/qrup əvəzinə kollec + rol + maraqlar (`CollegeFields`).
-- Rollar: student, teacher, staff, editor (= kollec koordinatoru), admin.
-- Ana səhifə, Haqqımızda, Kabinet: iki kollec kartları, profil xülasəsi.
-- Naviqasiya, SEO, admin bələdçisi və ilkin sayt konfiqurasiyasından silinmiş səhifələrə keçidlər çıxarıldı.
+## Edilib
+- Sosial iş/ADPK modulları silindi: dərs cədvəli (ictimai + şəxsi + admin), kollokvium, tələbə siyahısı, ixtisaslar, zəng cədvəli, Excel/ZIP köməkçiləri, import skriptləri və workflow.
+- Qeydiyyat/Profil: kollec + rol + maraqlar (`CollegeFields`); Ana səhifə və Haqqımızda: iki kollec kartları; kabinet icmalı yeniləndi.
+- Rollar: student, teacher, staff, editor (kollec koordinatoru), admin.
+- Admin paneli (elanlar, materiallar, tədbirlər, formlar, əməkdaşlar, FAQ, görünüş, istifadəçilər, jurnal, bələdçi) saxlanıldı; ixtisas/qrup auditoriyası formlardan və materiallardan çıxarıldı.
+- Mətnlər, SEO, sayt konfiqurasiyası, FAQ, nümunə məzmun, README DostEdu-ya uyğunlaşdırıldı.
+- Yeni miqrasiya: `supabase/migrations/20261204000001_dostedu_pivot.sql` (işə salınmalıdır).
 
 ## Qalır
-1. Supabase: yeni miqrasiya (profiles.college/interests, handle_new_user tətiyi rolu student/teacher/staff ilə məhdudlaşdırsın, köhnə ixtisas/qrup/roster/timetable/colloquium/forms cədvəlləri çıxarılsın; dostedu cədvəlləri: friendships, event_regs, projects, project_members, awards, messages).
-2. Yeni bölmələr (sosial-is naxışı ilə): İştirakçılar (/people, axtarış, Dost ol), Layihələr (təklif/təsdiq/Qoşul), Mədəniyyət və dostluq, Nailiyyətlər və sertifikatlar, iştirakçılar arası mesajlar, tədbirə qeydiyyat, CSV statistika.
-3. Çoxdillilik AZ/ҚАЗ/EN.
-4. Brendinq: loqo, `texts.ts`, `siteConfig.ts`, PWA ikonları, e-poçt şablonları (hələ Sosial İş/ADPK izləri var).
-5. `tests/`: ixtisas/qrup istifadə edən testlər yenilənməlidir (auth, email-domain, services, site-config-v2, staff-messages).
+1. Miqrasiyanı Supabase-də işə salmaq və yoxlamaq (bu mühitdə PostgreSQL yox idi, test edilməyib).
+2. `npm install` + `npm test` + `vite build` (bu mühitdə paketlər yüklənmədi, testlər işlədilməyib).
+3. Yeni bölmələr: İştirakçılar, Layihələr, Mədəniyyət və dostluq, Nailiyyətlər, iştirakçılar arası mesajlar, çoxdillilik AZ/KZ/EN.
+4. `profiles.specialty/group_name`, `groups`, `specialties` DB obyektləri formalar/materiallar FK-ları səbəbindən bazada qalır (interfeysdə işlənmir); gələcəkdə ayrıca miqrasiya ilə təmizlənə bilər.

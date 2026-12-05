@@ -9,12 +9,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const DISMISS_KEY = 'adpk-install-dismissed';
+const DISMISS_KEY = 'dostedu-install-dismissed';
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 const SHOW_DELAY_MS = 8000;
 const BENEFITS = [
   { icon: Zap, text: 'Ana ekrandan bir toxunuşla açılır' },
-  { icon: CalendarDays, text: 'Dərs cədvəli həmişə əlinizdə' },
+  { icon: CalendarDays, text: 'Platforma həmişə əlinizdə' },
   { icon: Bell, text: 'Elan və bildirişlər tez çatır' },
 ];
 

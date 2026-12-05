@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { ChevronRight, Ellipsis, LogOut } from 'lucide-react';
 import { LiveNotifier } from '@/components/LiveNotifier';
-import { AdpkLogo } from '@/components/Logo';
+import { BrandLogo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { cx } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
@@ -71,7 +71,7 @@ export default function AppShell({ items, title, extra }: { items: NavItem[]; ti
       <LiveNotifier />
 
       <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur sm:px-6">
-        <Link to="/" aria-label={t('shell.back')} className="shrink-0"><AdpkLogo className="size-7" /></Link>
+        <Link to="/" aria-label={t('shell.back')} className="shrink-0"><BrandLogo className="size-7" /></Link>
         <nav aria-label="Yol" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
           <span className="hidden truncate text-muted sm:inline">{title}</span>
           {current && <ChevronRight className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />}

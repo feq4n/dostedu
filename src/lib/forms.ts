@@ -80,9 +80,6 @@ export function validateDefinition(d: FormDraft): string | null {
   if (d.description.trim().length > LIMITS.description) return `Təsvir ən çox ${LIMITS.description} simvol ola bilər.`;
   if (d.fields.length > LIMITS.fields) return `Bir formda ən çox ${LIMITS.fields} sual ola bilər.`;
   if (d.status === 'published' && d.fields.length === 0) return 'Dərc etmək üçün ən azı bir sual əlavə edin.';
-  if (d.audience.mode === 'restricted' && d.audience.specialties.length + d.audience.groups.length === 0) {
-    return 'Auditoriya “məhdud” seçilibsə, ən azı bir ixtisas və ya qrup seçin.';
-  }
   const ids = new Set<string>();
   for (const [i, raw] of d.fields.entries()) {
     const f = cleanField(raw);
@@ -180,19 +177,9 @@ export function isClosed(form: { status: FormStatus; closesAt?: string }, now = 
   return Number.isFinite(t) && t <= now;
 }
 
-/** Yalnız interfeys üçün (həqiqi yoxlama RLS-də). */
-export function audienceMatches(a: FormAudience, p: { specialty?: string; group?: string } | null | undefined): boolean {
-  if (a.mode === 'all') return true;
-  return Boolean((p?.specialty && a.specialties.includes(p.specialty)) || (p?.group && a.groups.includes(p.group)));
-}
+export const audienceLabel = (a: FormAudience): string => (a.mode === 'all' ? 'Bütün istifadəçilər' : 'Məhdud');
 
-export function audienceLabel(a: FormAudience): string {
-  if (a.mode === 'all') return 'Bütün tələbələr';
-  const parts = [...a.specialties, ...a.groups];
-  return parts.length ? parts.join(', ') : 'Heç kim';
-}
-
-/** Tələbələrə göndəriləcək paylaşım linki: portal ünvanındadır, giriş tələb edir. */
+/** İstifadəçilərə göndəriləcək paylaşım linki: portal ünvanındadır, giriş tələb edir. */
 export const shareLink = (slug: string, origin = typeof window !== 'undefined' ? window.location.origin : '') => `${origin}/f/${encodeURIComponent(slug)}`;
 
 /** Bir cavabın oxunaqlı mətni (cədvəl və CSV üçün). */

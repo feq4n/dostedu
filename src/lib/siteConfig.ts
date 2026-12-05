@@ -139,10 +139,9 @@ export const DEFAULT_NAV: NavItem[] = [
   { id: 'home', label: 'Ana səhifə', to: '/', visible: true },
   { id: 'announcements', label: 'Elanlar', to: '/announcements', visible: true },
   { id: 'materials', label: 'Materiallar', to: '/materials', visible: true },
-  { id: 'schedule', label: 'Dərs cədvəli', to: '/schedule', visible: true },
   { id: 'events', label: 'Tədbirlər', to: '/events', visible: true },
-  { id: 'about', label: 'İxtisaslar', to: '/about', visible: true },
-  { id: 'staff', label: 'Şöbə əməkdaşları', to: '/staff', visible: true },
+  { id: 'about', label: 'Haqqımızda', to: '/about', visible: true },
+  { id: 'staff', label: 'Əməkdaşlar', to: '/staff', visible: true },
   { id: 'contact', label: 'Əlaqə', to: '/contact', visible: true },
 ];
 
@@ -152,9 +151,9 @@ export const ICON_NAMES = [
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
-export type HomeSectionId = 'hero' | 'quick' | 'specialties' | 'announcements' | 'materials' | 'events';
+export type HomeSectionId = 'hero' | 'quick' | 'colleges' | 'announcements' | 'materials' | 'events';
 export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
-  hero: 'Giriş bölməsi (başlıq, düymələr, “Bu gün” kartı)', quick: 'Sürətli keçidlər', specialties: 'İxtisaslar',
+  hero: 'Giriş bölməsi (başlıq, düymələr)', quick: 'Sürətli keçidlər', colleges: 'Kolleclər',
   announcements: 'Son elanlar', materials: 'Son materiallar', events: 'Yaxın tədbirlər',
 };
 export const HOME_SECTION_IDS = Object.keys(HOME_SECTION_LABELS) as HomeSectionId[];
@@ -168,21 +167,20 @@ export interface QuickLink { id: string; title: string; text: string; to: string
 export interface HomeConfig {
   sections: { id: HomeSectionId; visible: boolean }[];
   showInstitutionChip: boolean;
-  showTodayPanel: boolean;
   showStats: boolean;
   quickLinks: QuickLink[];
   counts: { announcements: number; materials: number; events: number };
   hero: HeroBgConfig;
 }
 export const DEFAULT_QUICK_LINKS: QuickLink[] = [
-  { id: 'q-schedule', to: '/schedule', title: 'Dərs cədvəli', text: 'Qrupunuzun həftəlik cədvəli', icon: 'CalendarDays' },
+  { id: 'q-about', to: '/about', title: 'Kolleclər', text: 'İki kollecin birgə platforması', icon: 'GraduationCap' },
   { id: 'q-announcements', to: '/announcements', title: 'Elanlar', text: 'Rəsmi elanlar və xəbərlər', icon: 'Megaphone' },
-  { id: 'q-materials', to: '/materials', title: 'Materiallar', text: 'Mühazirə və tədris materialları', icon: 'BookOpen' },
+  { id: 'q-materials', to: '/materials', title: 'Materiallar', text: 'Tədris materialları və resurslar', icon: 'BookOpen' },
   { id: 'q-events', to: '/events', title: 'Tədbirlər', text: 'Yaxın tədbirlər və qeydiyyat', icon: 'CalendarCheck' },
 ];
 export const DEFAULT_HOME: HomeConfig = {
   sections: HOME_SECTION_IDS.map((id) => ({ id, visible: true })),
-  showInstitutionChip: true, showTodayPanel: true, showStats: true,
+  showInstitutionChip: true, showStats: true,
   quickLinks: DEFAULT_QUICK_LINKS,
   counts: { announcements: 3, materials: 3, events: 3 },
   hero: DEFAULT_HERO,
@@ -244,10 +242,10 @@ export interface SocialLink { id: string; platform: SocialPlatform; url: string;
 
 export type LogoShape = 'round' | 'square' | 'none';
 export interface BrandingConfig {
-  /** Boş = standart ADPK loqosu. Yalnız https:// ünvanı (şəkil Supabase Storage-dədir). */
+  /** Boş = standart DostEdu loqosu. Yalnız https:// ünvanı (şəkil Supabase Storage-dədir). */
   logoUrl: string;
   faviconUrl: string;
-  /** Boş = “Azərbaycan Dövlət Pedaqoji Kolleci”. */
+  /** Boş = “DostEdu”. */
   orgName: string;
   /** Boş = “{orgName} · DostEdu platforması”. */
   topStripText: string;
@@ -256,7 +254,7 @@ export interface BrandingConfig {
   /** Footer və Əlaqə səhifəsində göstərilən sosial şəbəkə keçidləri (yalnız https://, ən çox 8). */
   social: SocialLink[];
 }
-export const ADPK_DEFAULT_NAME = 'Azərbaycan Dövlət Pedaqoji Kolleci';
+export const DEFAULT_ORG_NAME = 'DostEdu';
 export const DEFAULT_BRANDING: BrandingConfig = { logoUrl: '', faviconUrl: '', orgName: '', topStripText: '', showSiteName: true, logoShape: 'round', social: [] };
 
 /* ------------------------------ SEO ------------------------------ */
@@ -264,9 +262,9 @@ export const DEFAULT_BRANDING: BrandingConfig = { logoUrl: '', faviconUrl: '', o
 /** SEO ayarı olan ictimai səhifələr (marşrut → açar). */
 export const SEO_PAGES = [
   { id: 'home', path: '/', label: 'Ana səhifə' }, { id: 'announcements', path: '/announcements', label: 'Elanlar' },
-  { id: 'materials', path: '/materials', label: 'Materiallar' }, { id: 'schedule', path: '/schedule', label: 'Dərs cədvəli' },
-  { id: 'events', path: '/events', label: 'Tədbirlər' }, { id: 'about', path: '/about', label: 'İxtisaslar' },
-  { id: 'staff', path: '/staff', label: 'Şöbə əməkdaşları' }, { id: 'contact', path: '/contact', label: 'Əlaqə' },
+  { id: 'materials', path: '/materials', label: 'Materiallar' },
+  { id: 'events', path: '/events', label: 'Tədbirlər' }, { id: 'about', path: '/about', label: 'Haqqımızda' },
+  { id: 'staff', path: '/staff', label: 'Əməkdaşlar' }, { id: 'contact', path: '/contact', label: 'Əlaqə' },
 ] as const;
 export type SeoPageId = (typeof SEO_PAGES)[number]['id'];
 export const SEO_PAGE_IDS: readonly SeoPageId[] = SEO_PAGES.map((x) => x.id);
@@ -306,29 +304,13 @@ export const DEFAULT_CATEGORIES: CategoriesConfig = {
   },
 };
 
-/* ------------------------------ Zəng cədvəli ------------------------------ */
-
-export interface BellSlot { shift: 1 | 2; lesson: number; start: string; end: string }
-export interface ScheduleConfig { bells: BellSlot[] }
-/** Rəsmi zəng cədvəli (cədvəl idxalı da bunlara görə yoxlanılır). */
-export const DEFAULT_BELLS: BellSlot[] = [
-  { shift: 1, lesson: 1, start: '09:00', end: '10:20' }, { shift: 1, lesson: 2, start: '10:30', end: '11:50' },
-  { shift: 1, lesson: 3, start: '12:00', end: '13:20' }, { shift: 1, lesson: 4, start: '13:30', end: '14:50' },
-  { shift: 2, lesson: 1, start: '13:30', end: '14:50' }, { shift: 2, lesson: 2, start: '15:00', end: '16:20' },
-  { shift: 2, lesson: 3, start: '16:30', end: '17:50' },
-];
-export const DEFAULT_SCHEDULE: ScheduleConfig = { bells: DEFAULT_BELLS };
-export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-
 /* ------------------------------ Qeydiyyat qaydaları ------------------------------ */
 
 export interface AuthConfig {
   /** Boş = məhdudiyyət yoxdur (və ya VITE_ALLOWED_EMAIL_DOMAINS env dəyəri). */
   allowedDomains: string[];
-  requireSpecialty: boolean;
-  requireGroup: boolean;
 }
-export const DEFAULT_AUTH: AuthConfig = { allowedDomains: [], requireSpecialty: true, requireGroup: true };
+export const DEFAULT_AUTH: AuthConfig = { allowedDomains: [] };
 export const DOMAIN_RE = /^(?=.{3,100}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
 /* ------------------------------ DostEdu AI ------------------------------ */
@@ -386,7 +368,6 @@ export interface SiteConfig {
   branding: BrandingConfig;
   seo: SeoConfig;
   categories: CategoriesConfig;
-  schedule: ScheduleConfig;
   auth: AuthConfig;
   ai: AiConfig;
   templates: Record<string, string>;
@@ -395,16 +376,16 @@ export interface SiteConfig {
 }
 export const DEFAULT_CONFIG: SiteConfig = {
   theme: DEFAULT_THEME, texts: {}, nav: DEFAULT_NAV, home: DEFAULT_HOME, features: DEFAULT_FEATURES, branding: DEFAULT_BRANDING, css: '',
-  seo: DEFAULT_SEO, categories: DEFAULT_CATEGORIES, schedule: DEFAULT_SCHEDULE, auth: DEFAULT_AUTH, ai: DEFAULT_AI, templates: {},
+  seo: DEFAULT_SEO, categories: DEFAULT_CATEGORIES, auth: DEFAULT_AUTH, ai: DEFAULT_AI, templates: {},
 };
 
-export type ConfigKey = 'theme' | 'texts' | 'nav' | 'home' | 'features' | 'branding' | 'custom_css' | 'seo' | 'categories' | 'schedule' | 'auth' | 'ai' | 'templates';
-export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'features', 'branding', 'custom_css', 'seo', 'categories', 'schedule', 'auth', 'ai', 'templates'];
+export type ConfigKey = 'theme' | 'texts' | 'nav' | 'home' | 'features' | 'branding' | 'custom_css' | 'seo' | 'categories' | 'auth' | 'ai' | 'templates';
+export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'features', 'branding', 'custom_css', 'seo', 'categories', 'auth', 'ai', 'templates'];
 
 /** Bölmələrin admin panelindəki adları (tarixçədə “nə dəyişib” göstərmək üçün). */
 export const CONFIG_KEY_LABELS: Record<ConfigKey, string> = {
   theme: 'Rənglər və şrift', texts: 'Mətnlər', nav: 'Menyu', home: 'Ana səhifə', features: 'Funksiyalar', branding: 'Brend', custom_css: 'Xüsusi CSS',
-  seo: 'SEO', categories: 'Kateqoriyalar', schedule: 'Zəng cədvəli', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
+  seo: 'SEO', categories: 'Kateqoriyalar', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
 };
 
 /* ------------------------------ Yoxlama köməkçiləri ------------------------------ */
@@ -529,7 +510,6 @@ function normHome(v: unknown): HomeConfig {
   return {
     sections, quickLinks, hero,
     showInstitutionChip: bool(v.showInstitutionChip, d.showInstitutionChip),
-    showTodayPanel: bool(v.showTodayPanel, d.showTodayPanel),
     showStats: bool(v.showStats, d.showStats),
     counts: { announcements: num(c.announcements, 1, 12, 3), materials: num(c.materials, 1, 12, 3), events: num(c.events, 1, 12, 3) },
   };
@@ -628,31 +608,12 @@ function normCategories(v: unknown): CategoriesConfig {
   return { announcements: group(ANNOUNCEMENT_CAT_KEYS, d.announcements, src.announcements), events: group(EVENT_CAT_KEYS, d.events, src.events) };
 }
 
-function normSchedule(v: unknown): ScheduleConfig {
-  if (!isObj(v) || !Array.isArray(v.bells)) return DEFAULT_SCHEDULE;
-  const out: BellSlot[] = [];
-  const seen = new Set<string>();
-  for (const x of v.bells.slice(0, 24)) {
-    if (!isObj(x)) continue;
-    const shift = x.shift === 2 ? 2 : x.shift === 1 ? 1 : null;
-    const lesson = num(x.lesson, 1, 12, 0);
-    const start = str(x.start, 5), end = str(x.end, 5);
-    if (!shift || !lesson || !TIME_RE.test(start) || !TIME_RE.test(end) || start >= end) continue;
-    const key = `${shift}|${lesson}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ shift, lesson, start, end });
-  }
-  out.sort((a, b) => a.shift - b.shift || a.lesson - b.lesson);
-  return out.length ? { bells: out } : DEFAULT_SCHEDULE;
-}
-
 function normAuth(v: unknown): AuthConfig {
   const d = DEFAULT_AUTH;
   if (!isObj(v)) return d;
   const domains = Array.isArray(v.allowedDomains) ? v.allowedDomains : [];
   const clean = [...new Set(domains.filter((x): x is string => typeof x === 'string').map((x) => x.trim().toLowerCase().replace(/^@/, '')).filter((x) => DOMAIN_RE.test(x)))].slice(0, 20);
-  return { allowedDomains: clean, requireSpecialty: bool(v.requireSpecialty, d.requireSpecialty), requireGroup: bool(v.requireGroup, d.requireGroup) };
+  return { allowedDomains: clean };
 }
 
 function normAi(v: unknown): AiConfig {
@@ -679,7 +640,7 @@ export function normalizeConfig(raw: Partial<Record<ConfigKey, unknown>> | null 
   return {
     theme: normTheme(r.theme), texts: normTexts(r.texts), nav: normNav(r.nav), home: normHome(r.home),
     features: normFeatures(r.features), branding: normBranding(r.branding),
-    seo: normSeo(r.seo), categories: normCategories(r.categories), schedule: normSchedule(r.schedule), auth: normAuth(r.auth), ai: normAi(r.ai), templates: normTemplates(r.templates),
+    seo: normSeo(r.seo), categories: normCategories(r.categories), auth: normAuth(r.auth), ai: normAi(r.ai), templates: normTemplates(r.templates),
     css: sanitizeCss(typeof cssRaw === 'string' ? cssRaw : ''),
   };
 }
@@ -689,7 +650,7 @@ export function configToRows(c: SiteConfig): Record<ConfigKey, Record<string, un
   return {
     theme: { ...c.theme }, texts: { ...c.texts }, nav: { items: c.nav }, home: { ...c.home },
     features: { ...c.features }, branding: { ...c.branding }, custom_css: { css: c.css },
-    seo: { ...c.seo }, categories: { ...c.categories }, schedule: { ...c.schedule }, auth: { ...c.auth }, ai: { ...c.ai }, templates: { ...c.templates },
+    seo: { ...c.seo }, categories: { ...c.categories }, auth: { ...c.auth }, ai: { ...c.ai }, templates: { ...c.templates },
   };
 }
 
@@ -739,13 +700,6 @@ export function validateDraft(c: SiteConfig): string[] {
   for (const id of SEO_PAGE_IDS) {
     const img = c.seo.pages[id]?.image;
     if (img && !/^https:\/\//.test(img)) errs.push('SEO: paylaşım şəkli https:// ilə başlamalıdır');
-  }
-  const bellKeys = new Set<string>();
-  for (const x of c.schedule.bells) {
-    if (!TIME_RE.test(x.start) || !TIME_RE.test(x.end)) errs.push(`Zəng cədvəli, ${x.shift}-ci növbə ${x.lesson}-ci dərs: vaxt SS:DD formatında olmalıdır`);
-    else if (x.start >= x.end) errs.push(`Zəng cədvəli, ${x.shift}-ci növbə ${x.lesson}-ci dərs: bitmə başlamadan sonra olmalıdır`);
-    if (bellKeys.has(`${x.shift}|${x.lesson}`)) errs.push(`Zəng cədvəli: ${x.shift}-ci növbədə ${x.lesson}-ci dərs təkrarlanır`);
-    bellKeys.add(`${x.shift}|${x.lesson}`);
   }
   for (const d of c.auth.allowedDomains) if (!DOMAIN_RE.test(d)) errs.push(`Qeydiyyat: “${d}” düzgün domen deyil`);
   for (const [k, v] of Object.entries(c.templates)) {

@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { announcementsApi, eventsApi, isSampleMode, materialsApi } from '@/services/content';
 import { useAuth } from '@/context/AuthContext';
-import { dayFromJsDate, dayHeading, findGroup, lessonsOfGroup, lessonView, variantLabel } from '@/data/timetable';
-import { AdpkLogo } from '@/components/Logo';
+import { BrandLogo } from '@/components/Logo';
 import { ICONS } from '@/components/icons';
 import { AnnouncementCard, EventCard, MaterialCard } from '@/components/cards';
-import { ButtonLink, Card, EmptyState, ErrorState, ListSkeleton, SampleNotice } from '@/components/ui';
+import { ButtonLink, EmptyState, ErrorState, ListSkeleton, SampleNotice } from '@/components/ui';
 import { useSiteSettings } from '@/services/site';
-import { SpecialtyCarousel } from '@/components/SpecialtyCard';
-import { useSpecialties } from '@/services/specialties';
+import { CollegeCards } from '@/components/CollegeCards';
 import { useBranding, useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
 import { isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
 import { mix, readableOn } from '@/lib/color';
@@ -26,42 +24,6 @@ function heroLook(h: HeroBgConfig): { style?: React.CSSProperties; overlay?: str
     return { style: { backgroundImage: `linear-gradient(${h.angle}deg, ${h.from}, ${h.to})` }, light: readableOn(mix(h.from, h.to, 0.5)) === '#ffffff' };
   }
   return { light: null };
-}
-
-function TodayPanel() {
-  const { profile } = useAuth();
-  const t = useText();
-  const group = findGroup(profile?.group);
-  const day = dayFromJsDate(new Date().getDay());
-  const today = group && day ? lessonsOfGroup(group.code).filter((l) => l.day === day) : [];
-  const note = (text: string) => <p className="rounded-xl bg-surface-2 p-3.5 text-sm text-muted">{text}</p>;
-  return (
-    <Card className="p-5 shadow-pop">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-semibold text-muted">{t('home.today.label')}{group ? ` · ${group.code}` : ''}</p>
-          <h2 className="text-lg font-bold">{day ? dayHeading(day) : t('home.today.weekend')}</h2>
-        </div>
-        <Clock className="size-5 text-brand" aria-hidden />
-      </div>
-      <div className="mt-4 grid gap-2.5">
-        {!group && note(t('home.today.noGroup'))}
-        {group && !day && note(t('home.today.weekendNote'))}
-        {group && day && today.length === 0 && note(t('home.today.noLessons'))}
-        {today.map((l, i) => {
-          const v = lessonView(l);
-          const variant = variantLabel(l);
-          return (
-            <div key={`${l.day}-${l.lesson}-${l.week}-${l.subgroup ?? 0}-${i}`} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
-              <div className="w-14 shrink-0 text-center text-sm font-bold text-brand">{l.start}<div className="text-xs font-medium text-muted">{l.end}</div></div>
-              <div className="min-w-0"><p className="truncate font-semibold">{v.subject}</p><p className="truncate text-xs text-muted">{[v.kind, variant, v.room ? `Otaq ${v.room}` : 'Otaq göstərilməyib'].filter(Boolean).join(' · ')}</p></div>
-            </div>
-          );
-        })}
-      </div>
-      <Link to="/schedule" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{t('home.today.link')} <ArrowRight className="size-4" aria-hidden /></Link>
-    </Card>
-  );
 }
 
 function QuickAccess() {
@@ -101,9 +63,8 @@ function SectionHead({ id, title, to, linkText }: { id: string; title: string; t
 
 /** Home: bölmələrin sırası, görünüşü, sürətli keçidlər və say admin panelindən (Görünüş → Ana səhifə) idarə olunur. */
 export default function Home() {
-  useSeo('DostEdu', 'Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, dərs cədvəli və birgə tədbirlər bir yerdə.');
+  useSeo('DostEdu', 'Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, layihələr və birgə tədbirlər bir yerdə.');
   const { user } = useAuth();
-  const specs = useSpecialties();
   const site = useSiteSettings();
   const t = useText();
   const home = useHomeConfig();
@@ -127,11 +88,11 @@ export default function Home() {
     <section key="hero" style={look.style} className={`relative overflow-hidden border-b border-line ${onCustom ? '' : 'bg-gradient-to-b from-brand-soft/60 to-bg'}`}>
       {look.overlay && <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: look.overlay }} />}
       {!onCustom && <div aria-hidden className="hero-pattern pointer-events-none absolute inset-0" />}
-      <div className={`relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-16 ${home.showTodayPanel ? 'lg:grid-cols-[1.25fr_1fr] lg:items-center' : ''}`}>
+      <div className={`relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-16 `}>
         <div className="rise">
           {home.showInstitutionChip && (
             <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-card">
-              <AdpkLogo className="size-8" />
+              <BrandLogo className="size-8" />
               <span className="text-sm font-semibold text-brand-dark dark:text-brand">{orgName}</span>
             </div>
           )}
@@ -158,17 +119,16 @@ export default function Home() {
             </dl>
           )}
         </div>
-        {home.showTodayPanel && <div className="rise rise-2"><TodayPanel /></div>}
       </div>
     </section>
   );
 
   const sections: Record<Exclude<HomeSectionId, 'hero'>, ReactNode> = {
     quick: <QuickAccess key="quick" />,
-    specialties: (
-      <section key="specialties" aria-labelledby="spec-h">
-        <SectionHead id="spec-h" title={t('home.section.specialties')} to="/about" />
-        <SpecialtyCarousel items={specs} />
+    colleges: (
+      <section key="colleges" aria-labelledby="col-h">
+        <SectionHead id="col-h" title={t('home.section.colleges')} to="/about" />
+        <CollegeCards />
       </section>
     ),
     announcements: (

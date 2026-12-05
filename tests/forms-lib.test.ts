@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  audienceLabel, audienceMatches, cleanAnswers, cleanField, csvCell, isClosed, newField, newFieldId, responsesToCsv, shareLink,
+  audienceLabel, cleanAnswers, cleanField, csvCell, isClosed, newField, newFieldId, responsesToCsv, shareLink,
   summarize, validateAnswers, validateDefinition, type FormDraft, type FormField,
 } from '@/lib/forms';
 
@@ -34,10 +34,6 @@ describe('validateDefinition', () => {
   it('dərc üçün ən azı bir sual lazımdır, qaralama boş ola bilər', () => {
     expect(validateDefinition(draft({ status: 'published', fields: [] }))).toMatch(/ən azı bir sual/);
     expect(validateDefinition(draft({ fields: [] }))).toBeNull();
-  });
-  it('boş «məhdud» auditoriya rədd edilir', () => {
-    expect(validateDefinition(draft({ audience: { mode: 'restricted', specialties: [], groups: [] } }))).toMatch(/ən azı bir ixtisas/);
-    expect(validateDefinition(draft({ audience: { mode: 'restricted', specialties: ['Sİ'], groups: [] } }))).toBeNull();
   });
   it('boş sual mətni, təkrar açar və pis variantlar rədd edilir', () => {
     expect(validateDefinition(draft({ fields: [f({ id: 'q1', type: 'text', label: '  ' })] }))).toMatch(/Sual 1: sual mətni/);
@@ -91,18 +87,9 @@ describe('vaxt və auditoriya', () => {
     expect(isClosed({ status: 'published', closesAt: '2026-10-04T11:59:00Z' }, now)).toBe(true);
     expect(isClosed({ status: 'published', closesAt: '2026-10-05T00:00:00Z' }, now)).toBe(false);
   });
-  it('audienceMatches: ixtisas, qrup və ixtisassız tələbə', () => {
-    const a = { mode: 'restricted' as const, specialties: ['Sİ'], groups: ['KŞŞİ25/01SB'] };
-    expect(audienceMatches({ mode: 'all', specialties: [], groups: [] }, null)).toBe(true);
-    expect(audienceMatches(a, { specialty: 'Sİ', group: 'Sİ26/01SB' })).toBe(true);
-    expect(audienceMatches(a, { specialty: 'KŞŞİ', group: 'KŞŞİ25/01SB' })).toBe(true);
-    expect(audienceMatches(a, { specialty: 'KŞŞİ', group: 'KŞŞİ25/02SB' })).toBe(false);
-    expect(audienceMatches(a, {})).toBe(false);
-    expect(audienceMatches(a, null)).toBe(false);
-  });
   it('audienceLabel və shareLink', () => {
-    expect(audienceLabel({ mode: 'all', specialties: [], groups: [] })).toBe('Bütün tələbələr');
-    expect(audienceLabel({ mode: 'restricted', specialties: ['Sİ'], groups: ['KŞŞİ25/01SB'] })).toBe('Sİ, KŞŞİ25/01SB');
+    expect(audienceLabel({ mode: 'all', specialties: [], groups: [] })).toBe('Bütün istifadəçilər');
+    expect(audienceLabel({ mode: 'restricted', specialties: [], groups: [] })).toBe('Məhdud');
     expect(shareLink('abc123def456', 'https://sosial.example.az')).toBe('https://sosial.example.az/f/abc123def456');
   });
 });

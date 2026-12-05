@@ -38,12 +38,11 @@ beforeEach(signedOut);
 
 describe('ictimai səhifələr', () => {
   const cases: [string, RegExp][] = [
-    ['/', /Kollec tələbəsinin gündəlik iş masası/],
+    ['/', /İki kollec, bir rəqəmsal körpü/],
     ['/announcements', /^Elanlar$/],
     ['/materials', /Tədris materialları/],
-    ['/schedule', /^Dərs cədvəli$/],
     ['/events', /^Tədbirlər$/],
-    ['/about', /İxtisaslar haqqında/],
+    ['/about', /^Haqqımızda$/],
     ['/contact', /^Əlaqə$/],
     ['/login', /^Daxil ol$/],
     ['/register', /^Qeydiyyat$/],
@@ -72,59 +71,6 @@ describe('ictimai səhifələr', () => {
     await screen.findByRole('heading', { level: 1 });
     expect(document.body.textContent).not.toMatch(/Social Work|DostEdu Hub|Hub/);
     expect(document.title).toBe('DostEdu');
-  });
-});
-
-describe('dərs cədvəli', () => {
-  it('filtr olmadan bütün qrupları sadalayır, ixtisas və qrup seçildikdə dərsləri göstərir', async () => {
-    const user = userEvent.setup();
-    renderAt('/schedule');
-    expect(await screen.findByText(/29 qrup tapıldı/)).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText('İxtisas'), 'Sİ');
-    await user.selectOptions(screen.getByLabelText('Qrup'), 'Sİ26/01SB');
-    expect((await screen.findAllByText('Əsmər Qasımlı')).length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { level: 3, name: /^I gün · Bazar ertəsi/ })).toBeInTheDocument();
-    expect(screen.queryByText(/Kurs/)).not.toBeInTheDocument();
-    expect(screen.getAllByText('I növbə').length).toBeGreaterThan(1);
-  });
-
-  it('otaq rejimi: otaq nömrəsi yazanda həmin gün həmin otaqdakı dərslər görünür', async () => {
-    const user = userEvent.setup();
-    renderAt('/schedule?view=rooms');
-    expect(await screen.findByText('Otaq nömrəsini yazın')).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText('Gün'), '1');
-    await user.type(screen.getByLabelText('Otaq nömrəsi'), '210');
-    expect(await screen.findByRole('heading', { level: 2, name: /Otaq 210/ })).toBeInTheDocument();
-    expect(screen.getAllByText(/Dərs \d/).length).toBeGreaterThan(0);
-    await user.clear(screen.getByLabelText('Otaq nömrəsi'));
-    await user.type(screen.getByLabelText('Otaq nömrəsi'), '999');
-    expect(await screen.findByText('Belə otaq cədvəldə yoxdur')).toBeInTheDocument();
-  });
-
-  it('növbə filtri qrup siyahısını məhdudlaşdırır', async () => {
-    const user = userEvent.setup();
-    renderAt('/schedule');
-    await screen.findByText(/29 qrup tapıldı/);
-    await user.selectOptions(screen.getByLabelText('Növbə'), '2');
-    expect(await screen.findByText(/13 qrup tapıldı/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Qrup').querySelectorAll('option')).toHaveLength(14);
-  });
-
-  it('gün filtri yalnız seçilmiş günü göstərir', async () => {
-    const user = userEvent.setup();
-    renderAt('/schedule?f=1&group=S%C4%B026%2F01SB');
-    await screen.findByRole('heading', { level: 3, name: /^III gün · Çərşənbə/ });
-    await user.selectOptions(screen.getByLabelText('Gün'), '3');
-    expect(screen.queryByRole('heading', { level: 3, name: /^I gün · Bazar ertəsi/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: /^III gün · Çərşənbə/ })).toBeInTheDocument();
-  });
-
-  it('qrupu seçilmiş tələbə üçün cədvəl avtomatik açılır', async () => {
-    signIn('student');
-    Object.assign(h.auth, { profile: { ...(h.auth.profile as object), specialty: 'Sİ', group: 'Sİ26/01SB' } });
-    renderAt('/schedule');
-    expect(await screen.findByLabelText('Qrup')).toHaveValue('Sİ26/01SB');
-    expect(screen.getByRole('heading', { level: 3, name: /^I gün · Bazar ertəsi/ })).toBeInTheDocument();
   });
 });
 

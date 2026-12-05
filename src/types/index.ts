@@ -1,4 +1,5 @@
-export type Role = 'student' | 'editor' | 'admin';
+export type Role = 'student' | 'teacher' | 'staff' | 'editor' | 'admin';
+export type CollegeId = 'az' | 'kz';
 
 /** Giriş etmiş istifadəçinin minimal auth məlumatı (Supabase Auth istifadəçisindən götürülür). */
 export interface AuthUser {
@@ -14,8 +15,8 @@ export interface UserProfile {
   role: Role;
   isSuperAdmin?: boolean;
   identityLocked?: boolean;
-  specialty?: string;
-  group?: string;
+  college?: CollegeId;
+  interests?: string;
   createdAt?: string;
 }
 
@@ -46,8 +47,6 @@ export interface Material {
   fileName?: string;
   fileSize?: number;
   mimeType?: string;
-  specialty?: string;
-  groupName?: string;
   createdAt: string;
 }
 
@@ -82,7 +81,7 @@ export interface PersonalNote {
   createdAt: string;
 }
 
-export type StoredNotificationKind = 'message' | 'reply' | 'message_read' | 'form' | 'schedule' | 'system';
+export type StoredNotificationKind = 'message' | 'reply' | 'message_read' | 'form' | 'system';
 export interface NotificationPrefs { push: boolean; email: boolean }
 
 export interface NotificationItem {
