@@ -94,6 +94,48 @@ export interface NotificationItem {
   read: boolean;
 }
 
+export interface MeetingItem {
+  id: string;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt?: string | null;
+  url: string;
+  published: boolean;
+  createdAt: string;
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  college?: 'az' | 'kz' | null;
+  achievedOn: string;
+  published: boolean;
+  createdAt: string;
+}
+
+export interface CulturePost {
+  id: string;
+  title: string;
+  body: string;
+  category: 'values' | 'traditions' | 'student_life';
+  college?: 'az' | 'kz' | null;
+  published: boolean;
+  createdAt: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  kind: 'project' | 'competition';
+  description: string;
+  deadline: string;
+  result: string;
+  published: boolean;
+  createdAt: string;
+}
+
 export interface FaqItem {
   id: string;
   question: string;
@@ -114,6 +156,7 @@ export interface FooterLink {
 
 export interface TeamMember {
   id: string;
+  college?: 'az' | 'kz' | null;
   fullName: string;
   jobTitle: string;
   bio: string;

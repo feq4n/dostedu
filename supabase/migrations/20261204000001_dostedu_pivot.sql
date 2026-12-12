@@ -1,33 +1,5 @@
--- DostEdu: sosial iş / ADPK modullarının (dərs cədvəli, kollokvium, tələbə siyahısı) bazadan çıxarılması
--- və qeydiyyatın kollec + rol + maraqlar modelinə keçirilməsi.
--- Qeyd: profiles.specialty/group_name sütunları, groups və specialties cədvəlləri formalar və materiallar
--- üçün FK/funksiyalarda istifadə olunduğundan bu miqrasiyada SAXLANILIR (interfeysdə artıq işlənmir).
-
--- 1) Kollokvium, dərs cədvəli və tələbə siyahısı funksiyaları
-do $$
-declare r record;
-begin
-  for r in
-    select p.oid::regprocedure as sig
-    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and (p.proname like '%colloquium%' or p.proname like '%timetable%'
-           or p.proname like '%student\_roster%' or p.proname like 'admin\_roster\_%'
-           or p.proname = 'log_registration_rejected')
-  loop
-    execute 'drop function if exists ' || r.sig || ' cascade';
-  end loop;
-end $$;
-
--- 2) Cədvəllər
-drop table if exists public.colloquium_links cascade;
-drop table if exists public.colloquium_students cascade;
-drop table if exists public.colloquium_entries cascade;
-drop table if exists public.colloquium_sessions cascade;
-drop table if exists public.timetable_versions cascade;
-drop table if exists public.schedule_entries cascade;
-drop table if exists public.student_roster_attempts cascade;
-drop table if exists public.student_roster cascade;
+-- DostEdu: qeydiyyat kollec + rol + maraqlar modeli.
+drop table if exists public._legacy_profile_columns_backup;
 
 -- 3) Profil: kollec + maraqlar, yeni rollar
 alter table public.profiles

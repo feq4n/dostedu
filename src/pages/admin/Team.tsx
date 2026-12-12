@@ -16,6 +16,7 @@ const urlHint = 'Könüllü. Yalnız https:// ilə başlayan ünvan';
 const baseFields: FieldDef[] = [
   { name: 'fullName', label: 'Ad və soyad', type: 'text', required: true, min: 2, max: 100 },
   { name: 'jobTitle', label: 'Vəzifə / rol', type: 'text', required: true, min: 2, max: 100 },
+  { name: 'college', label: 'Kollec', type: 'select', nullable: true, options: [{ value: 'az', label: 'ADPK (Azərbaycan)' }, { value: 'kz', label: 'Bukenov kolleci (Qazaxıstan)' }], hint: 'Koordinatorun təmsil etdiyi kollec. Komanda səhifəsində qruplaşdırma üçün.' },
   { name: 'bio', label: 'Qısa bio', type: 'textarea', max: 600, blank: true },
   { name: 'photo', label: 'Şəkil', type: 'file', accept: PHOTO_ACCEPT, hint: 'JPG, PNG və ya WEBP, ən çox 2 MB. Redaktə zamanı yeni şəkil seçsəniz köhnəsi əvəz olunur.' },
   { name: 'removePhoto', label: 'Mövcud şəkli sil', type: 'checkbox' },

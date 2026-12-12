@@ -171,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     async updateProfile(data) {
-      if (user?.uid === demoUser.uid && readDemoSession()) { setProfile((p) => (p ? { ...p, ...data } : p)); return; }
+      if (user?.uid === demoUser.uid && readDemoSession()) { setProfile((p) => (p ? ({ ...p, ...data } as typeof p) : p)); return; }
       if (!isConfigured || !user) throw new NotConfiguredError();
       setProfile(await updateOwnProfile(user.uid, data));
     },

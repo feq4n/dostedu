@@ -18,8 +18,8 @@ export function validateStaffSender(name: string, group: string): StaffSenderErr
   const errors: StaffSenderErrors = {};
   if (!n) errors.senderName = 'Ad və soyad boş ola bilməz';
   else if (n.length > SENDER_NAME_MAX) errors.senderName = `Ad və soyad ən çox ${SENDER_NAME_MAX} simvol ola bilər`;
-  if (!g) errors.senderGroup = 'Qrup boş ola bilməz';
-  else if (g.length > SENDER_GROUP_MAX) errors.senderGroup = `Qrup ən çox ${SENDER_GROUP_MAX} simvol ola bilər`;
+  if (!g) errors.senderGroup = 'Kollec boş ola bilməz';
+  else if (g.length > SENDER_GROUP_MAX) errors.senderGroup = `Kollec adı ən çox ${SENDER_GROUP_MAX} simvol ola bilər`;
   return errors;
 }
 

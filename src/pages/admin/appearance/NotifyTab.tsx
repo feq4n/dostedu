@@ -4,7 +4,7 @@ import { fillTemplate, TEMPLATE_GROUPS, TEMPLATE_MAX, TEMPLATES, unknownPlacehol
 import { Panel, type TabProps } from './shared';
 
 const SAMPLE: Record<string, string> = {
-  sender: 'Aysel Məmmədova', subject: 'Kollokvium tarixi haqqında sual', title: 'Təcrübə üzrə sorğu', text: 'Salam, cavabınız üçün təşəkkür edirəm.',
+  sender: 'Aysel Məmmədova', subject: 'Layihə haqqında sual', title: 'Təcrübə üzrə sorğu', text: 'Salam, cavabınız üçün təşəkkür edirəm.',
 };
 
 export function NotifyTab({ draft, update }: TabProps) {

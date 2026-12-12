@@ -5,11 +5,11 @@ import { CrudPage, type FieldDef } from '@/components/admin/CrudPage';
 import { useToast } from '@/components/Toast';
 import { Badge, Button, Card, ErrorBanner, PageHeader, TextArea, TextField } from '@/components/ui';
 import { DEVELOPER } from '@/config/site';
-import { faqApi, footerLinksApi, type Resource } from '@/services/content';
+import { achievementsApi, meetingsApi, cultureApi, faqApi, footerLinksApi, projectsApi, type Resource } from '@/services/content';
 import { isSafeFooterUrl, reloadFooterLinks, saveSiteSettings, useSiteSettings, type SiteSettings } from '@/services/site';
 import { useSeo } from '@/hooks/useSeo';
 import { friendlyError } from '@/utils/errors';
-import type { FaqItem, FooterLink } from '@/types';
+import type { MeetingItem, Achievement, CulturePost, FaqItem, FooterLink, ProjectItem } from '@/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -56,6 +56,81 @@ export function AdminSite() {
       </form>
     </>
   );
+}
+
+const projectFields: FieldDef[] = [
+  { name: 'title', label: 'Başlıq', type: 'text', required: true, min: 3, max: 150 },
+  { name: 'kind', label: 'Növ', type: 'select', required: true, default: 'project', options: [{ value: 'project', label: 'Layihə' }, { value: 'competition', label: 'Müsabiqə' }] },
+  { name: 'description', label: 'Təsvir', type: 'textarea', required: true, min: 3, max: 4000 },
+  { name: 'deadline', label: 'Son tarix (istəyə görə)', type: 'text', max: 60 },
+  { name: 'result', label: 'Nəticə (istəyə görə)', type: 'textarea', max: 2000 },
+  { name: 'published', label: 'Dərc edilsin', type: 'checkbox', default: false },
+];
+
+export function AdminProjects() {
+  useSeo('Layihələr (admin)', undefined, { noindex: true });
+  return <CrudPage<ProjectItem> title="Layihələr və müsabiqələr" text="Əlavə edin, redaktə edin və ya silin." singular="Layihə" api={projectsApi} fields={projectFields} includeDrafts
+    searchKeys={['title', 'description']}
+    columns={[
+      { header: 'Başlıq', cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
+      { header: 'Status', cell: (r) => (r.published ? <Badge tone="success">Dərc edilib</Badge> : <Badge>Qaralama</Badge>) },
+    ]} />;
+}
+
+const meetingFields: FieldDef[] = [
+  { name: 'title', label: 'Başlıq', type: 'text', required: true, min: 3, max: 150 },
+  { name: 'description', label: 'Təsvir', type: 'textarea', max: 2000, blank: true },
+  { name: 'startsAt', label: 'Başlama vaxtı', type: 'datetime', required: true },
+  { name: 'endsAt', label: 'Bitmə vaxtı (istəyə görə)', type: 'datetime', nullable: true },
+  { name: 'url', label: 'Görüş linki (https://…)', type: 'text', required: true, max: 500 },
+  { name: 'published', label: 'Dərc edilsin', type: 'checkbox', default: false },
+];
+
+export function AdminMeetings() {
+  useSeo('Canlı görüşlər (admin)', undefined, { noindex: true });
+  return <CrudPage<MeetingItem> title="Canlı görüşlər" text="Onlayn görüş əlavə edin. Link yalnız daxil olmuş istifadəçilərə göstərilir." singular="Görüş" api={meetingsApi} fields={meetingFields} includeDrafts
+    validate={(v) => (!/^https:\/\/\S+$/.test(String(v.url ?? '')) ? 'Link https:// ilə başlamalıdır' : v.endsAt && v.startsAt && String(v.endsAt) <= String(v.startsAt) ? 'Bitmə vaxtı başlamadan sonra olmalıdır' : null)}
+    searchKeys={['title', 'description']}
+    columns={[
+      { header: 'Başlıq', cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
+      { header: 'Status', cell: (r) => (r.published ? <Badge tone="success">Dərc edilib</Badge> : <Badge>Qaralama</Badge>) },
+    ]} />;
+}
+
+const achievementFields: FieldDef[] = [
+  { name: 'title', label: 'Başlıq', type: 'text', required: true, min: 3, max: 150 },
+  { name: 'description', label: 'Təsvir', type: 'textarea', max: 2000, blank: true },
+  { name: 'college', label: 'Kollec (istəyə görə)', type: 'select', nullable: true, options: [{ value: 'az', label: 'ADPK (Azərbaycan)' }, { value: 'kz', label: 'Bukenov kolleci (Qazaxıstan)' }] },
+  { name: 'achievedOn', label: 'Tarix (YYYY-AA-GG)', type: 'text', required: true, max: 10, default: new Date().toISOString().slice(0, 10) },
+  { name: 'published', label: 'Dərc edilsin', type: 'checkbox', default: false },
+];
+
+export function AdminAchievements() {
+  useSeo('Nailiyyətlər (admin)', undefined, { noindex: true });
+  return <CrudPage<Achievement> title="Nailiyyətlər" text="Müsabiqə nəticələrini əlavə edin. Qalibləri «Qaliblər» bölməsində əlavə edin." singular="Nailiyyət" api={achievementsApi} fields={achievementFields} includeDrafts
+    searchKeys={['title', 'description']}
+    columns={[
+      { header: 'Başlıq', cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
+      { header: 'Status', cell: (r) => (r.published ? <Badge tone="success">Dərc edilib</Badge> : <Badge>Qaralama</Badge>) },
+    ]} />;
+}
+
+const cultureFields: FieldDef[] = [
+  { name: 'title', label: 'Başlıq', type: 'text', required: true, min: 3, max: 150 },
+  { name: 'category', label: 'Bölmə', type: 'select', required: true, default: 'values', options: [{ value: 'values', label: 'Milli dəyərlər' }, { value: 'traditions', label: 'Adət-ənənələr' }, { value: 'student_life', label: 'Tələbə həyatı' }] },
+  { name: 'college', label: 'Kollec (istəyə görə)', type: 'select', nullable: true, options: [{ value: 'az', label: 'ADPK (Azərbaycan)' }, { value: 'kz', label: 'Bukenov kolleci (Qazaxıstan)' }] },
+  { name: 'body', label: 'Mətn', type: 'textarea', required: true, min: 3, max: 8000 },
+  { name: 'published', label: 'Dərc edilsin', type: 'checkbox', default: false },
+];
+
+export function AdminCulture() {
+  useSeo('Mədəniyyət və dostluq (admin)', undefined, { noindex: true });
+  return <CrudPage<CulturePost> title="Mədəniyyət və dostluq" text="Yazı əlavə edin, redaktə edin və ya silin." singular="Yazı" api={cultureApi} fields={cultureFields} includeDrafts
+    searchKeys={['title', 'body']}
+    columns={[
+      { header: 'Başlıq', cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
+      { header: 'Status', cell: (r) => (r.published ? <Badge tone="success">Dərc edilib</Badge> : <Badge>Qaralama</Badge>) },
+    ]} />;
 }
 
 const faqFields: FieldDef[] = [

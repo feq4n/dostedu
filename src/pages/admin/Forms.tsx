@@ -6,7 +6,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { friendlyError } from '@/utils/errors';
 import { formatDateTime } from '@/utils/format';
-import { audienceLabel, isClosed, shareLink } from '@/lib/forms';
+import { isClosed, shareLink } from '@/lib/forms';
 import { formsApi, type FormRecord } from '@/services/forms';
 
 const statusBadge = (f: FormRecord) => {
@@ -52,7 +52,7 @@ export function AdminForms() {
                 <div className="min-w-0">
                   <h2 className="break-words text-lg font-bold">{f.title || 'Adsız form'}</h2>
                   <p className="mt-1 text-sm text-muted">
-                    İştirak: <span className="font-semibold text-ink">{audienceLabel(f.audience)}</span> · Cavab sayı: <span className="font-semibold text-ink">{f.responseCount ?? 0}</span>
+                    Cavab sayı: <span className="font-semibold text-ink">{f.responseCount ?? 0}</span>
                     {f.closesAt && <> · Son tarix: <span className="font-semibold text-ink">{formatDateTime(f.closesAt)}</span></>}
                   </p>
                 </div>

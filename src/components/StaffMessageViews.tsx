@@ -16,7 +16,7 @@ export function StaffMessageDialog({ message, perspective, viewerId, onClose }: 
           {perspective === 'recipient' ? (
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
               <div><dt className="font-semibold text-muted">Göndərən</dt><dd className="break-words"><span data-testid="staff-message-sender">{message.senderName}</span>{!message.senderVerified && <span className="ml-2" data-testid="staff-message-unverified"><Badge tone="danger">Təsdiqlənməmiş</Badge></span>}</dd></div>
-              <div><dt className="font-semibold text-muted">Qrup</dt><dd className="break-words" data-testid="staff-message-group">{message.senderGroup || '—'}</dd></div>
+              <div><dt className="font-semibold text-muted">Kollec</dt><dd className="break-words" data-testid="staff-message-group">{message.senderGroup || '—'}</dd></div>
               <div><dt className="font-semibold text-muted">Mövzu</dt><dd className="break-words">{message.subject}</dd></div>
               <div><dt className="font-semibold text-muted">Tarix</dt><dd>{formatDateTime(message.createdAt)}</dd></div>
               <div><dt className="font-semibold text-muted">Status</dt><dd className="mt-0.5"><StaffMessageStatusBadge status={message.status} /></dd></div>

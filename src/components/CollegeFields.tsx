@@ -14,7 +14,7 @@ export function validateCollege(v: CollegeValue): CollegeErrors {
 }
 export const hasCollegeErrors = (e: CollegeErrors) => Object.keys(e).length > 0;
 
-/** Qeydiyyat və profil üçün ortaq sahələr: kollec, rol, maraqlar (sosial-is-dəki ixtisas/qrup seçiminin yerini tutur). */
+/** Qeydiyyat və profil üçün ortaq sahələr: kollec, rol, maraqlar. */
 export function CollegeFields({ value, errors, disabled, hideRole, onChange }: {
   value: CollegeValue; errors?: CollegeErrors; disabled?: boolean; hideRole?: boolean; onChange: (v: CollegeValue) => void;
 }) {

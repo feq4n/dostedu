@@ -1,5 +1,5 @@
 import { supabase, isConfigured } from '@/lib/supabase';
-import type { Announcement, EventItem, FaqItem, FooterLink, Material, TeamMember } from '@/types';
+import type { Announcement, EventItem, FaqItem, Achievement, CulturePost, MeetingItem, FooterLink, Material, ProjectItem, TeamMember } from '@/types';
 import { sampleAnnouncements, sampleEvents, sampleMaterials } from '@/data/sample';
 import { faq as defaultFaq } from '@/data/content';
 import { removeStoredFile } from './files';
@@ -62,6 +62,10 @@ const byNewest = <T extends { createdAt: string }>(a: T, b: T) => b.createdAt.lo
 export const announcementsApi = makeResource<Announcement>(
   'announcements', [], sampleAnnouncements, byNewest, { column: 'published', value: true },
 );
+export const meetingsApi = makeResource<MeetingItem>('meetings', [], [], byNewest);
+export const achievementsApi = makeResource<Achievement>('achievements', [], [], byNewest, { column: 'published', value: true });
+export const cultureApi = makeResource<CulturePost>('culture_posts', [], [], byNewest, { column: 'published', value: true });
+export const projectsApi = makeResource<ProjectItem>('projects', [], [], byNewest, { column: 'published', value: true });
 const baseMaterials = makeResource<Material>('materials', [], sampleMaterials, byNewest);
 /** Material silinəndə (və ya fayl dəyişəndə) Storage obyekti də təmizlənir; sətir silinməsə fayla toxunulmur. */
 export const materialsApi: Resource<Material> = {

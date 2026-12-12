@@ -86,7 +86,7 @@ describe('footer', () => {
     const nav = screen.getByRole('navigation', { name: 'Alt naviqasiya' });
     const labels = within(nav).getAllByRole('link').map((a) => a.textContent);
     expect(new Set(labels).size).toBe(labels.length);
-    expect(labels).toContain('Şöbə əməkdaşları');
+    expect(labels).toContain('Əməkdaşlar');
     expect(labels).not.toContain('Komandamız');
   });
 
@@ -98,12 +98,12 @@ describe('footer', () => {
   });
 });
 
-describe('Şöbə əməkdaşları', () => {
+describe('Əməkdaşlar', () => {
   const member = (o: Partial<TeamMember>): TeamMember => ({ id: 'm1', fullName: 'Aysel Əliyeva', jobTitle: 'Layihə rəhbəri', bio: 'Qısa bio', sortOrder: 1, active: true, createdAt: '2026-01-01T00:00:00Z', ...o });
 
   it('üzv yoxdursa boş vəziyyət göstərir', async () => {
     renderAt('/staff');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Şöbə əməkdaşları' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Əməkdaşlar' })).toBeInTheDocument();
     expect(await screen.findByText('Əməkdaş məlumatları hələ əlavə olunmayıb')).toBeInTheDocument();
   });
 
@@ -124,7 +124,7 @@ describe('Şöbə əməkdaşları', () => {
     expect(screen.queryByText('Aysel Əliyeva')).not.toBeInTheDocument();
     home.unmount();
     renderAt('/team');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Şöbə əməkdaşları' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Əməkdaşlar' })).toBeInTheDocument();
   });
 
   it('admin paneli yalnız adminə açıqdır (redaktor yönləndirilmir, lakin icazəsiz görür)', async () => {
@@ -135,10 +135,10 @@ describe('Şöbə əməkdaşları', () => {
 });
 
 describe('SSS', () => {
-  it('ehtiyat suallar real və saytın funksiyalarına aiddir (qeydiyyat, növbə, material, elan, texniki problem)', () => {
+  it('ehtiyat suallar real və saytın funksiyalarına aiddir (qeydiyyat, material, elan, texniki problem)', () => {
     expect(faq.length).toBeGreaterThanOrEqual(8);
     const all = faq.map((f) => `${f.q} ${f.a}`).join(' ');
-    for (const word of ['Qeydiyyat', 'növbə', 'material', 'Elan', 'Şifr', 'texniki problem']) expect(all.toLowerCase()).toContain(word.toLowerCase());
+    for (const word of ['Qeydiyyat', 'material', 'Elan', 'Şifr', 'texniki problem']) expect(all.toLowerCase()).toContain(word.toLowerCase());
     expect(all).not.toMatch(/kurs/i);
     expect(all).not.toMatch(/bilet/i);
   });

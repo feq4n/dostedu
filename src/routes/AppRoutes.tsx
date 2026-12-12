@@ -16,6 +16,8 @@ const Announcements = lazy(() => named(import('@/pages/public/Announcements'), '
 const AnnouncementDetail = lazy(() => named(import('@/pages/public/Announcements'), 'AnnouncementDetail'));
 const Materials = lazy(() => named(import('@/pages/public/Materials'), 'Materials'));
 const MaterialDetail = lazy(() => named(import('@/pages/public/Materials'), 'MaterialDetail'));
+const Projects = lazy(() => import('@/pages/public/Projects'));
+const AdminProjects = lazy(() => named(import('@/pages/admin/Site'), 'AdminProjects'));
 const Events = lazy(() => named(import('@/pages/public/Events'), 'Events'));
 const EventDetail = lazy(() => named(import('@/pages/public/Events'), 'EventDetail'));
 const About = lazy(() => import('@/pages/public/About'));
@@ -32,6 +34,26 @@ const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 
 const Overview = lazy(() => import('@/pages/dashboard/Overview'));
 const Profile = lazy(() => import('@/pages/dashboard/Profile'));
+const Participants = lazy(() => import('@/pages/dashboard/Participants'));
+const MyCertificates = lazy(() => named(import('@/pages/Certificates'), 'MyCertificates'));
+const AdminCertificates = lazy(() => named(import('@/pages/Certificates'), 'AdminCertificates'));
+const VerifyCertificate = lazy(() => named(import('@/pages/Certificates'), 'VerifyCertificate'));
+const MySubmissions = lazy(() => named(import('@/pages/ProjectSubmissions'), 'MySubmissions'));
+const AdminSubmissions = lazy(() => named(import('@/pages/ProjectSubmissions'), 'AdminSubmissions'));
+const Registrants = lazy(() => import('@/pages/admin/Registrants'));
+const Culture = lazy(() => import('@/pages/public/Culture'));
+const AdminCulture = lazy(() => named(import('@/pages/admin/Site'), 'AdminCulture'));
+const Achievements = lazy(() => import('@/pages/public/Achievements'));
+const Winners = lazy(() => import('@/pages/admin/Winners'));
+const AdminAchievements = lazy(() => named(import('@/pages/admin/Site'), 'AdminAchievements'));
+const StatsPage = lazy(() => import('@/pages/admin/Stats'));
+const Privacy = lazy(() => named(import('@/pages/public/Legal'), 'Privacy'));
+const Rules = lazy(() => named(import('@/pages/public/Legal'), 'Rules'));
+const Friends = lazy(() => import('@/pages/dashboard/Friends'));
+const Chat = lazy(() => import('@/pages/dashboard/Chat'));
+const Reports = lazy(() => import('@/pages/admin/Reports'));
+const Meetings = lazy(() => import('@/pages/public/Meetings'));
+const AdminMeetings = lazy(() => named(import('@/pages/admin/Site'), 'AdminMeetings'));
 const Saved = lazy(() => import('@/pages/dashboard/Saved'));
 const Notifications = lazy(() => import('@/pages/dashboard/Notifications'));
 const SentMessages = lazy(() => import('@/pages/dashboard/SentMessages'));
@@ -81,12 +103,19 @@ export default function AppRoutes() {
           <Route path="announcements/:id" element={<AnnouncementDetail />} />
           <Route path="materials" element={<Materials />} />
           <Route path="materials/:id" element={<MaterialDetail />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="culture" element={<Culture />} />
+          <Route path="achievements" element={<Achievements />} />
+          <Route path="meetings" element={<Meetings />} />
+          <Route path="verify" element={<VerifyCertificate />} />
           <Route path="events" element={<Events />} />
           <Route path="events/:id" element={<EventDetail />} />
           <Route path="about" element={<About />} />
           <Route path="staff" element={<Staff />} />
           <Route path="team" element={<Navigate to="/staff" replace />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="rules" element={<Rules />} />
           <Route path="p/:slug" element={<CustomPage />} />
         </Route>
 
@@ -106,6 +135,11 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardLayout />}>
             <Route index element={<Overview />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="participants" element={<Participants />} />
+            <Route path="certificates" element={<MyCertificates />} />
+            <Route path="project-submissions" element={<MySubmissions />} />
+            <Route path="friends" element={<Friends />} />
+            <Route path="chat/:id" element={<Chat />} />
             <Route path="saved" element={<Saved />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="forms" element={<StudentForms />} />
@@ -124,6 +158,16 @@ export default function AppRoutes() {
               <Route element={<RequireRole roles={['admin']} />}>
                 <Route path="team" element={<AdminTeam />} />
                 <Route path="faq" element={<AdminFaq />} />
+                <Route path="meetings" element={<AdminMeetings />} />
+                <Route path="reports" element={<Reports />} />
+                <Route path="stats" element={<StatsPage />} />
+                <Route path="achievements" element={<AdminAchievements />} />
+                <Route path="winners" element={<Winners />} />
+                <Route path="culture" element={<AdminCulture />} />
+                <Route path="registrants" element={<Registrants />} />
+                <Route path="project-submissions" element={<AdminSubmissions />} />
+                <Route path="certificates" element={<AdminCertificates />} />
+                <Route path="projects" element={<AdminProjects />} />
                 <Route path="footer" element={<AdminFooter />} />
                 <Route path="site" element={<AdminSite />} />
                 <Route path="appearance" element={<AdminAppearance />} />

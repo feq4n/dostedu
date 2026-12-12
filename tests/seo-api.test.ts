@@ -40,7 +40,7 @@ describe('api/seo (bot üçün statik meta)', () => {
     stubFetch({});
     const { GET: fresh } = await import('../api/seo');
     const ev = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/events'))).text();
-    expect(meta(ev, /<title>([^<]*)<\/title>/)).toBe('Dərs cədvəli · DostEdu');
+    expect(meta(ev, /<title>([^<]*)<\/title>/)).toBe('Tədbirlər · DostEdu');
     const home = await (await fresh(new Request('https://dostedu.vercel.app/api/seo?path=/'))).text();
     expect(meta(home, /<title>([^<]*)<\/title>/)).toBe('DostEdu');
   });

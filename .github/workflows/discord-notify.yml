@@ -12,7 +12,6 @@ on:
       - Lighthouse
       - Bundle ölçüsü
       - Miqrasiya yoxlaması
-      - Dərs cədvəlini yenilə
       - Supabase keep-alive
       - Supabase db push
     types: [completed]

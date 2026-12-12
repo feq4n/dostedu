@@ -25,7 +25,7 @@ export interface FieldDef {
   nullable?: boolean;
   /** Boş dəyər boş mətn kimi yazılsın (NOT NULL sütunlar üçün; redaktədə sahəni təmizləməyə imkan verir). */
   blank?: boolean;
-  /** Yalnız bu şərt ödənəndə sahə göstərilir (məs. ixtisas seçilibsə qrup). */
+  /** Yalnız bu şərt ödənəndə sahə göstərilir. */
   showIf?: (v: Record<string, unknown>) => boolean;
 }
 
@@ -42,7 +42,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
   includeDrafts?: boolean;
   /** Verilərsə (məs. 'sortOrder') sətirlər bu sahə üzrə sıralanır və yuxarı/aşağı düymələri göstərilir. */
   sortKey?: string;
-  /** false olduqda “Əlavə et” düyməsi gizlədilir (məs. ixtisaslar yalnız redaktə olunur). */
+  /** false olduqda “Əlavə et” düyməsi gizlədilir. */
   canCreate?: boolean;
   canDelete?: boolean;
 }) {

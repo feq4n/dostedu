@@ -261,7 +261,7 @@ export const useFeatures = () => useSiteConfig().features;
 export const useHomeConfig = () => useSiteConfig().home;
 export const useNavItems = () => useSiteConfig().nav;
 
-/** Brend: qurumun adı və loqo/ixtisas qaydaları. */
+/** Brend: qurumun adı və loqo qaydaları. */
 export function useBranding() {
   const b = useSiteConfig().branding;
   const orgName = b.orgName || DEFAULT_ORG_NAME;

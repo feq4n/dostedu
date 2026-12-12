@@ -89,7 +89,7 @@ describe('idxal / ixrac / yoxlama', () => {
     const c = normalizeConfig({ theme: { light: { brand: '#123456' } }, texts: { 'home.hero.login': 'X' } });
     expect(importConfig(exportConfig(c))).toEqual(c);
     expect(changedKeys(DEFAULT_CONFIG, c).sort()).toEqual(['texts', 'theme']);
-    expect(Object.keys(configToRows(c)).length).toBe(13);
+    expect(Object.keys(configToRows(c)).length).toBe(12);
   });
   it('səhv fayl rədd olunur', () => { expect(() => importConfig('xx')).toThrow(); expect(() => importConfig('{"a":1}')).toThrow(); });
   it('validateDraft səhvləri tapır', () => {

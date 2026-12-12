@@ -6,7 +6,7 @@ import type { StaffMessage, TeamMember } from '@/types';
 
 const h = vi.hoisted(() => {
   return {
-    auth: { user: null as null | { uid: string; email: string }, role: 'student' as 'student' | 'editor' | 'admin', profile: null as null | { firstName: string; lastName: string; group?: string } },
+    auth: { user: null as null | { uid: string; email: string }, role: 'student' as 'student' | 'editor' | 'admin', profile: null as null | { firstName: string; lastName: string; college?: 'az' | 'kz'; group?: string } },
     send: vi.fn(),
     listSent: vi.fn(),
     listInbox: vi.fn(),
@@ -96,7 +96,7 @@ describe('SendMessageDialog', () => {
     wrap(<SendMessageDialog target={target} onClose={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
     expect(await screen.findByText('Ad və soyad boş ola bilməz')).toBeInTheDocument();
-    expect(screen.getByText('Qrup boş ola bilməz')).toBeInTheDocument();
+    expect(screen.getByText('Kollec boş ola bilməz')).toBeInTheDocument();
     expect(screen.getByText('Mövzu boş ola bilməz')).toBeInTheDocument();
     expect(screen.getByText('Mesaj boş ola bilməz')).toBeInTheDocument();
     expect(h.send).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
     const select = await screen.findByLabelText('Kimə');
     const options = within(select).getAllByRole('option').map((o) => o.textContent);
     expect(options).toEqual(['Əməkdaşı seçin', 'Aysel Məmmədova — Dekan müavini']);
-    for (const l of ['Ad və soyad', 'Qrup', 'Mövzu', 'Mesaj']) expect(screen.getByLabelText(l)).toBeInTheDocument();
+    for (const l of ['Ad və soyad', 'Kollec', 'Mövzu', 'Mesaj']) expect(screen.getByLabelText(l)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Göndər' })).toBeInTheDocument();
     expect(screen.queryByText(/giriş edin/i)).toBeNull();
   });
@@ -204,7 +204,7 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
 
   it.each([
     ['Ad və soyad', 'Ad və soyad boş ola bilməz'],
-    ['Qrup', 'Qrup boş ola bilməz'],
+    ['Kollec', 'Kollec boş ola bilməz'],
     ['Mövzu', 'Mövzu boş ola bilməz'],
     ['Mesaj', 'Mesaj boş ola bilməz'],
   ])('%s boşdursa göndərmək olmur', async (field, error) => {
@@ -354,7 +354,7 @@ describe('Mesajlarım (əməkdaş)', () => {
     const dlg = await screen.findByRole('dialog');
     expect(within(dlg).getByText('Göndərən')).toBeInTheDocument();
     expect(within(dlg).getByTestId('staff-message-sender')).toHaveTextContent('Fəqan Gəraylı');
-    expect(within(dlg).getByText('Qrup')).toBeInTheDocument();
+    expect(within(dlg).getByText('Kollec')).toBeInTheDocument();
     expect(within(dlg).getByTestId('staff-message-group')).toHaveTextContent('KŞATS 25/01');
     expect(within(dlg).getByText('Mövzu')).toBeInTheDocument();
     expect(within(dlg).getByText('Tarix')).toBeInTheDocument();

@@ -4,27 +4,56 @@ import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { useNotifications } from '@/hooks/useNotifications';
-import { announcementsApi, eventsApi, materialsApi } from '@/services/content';
+import { announcementsApi, eventsApi, materialsApi, projectsApi } from '@/services/content';
+import { recommend } from '@/lib/recommend';
 import { formsApi } from '@/services/forms';
 import { formatDateTime } from '@/utils/format';
 import { colleges, roleLabels } from '@/utils/labels';
 import { AnnouncementCard, EventCard, MaterialCard } from '@/components/cards';
 import { Badge, Card, EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/ui';
 
+const SECTIONS: Record<string, { title: string; links: [string, string][] }> = {
+  student: { title: 'Tələbə bölməsi', links: [['/dashboard/project-submissions', 'Layihəmi təqdim et'], ['/events', 'Tədbirlərə qeydiyyat'], ['/projects', 'Layihələr və müsabiqələr'], ['/dashboard/certificates', 'Sertifikatlarım']] },
+  teacher: { title: 'Müəllim bölməsi', links: [['/materials', 'Tədris materialları'], ['/dashboard/project-submissions', 'Tələbə layihəsi təklif et'], ['/projects', 'Birgə layihələr'], ['/dashboard/participants', 'Həmkarlarla tanışlıq']] },
+  staff: { title: 'İnzibati heyət bölməsi', links: [['/events', 'Tədbirlər'], ['/announcements', 'Elanlar'], ['/dashboard/participants', 'İştirakçılar'], ['/staff', 'Əməkdaşlarla əlaqə']] },
+};
+
 export default function Overview() {
   useSeo('Kabinet', undefined, { noindex: true });
   const { profile, user } = useAuth();
   const n = useNotifications();
   const data = useAsync(async () => {
-    const [a, e, m, f] = await Promise.all([announcementsApi.list(), eventsApi.list(), materialsApi.list(), formsApi.myResponses().catch(() => [])]);
-    return { a: a.slice(0, 3), e: e.filter((x) => x.startsAt >= new Date().toISOString()).slice(0, 2), m: m.slice(0, 3), f: f.slice(0, 3) };
-  }, []);
+    const [a, e, m, f, p] = await Promise.all([announcementsApi.list(), eventsApi.list(), materialsApi.list(), formsApi.myResponses().catch(() => []), projectsApi.list().catch(() => [])]);
+    const upcoming = e.filter((x) => x.startsAt >= new Date().toISOString());
+    const rec = [
+      ...recommend(profile?.interests, upcoming).map((x) => ({ key: `e${x.id}`, label: x.title, kind: 'Tədbir', to: `/events/${x.id}` })),
+      ...recommend(profile?.interests, p).map((x) => ({ key: `p${x.id}`, label: x.title, kind: x.kind === 'competition' ? 'Müsabiqə' : 'Layihə', to: '/projects' })),
+    ];
+    return { a: a.slice(0, 3), e: upcoming.slice(0, 2), m: m.slice(0, 3), f: f.slice(0, 3), rec };
+  }, [profile?.interests]);
 
   return (
     <>
       <PageHeader title={`Xoş gəldiniz, ${profile?.firstName ?? 'dost'}!`} text="Elanlar, tədbirlər və materiallar bir yerdə." />
       {data.loading ? <ListSkeleton rows={3} /> : data.error ? <ErrorState message={data.error} onRetry={data.reload} /> : (
         <div className="grid gap-6 lg:grid-cols-3">
+          {profile && (SECTIONS[profile.role] ?? SECTIONS.staff) && (
+            <Card className="p-5 lg:col-span-3">
+              <h2 className="text-lg font-bold">{(SECTIONS[profile.role] ?? SECTIONS.staff).title}</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {(SECTIONS[profile.role] ?? SECTIONS.staff).links.map(([to, label]) => <li key={to + label}><Link to={to} className="underline">{label}</Link></li>)}
+              </ul>
+            </Card>
+          )}
+          {data.data && data.data.rec.length > 0 && (
+            <Card className="p-5 lg:col-span-3">
+              <h2 className="text-lg font-bold">Sizin üçün</h2>
+              <p className="mt-1 text-sm opacity-70">Profildəki maraqlarınıza görə.</p>
+              <ul className="mt-3 grid gap-2">
+                {data.data.rec.map((r) => <li key={r.key}><Link to={r.to} className="break-words underline">{r.label}</Link> <Badge>{r.kind}</Badge></li>)}
+              </ul>
+            </Card>
+          )}
           <Card className="p-5 lg:col-span-3">
             <h2 className="flex items-center gap-2 text-lg font-bold"><GraduationCap className="size-5 text-brand" aria-hidden />Profil xülasəsi</h2>
             <dl className="mt-4 grid gap-2 text-sm">

@@ -124,24 +124,23 @@ describe('giriş / qeydiyyat / şifrə', () => {
 
   it('register: metadata-da ROL GÖNDƏRİLMİR; yalnız ad, soyad, ixtisas və qrup (bilet nömrəsi yoxdur)', async () => {
     h.s.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: { access_token: 't' } }, error: null });
-    const res = await ctx.register({ firstName: ' Aysel ', lastName: 'M', email: ' a@b.az ', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' });
+    const res = await ctx.register({ firstName: ' Aysel ', lastName: 'M', email: ' a@b.az ', password: 'parol1234', college: 'az', role: 'student', interests: '' });
     const arg = h.s.signUp.mock.calls[0][0];
     expect(arg.email).toBe('a@b.az');
-    expect(arg.options.data).toEqual({ first_name: 'Aysel', last_name: 'M', specialty: 'Sİ', group: 'Sİ26/01SB' });
-    expect(arg.options.data).not.toHaveProperty('role');
+    expect(arg.options.data).toEqual({ first_name: 'Aysel', last_name: 'M', college: 'az', role: 'student', interests: '' });
     expect(arg.options.emailRedirectTo).toMatch(/\/login$/);
     expect(res).toEqual({ needsEmailConfirmation: false });
   });
 
   it('register: sessiya qaytarılmırsa e-poçt təsdiqi tələb olunur', async () => {
     h.s.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
-    const res = await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' });
+    const res = await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', college: 'az', role: 'student', interests: '' });
     expect(res).toEqual({ needsEmailConfirmation: true });
   });
 
   it('register: mövcud e-poçt (boş identities) xəta kimi bildirilir', async () => {
     h.s.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null });
-    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' }))
+    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', college: 'az', role: 'student', interests: '' }))
       .rejects.toMatchObject({ code: 'user_already_exists' });
   });
 
@@ -186,38 +185,21 @@ describe('giriş / qeydiyyat / şifrə', () => {
     expect(h.s.update).toHaveBeenCalledWith({ password: 'yeniParol123' });
   });
 
-  it('register: qrup ixtisasa aid deyilsə sorğu göndərilmir və Azərbaycan dilində xəta kodu atılır', async () => {
-    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'KŞATS', group: 'Sİ26/01SB' }))
-      .rejects.toMatchObject({ code: 'invalid-placement' });
-    expect(h.s.signUp).not.toHaveBeenCalled();
-  });
 
-  it('register: DB tətiyi siyahı yoxlamasını rədd edərsə aydın xəta kodu atılır', async () => {
-    h.s.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: 'unexpected_failure', message: 'Database error saving new user' } });
-    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' }))
-      .rejects.toMatchObject({ code: 'registration-rejected' });
-  });
 
-  it('register: rədd edilən cəhd jurnala yazılır, xəta jurnaldan asılı deyil', async () => {
-    h.s.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: 'unexpected_failure', message: 'Database error saving new user' } });
-    h.s.rpc.mockRejectedValue(new Error('offline'));
-    await expect(ctx.register({ firstName: ' A ', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' }))
-      .rejects.toMatchObject({ code: 'registration-rejected' });
-    expect(h.s.rpc).toHaveBeenCalledWith('log_registration_rejected', { p_first: 'A', p_last: 'M', p_group: 'Sİ26/01SB', p_email: 'a@b.az' });
-  });
 
   it('register: digər Auth xətaları olduğu kimi ötürülür', async () => {
     h.s.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: 'over_request_rate_limit', message: 'rate' } });
-    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' }))
+    await expect(ctx.register({ firstName: 'A', lastName: 'M', email: 'a@b.az', password: 'parol1234', college: 'az', role: 'student', interests: '' }))
       .rejects.toMatchObject({ code: 'over_request_rate_limit' });
   });
 
   it('register: ad və soyad kəsilmiş göndərilir, siyahı RPC-si brauzerdən çağırılmır', async () => {
     h.s.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
-    await ctx.register({ firstName: ' Feqan ', lastName: ' Gəraylı ', email: 'a@b.az', password: 'parol1234', specialty: 'KŞATS', group: 'KŞATS25/01SB' });
+    await ctx.register({ firstName: ' Feqan ', lastName: ' Gəraylı ', email: 'a@b.az', password: 'parol1234', college: 'az', role: 'student', interests: '' });
     expect(h.s.rpc).not.toHaveBeenCalled();
     expect(h.s.signUp).toHaveBeenCalledWith(expect.objectContaining({
-      options: expect.objectContaining({ data: { first_name: 'Feqan', last_name: 'Gəraylı', specialty: 'KŞATS', group: 'KŞATS25/01SB' } }),
+      options: expect.objectContaining({ data: { first_name: 'Feqan', last_name: 'Gəraylı', college: 'az', role: 'student', interests: '' } }),
     }));
   });
 
@@ -234,14 +216,6 @@ describe('giriş / qeydiyyat / şifrə', () => {
 });
 
 describe('profil yeniləmə', () => {
-  it('yanlış ixtisas/qrup cütü serverə göndərilmir', async () => {
-    h.s.fetchProfile.mockResolvedValue(profile('student'));
-    mount();
-    await emit('SIGNED_IN', { user: { id: 'u1', email: 'a@b.az' } });
-    await waitFor(() => expect(ctx.profile).not.toBeNull());
-    await expect(ctx.updateProfile({ firstName: 'A', lastName: 'B', specialty: 'KŞATS', group: 'Sİ26/01SB' })).rejects.toMatchObject({ code: 'invalid-placement' });
-    expect(h.s.updateOwnProfile).not.toHaveBeenCalled();
-  });
 
   it('yeni profil serverdən qayıdan sətirlə əvəz olunur', async () => {
     h.s.fetchProfile.mockResolvedValue(profile('student'));

@@ -45,7 +45,7 @@ describe('qeydiyyat domen məhdudiyyəti', () => {
 
   it('icazə verilməyən domen üçün signUp çağırılmır', async () => {
     render(<AuthProvider><Probe /></AuthProvider>);
-    const err = await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@gmail.com', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' }).catch((e: unknown) => e);
+    const err = await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@gmail.com', password: 'parol1234', college: 'az', role: 'student', interests: '' }).catch((e: unknown) => e);
     expect(h.signUp).not.toHaveBeenCalled();
     expect(friendlyError(err)).toBe('Qeydiyyat yalnız icazə verilmiş e-poçt domenləri üçün açıqdır.');
   });
@@ -53,7 +53,7 @@ describe('qeydiyyat domen məhdudiyyəti', () => {
   it('icazə verilən domen keçir', async () => {
     h.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
     render(<AuthProvider><Probe /></AuthProvider>);
-    await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@college.az', password: 'parol1234', specialty: 'Sİ', group: 'Sİ26/01SB' });
+    await ctx.register({ firstName: 'A', lastName: 'M', email: 'a@college.az', password: 'parol1234', college: 'az', role: 'student', interests: '' });
     expect(h.signUp).toHaveBeenCalledTimes(1);
   });
 });

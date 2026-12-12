@@ -140,6 +140,10 @@ export const DEFAULT_NAV: NavItem[] = [
   { id: 'announcements', label: 'Elanlar', to: '/announcements', visible: true },
   { id: 'materials', label: 'Materiallar', to: '/materials', visible: true },
   { id: 'events', label: 'Tədbirlər', to: '/events', visible: true },
+  { id: 'projects', label: 'Layihələr', to: '/projects', visible: true },
+  { id: 'culture', label: 'Mədəniyyət', to: '/culture', visible: true },
+  { id: 'achievements', label: 'Nailiyyətlər', to: '/achievements', visible: true },
+  { id: 'meetings', label: 'Canlı görüşlər', to: '/meetings', visible: true },
   { id: 'about', label: 'Haqqımızda', to: '/about', visible: true },
   { id: 'staff', label: 'Əməkdaşlar', to: '/staff', visible: true },
   { id: 'contact', label: 'Əlaqə', to: '/contact', visible: true },
@@ -263,6 +267,10 @@ export const DEFAULT_BRANDING: BrandingConfig = { logoUrl: '', faviconUrl: '', o
 export const SEO_PAGES = [
   { id: 'home', path: '/', label: 'Ana səhifə' }, { id: 'announcements', path: '/announcements', label: 'Elanlar' },
   { id: 'materials', path: '/materials', label: 'Materiallar' },
+  { id: 'projects', path: '/projects', label: 'Layihələr' },
+  { id: 'culture', path: '/culture', label: 'Mədəniyyət və dostluq' },
+  { id: 'achievements', path: '/achievements', label: 'Nailiyyətlər' },
+  { id: 'meetings', path: '/meetings', label: 'Canlı görüşlər' },
   { id: 'events', path: '/events', label: 'Tədbirlər' }, { id: 'about', path: '/about', label: 'Haqqımızda' },
   { id: 'staff', path: '/staff', label: 'Əməkdaşlar' }, { id: 'contact', path: '/contact', label: 'Əlaqə' },
 ] as const;

@@ -18,7 +18,6 @@ export interface FormField {
   options?: string[];
 }
 
-export interface FormAudience { mode: 'all' | 'restricted'; specialties: string[]; groups: string[] }
 
 export const FIELD_TYPES: { type: FieldType; label: string }[] = [
   { type: 'text', label: 'Qısa mətn' },
@@ -70,7 +69,7 @@ export function cleanField(f: FormField): FormField {
 
 export interface FormDraft {
   title: string; description: string; status: FormStatus;
-  audience: FormAudience; fields: FormField[];
+  fields: FormField[];
 }
 
 /** Form təyininin yoxlanması. Xəta varsa Azərbaycan dilində mesaj, yoxdursa null. */
@@ -177,7 +176,6 @@ export function isClosed(form: { status: FormStatus; closesAt?: string }, now = 
   return Number.isFinite(t) && t <= now;
 }
 
-export const audienceLabel = (a: FormAudience): string => (a.mode === 'all' ? 'Bütün istifadəçilər' : 'Məhdud');
 
 /** İstifadəçilərə göndəriləcək paylaşım linki: portal ünvanındadır, giriş tələb edir. */
 export const shareLink = (slug: string, origin = typeof window !== 'undefined' ? window.location.origin : '') => `${origin}/f/${encodeURIComponent(slug)}`;

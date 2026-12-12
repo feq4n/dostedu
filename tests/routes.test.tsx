@@ -28,11 +28,6 @@ const renderAt = (path: string) => render(
 );
 
 const signedOut = () => (h.register.mockReset(), Object.assign(h.auth, { user: null, profile: null, role: 'student', loading: false }));
-const signIn = (role: Role) => Object.assign(h.auth, {
-  user: { uid: 'u1', email: 'a@b.az' },
-  profile: { uid: 'u1', firstName: 'Aysel', lastName: 'Məmmədova', email: 'a@b.az', role },
-  role, loading: false,
-});
 
 beforeEach(signedOut);
 

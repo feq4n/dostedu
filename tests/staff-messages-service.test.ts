@@ -19,8 +19,8 @@ import { MESSAGE_MAX, SENDER_GROUP_MAX, SENDER_NAME_MAX, SUBJECT_MAX, validateSt
 
 describe('göndərən validation', () => {
   it('ad və qrup məcburidir; yalnız boşluq da boş sayılır', () => {
-    expect(validateStaffSender('', '')).toEqual({ senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Qrup boş ola bilməz' });
-    expect(validateStaffSender('   ', '   ')).toEqual({ senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Qrup boş ola bilməz' });
+    expect(validateStaffSender('', '')).toEqual({ senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Kollec boş ola bilməz' });
+    expect(validateStaffSender('   ', '   ')).toEqual({ senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Kollec boş ola bilməz' });
   });
   it('maksimum uzunluqlar tətbiq olunur', () => {
     expect(validateStaffSender('a'.repeat(SENDER_NAME_MAX + 1), 'Q').senderName).toMatch(/ən çox/);
@@ -29,7 +29,7 @@ describe('göndərən validation', () => {
   });
   it('bütün sahələr birlikdə yoxlanılır, alıcı məcburidir', () => {
     expect(validateStaffMessageFields({ recipientId: '', senderName: '', senderGroup: '', subject: '', message: '' })).toEqual({
-      recipient: 'Əməkdaşı seçin', senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Qrup boş ola bilməz', subject: 'Mövzu boş ola bilməz', message: 'Mesaj boş ola bilməz',
+      recipient: 'Əməkdaşı seçin', senderName: 'Ad və soyad boş ola bilməz', senderGroup: 'Kollec boş ola bilməz', subject: 'Mövzu boş ola bilməz', message: 'Mesaj boş ola bilməz',
     });
     expect(validateStaffMessageFields({ recipientId: UUID, senderName: 'Fəqan Gəraylı', senderGroup: 'KŞATS 25/01', subject: 'Dərs cədvəli', message: 'Salam, sualım var.' })).toEqual({});
   });
@@ -188,7 +188,7 @@ describe('qonaq göndərmə yolu (/api/guest-message)', () => {
     const { sendStaffMessage } = await import('@/services/staffMessages');
     const { friendlyError } = await import('@/utils/errors');
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: { code: 'invalid_request' } }), { status: 400 }));
-    expect(friendlyError(await sendStaffMessage(draft).catch((e: unknown) => e))).toBe('Ad, qrup, mövzu və mesaj düzgün doldurulmalıdır.');
+    expect(friendlyError(await sendStaffMessage(draft).catch((e: unknown) => e))).toBe('Ad, kollec, mövzu və mesaj düzgün doldurulmalıdır.');
     fetchMock.mockResolvedValue(new Response('boom', { status: 500 }));
     expect(friendlyError(await sendStaffMessage(draft).catch((e: unknown) => e))).toBe('Gözlənilməz xəta baş verdi. Bir az sonra yenidən cəhd edin.');
   });

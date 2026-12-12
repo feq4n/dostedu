@@ -8,7 +8,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import {
   FIELD_TYPES, isChoice, newField, shareLink, STATUS_LABELS, validateDefinition,
-  type FieldType, type FormAudience, type FormField, type FormStatus,
+  type FieldType, type FormField, type FormStatus,
 } from '@/lib/forms';
 import { friendlyError } from '@/utils/errors';
 import { toLocalInput } from '@/utils/format';
@@ -36,7 +36,6 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
   const [description, setDescription] = useState(initial?.description ?? '');
   const [status, setStatus] = useState<FormStatus>(initial?.status ?? 'draft');
   const [closesAt, setClosesAt] = useState(toLocalInput(initial?.closesAt));
-  const audience: FormAudience = { mode: 'all', specialties: [], groups: [] };
   const [fields, setFields] = useState<FormField[]>(initial?.fields ?? []);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -58,11 +57,11 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
 
   const save = async () => {
     setErr('');
-    const problem = validateDefinition({ title, description, status, audience, fields });
+    const problem = validateDefinition({ title, description, status, fields });
     if (problem) { setErr(problem); return; }
     setSaving(true);
     try {
-      const input = { title, description, status, closesAt: closesAt || null, audience, fields };
+      const input = { title, description, status, closesAt: closesAt || null, fields };
       if (saved) {
         const rec = await formsApi.update(saved.id, input);
         setSaved({ ...rec, responseCount: saved.responseCount });

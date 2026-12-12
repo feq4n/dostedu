@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import {
   cleanField, isChoice,
-  type AnswerValue, type FieldType, type FormAudience, type FormField, type FormStatus, type ResponseRow,
+  type AnswerValue, type FieldType, type FormField, type FormStatus, type ResponseRow,
 } from '@/lib/forms';
 import { expectRows, iso, isUuid, need, unwrap } from './db';
 
@@ -14,7 +14,6 @@ export interface FormRecord {
   description: string;
   status: FormStatus;
   closesAt?: string;
-  audience: FormAudience;
   fields: FormField[];
   createdAt: string;
   /** Yalnız admin siyahısında doldurulur */
@@ -26,7 +25,6 @@ export interface FormInput {
   description: string;
   status: FormStatus;
   closesAt?: string | null;
-  audience: FormAudience;
   fields: FormField[];
 }
 
@@ -42,7 +40,7 @@ export interface MyResponse {
   submittedAt: string;
 }
 
-const BASE = 'id,slug,title,description,status,closes_at,audience_mode,audience_specialties,audience_groups,fields,created_at';
+const BASE = 'id,slug,title,description,status,closes_at,fields,created_at';
 const WITH_COUNT = `${BASE},form_responses(count)`;
 
 const TYPES: FieldType[] = ['text', 'textarea', 'number', 'email', 'date', 'radio', 'select', 'checkbox', 'scale'];
@@ -74,11 +72,6 @@ export function rowToForm(row: Record<string, unknown>): FormRecord {
     description: String(row.description ?? ''),
     status: (['draft', 'published', 'closed'].includes(String(row.status)) ? row.status : 'draft') as FormStatus,
     ...(typeof row.closes_at === 'string' && row.closes_at ? { closesAt: iso(row.closes_at) } : {}),
-    audience: {
-      mode: row.audience_mode === 'restricted' ? 'restricted' : 'all',
-      specialties: strs(row.audience_specialties),
-      groups: strs(row.audience_groups),
-    },
     fields: parseFields(row.fields),
     createdAt: iso(row.created_at),
     ...(Array.isArray(rc) ? { responseCount: Number(rc[0]?.count ?? 0) } : {}),
@@ -86,15 +79,11 @@ export function rowToForm(row: Record<string, unknown>): FormRecord {
 }
 
 export function toFormRow(i: FormInput): Record<string, unknown> {
-  const restricted = i.audience.mode === 'restricted';
   return {
     title: i.title.trim(),
     description: i.description.trim(),
     status: i.status,
     closes_at: i.closesAt ? new Date(i.closesAt).toISOString() : null,
-    audience_mode: i.audience.mode,
-    audience_specialties: restricted ? i.audience.specialties : [],
-    audience_groups: restricted ? i.audience.groups : [],
     fields: i.fields.map(cleanField),
   };
 }

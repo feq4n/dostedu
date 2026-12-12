@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  audienceLabel, cleanAnswers, cleanField, csvCell, isClosed, newField, newFieldId, responsesToCsv, shareLink,
+  cleanAnswers, cleanField, csvCell, isClosed, newField, newFieldId, responsesToCsv, shareLink,
   summarize, validateAnswers, validateDefinition, type FormDraft, type FormField,
 } from '@/lib/forms';
 
 const f = (over: Partial<FormField> & Pick<FormField, 'id' | 'type'>): FormField => ({ label: `Sual ${over.id}`, required: false, ...over });
 const draft = (over: Partial<FormDraft> = {}): FormDraft => ({
   title: 'Yay praktikası anketi', description: '', status: 'draft',
-  audience: { mode: 'all', specialties: [], groups: [] },
   fields: [f({ id: 'q1', type: 'text' })], ...over,
 });
 
@@ -87,9 +86,7 @@ describe('vaxt və auditoriya', () => {
     expect(isClosed({ status: 'published', closesAt: '2026-10-04T11:59:00Z' }, now)).toBe(true);
     expect(isClosed({ status: 'published', closesAt: '2026-10-05T00:00:00Z' }, now)).toBe(false);
   });
-  it('audienceLabel və shareLink', () => {
-    expect(audienceLabel({ mode: 'all', specialties: [], groups: [] })).toBe('Bütün istifadəçilər');
-    expect(audienceLabel({ mode: 'restricted', specialties: [], groups: [] })).toBe('Məhdud');
+  it('shareLink', () => {
     expect(shareLink('abc123def456', 'https://sosial.example.az')).toBe('https://sosial.example.az/f/abc123def456');
   });
 });

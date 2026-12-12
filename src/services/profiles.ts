@@ -7,8 +7,8 @@ export interface ProfileUpdate { firstName: string; lastName: string; college?: 
 /** profiles sətri → UserProfile (`id` → `uid`). */
 export function toProfile(row: Record<string, unknown>): UserProfile {
   const p = fromRow<Record<string, unknown>>(row);
-  const { id, createdAt, updatedAt, studentId, course, degree, firebaseUid, specialty, groupName, ...rest } = p;
-  void updatedAt; void studentId; void course; void degree; void firebaseUid; void specialty; void groupName;
+  const { id, createdAt, updatedAt, studentId, course, degree, firebaseUid, ...rest } = p;
+  void updatedAt; void studentId; void course; void degree; void firebaseUid;
   return { ...(rest as Omit<UserProfile, 'uid' | 'createdAt'>), uid: String(id), createdAt: iso(createdAt, '') || undefined };
 }
 

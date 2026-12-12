@@ -69,7 +69,7 @@ describe('domen və metadata', () => {
 describe('sitemap və robots', () => {
   it('ictimai marşrutlar AppRoutes.tsx-dən oxunur; giriş, dashboard, admin və formlar daxil deyil', () => {
     const routes = readPublicRoutes();
-    expect(routes).toEqual(['/', '/announcements', '/materials', '/events', '/about', '/staff', '/contact']);
+    expect(routes).toEqual(['/', '/announcements', '/materials', '/projects', '/culture', '/achievements', '/meetings', '/verify', '/events', '/about', '/staff', '/contact', '/privacy', '/rules']);
     expect(routes.some((r) => PRIVATE_PATH_RE.test(r))).toBe(false);
   });
 
