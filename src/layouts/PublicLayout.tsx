@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { LayoutDashboard, LogIn, Menu, X } from 'lucide-react';
+import { LangSwitch } from '@/components/LangSwitch';
 import { Logo } from '@/components/Logo';
 import { SiteBanner } from '@/components/SiteBanner';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -43,24 +44,25 @@ export default function PublicLayout() {
       <header className={cx('top-0 z-40 border-b border-line bg-bg/90 backdrop-blur', features.stickyHeader ? 'sticky' : 'relative')}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <div className="min-w-0 shrink"><Logo logoClass="size-9 sm:size-10" textClass="text-lg sm:text-xl" /></div>
-          <nav aria-label="Əsas naviqasiya" className="hidden items-center gap-1 xl:flex">
+          <nav aria-label={t('layout.nav')} className="hidden items-center gap-1 xl:flex">
             {links.map((l) => renderLink(l, linkCls))}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <LangSwitch />
             <ThemeToggle />
             {user ? (
               <Link to="/dashboard" className={btnClass('primary', 'sm', 'whitespace-nowrap')}><LayoutDashboard className="hidden size-4 min-[420px]:block" aria-hidden />{t('layout.cabinet')}</Link>
             ) : (
               <Link to="/login" className={btnClass('primary', 'sm', 'whitespace-nowrap')}><LogIn className="hidden size-4 min-[420px]:block" aria-hidden />{t('layout.login')}</Link>
             )}
-            <button className="grid size-11 place-items-center rounded-xl border border-line bg-surface transition hover:bg-surface-2 xl:hidden" aria-label={open ? 'Menyunu bağla' : 'Menyunu aç'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
+            <button className="grid size-11 place-items-center rounded-xl border border-line bg-surface transition hover:bg-surface-2 xl:hidden" aria-label={open ? t('layout.menuClose') : t('layout.menuOpen')} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
         </div>
         <AnimatePresence>
           {open && (
-            <m.nav id="mobile-nav" aria-label="Mobil naviqasiya" className="overflow-hidden border-t border-line bg-bg xl:hidden"
+            <m.nav id="mobile-nav" aria-label={t('layout.mobileNav')} className="overflow-hidden border-t border-line bg-bg xl:hidden"
               initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
               <div className="grid gap-1 p-4">
                 {links.map((l) => renderLink(l, ({ isActive }) => cx(linkCls({ isActive }), 'py-3 text-base')))}
