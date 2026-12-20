@@ -1,4 +1,4 @@
-import { Award, BookOpen, BookOpenCheck, CalendarDays, CircleHelp, ClipboardList, FileCheck, Flag, FolderKanban, HeartHandshake, History, Inbox, LayoutDashboard, ListChecks, Mail, Medal, Megaphone, PanelBottom, Palette, Settings, StickyNote, TrendingUp, Trophy, UserRound, Users, Video } from 'lucide-react';
+import { Award, BookOpen, BookOpenCheck, CalendarDays, CircleHelp, ClipboardList, FileCheck, Flag, FolderKanban, HeartHandshake, History, Inbox, LayoutDashboard, ListChecks, Mail, Medal, Megaphone, PanelBottom, Palette, StickyNote, TrendingUp, Trophy, UserRound, Users, Video } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useStaffUnread } from '@/hooks/useStaffUnread';
 import { useText } from '@/services/siteConfig';
@@ -32,7 +32,6 @@ export default function AdminLayout() {
       { to: '/admin/appearance', label: t('admin.nav.appearance'), icon: <Palette className="size-5" /> },
       { to: '/admin/activity', label: t('admin.nav.activity'), icon: <History className="size-5" /> },
       { to: '/admin/pages', label: t('admin.nav.pages'), icon: <StickyNote className="size-5" /> },
-      { to: '/admin/site', label: t('admin.nav.site'), icon: <Settings className="size-5" /> },
       { to: '/admin/users', label: t('admin.nav.users'), icon: <Users className="size-5" /> },
       { to: '/admin/messages', label: t('admin.nav.messages'), icon: <Mail className="size-5" /> },
     ] : []),

@@ -1,62 +1,10 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { Check } from 'lucide-react';
 import { CrudPage, type FieldDef } from '@/components/admin/CrudPage';
-import { useToast } from '@/components/Toast';
-import { Badge, Button, Card, ErrorBanner, PageHeader, TextArea, TextField } from '@/components/ui';
-import { DEVELOPER } from '@/config/site';
+import { Badge } from '@/components/ui';
 import { achievementsApi, meetingsApi, cultureApi, faqApi, footerLinksApi, projectsApi, type Resource } from '@/services/content';
-import { isSafeFooterUrl, reloadFooterLinks, saveSiteSettings, useSiteSettings, type SiteSettings } from '@/services/site';
+import { isSafeFooterUrl, reloadFooterLinks } from '@/services/site';
 import { useSeo } from '@/hooks/useSeo';
-import { friendlyError } from '@/utils/errors';
 import type { MeetingItem, Achievement, CulturePost, FaqItem, FooterLink, ProjectItem } from '@/types';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export function AdminSite() {
-  useSeo('Sayt parametrləri (admin)', undefined, { noindex: true });
-  const current = useSiteSettings();
-  const toast = useToast();
-  const [err, setErr] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm<SiteSettings>({ values: current });
-
-  const save = handleSubmit(async (v) => {
-    setErr('');
-    try { await saveSiteSettings(v); toast.success('Sayt parametrləri yadda saxlanıldı'); }
-    catch (e) { setErr(friendlyError(e)); }
-  });
-
-  return (
-    <>
-      <PageHeader title="Sayt parametrləri" text="Saytın adı, ana səhifə mətnləri, əlaqə məlumatları və footer mətni. Dəyişikliklər kodu redaktə etmədən dərhal saytda görünür." />
-      <form onSubmit={save} noValidate className="grid gap-6 lg:grid-cols-2">
-        <Card className="grid h-fit gap-4 p-6">
-          <h2 className="text-lg font-bold">Ümumi və ana səhifə</h2>
-          <TextField label="Saytın adı" error={errors.siteName?.message} {...register('siteName', { required: 'Saytın adını yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' }, validate: (x) => x.trim().length > 0 || 'Saytın adını yazın' })} />
-          <TextField label="Ana səhifə başlığı" error={errors.homeTitle?.message} {...register('homeTitle', { required: 'Başlığı yazın', maxLength: { value: 160, message: 'Ən çox 160 simvol' } })} />
-          <TextArea label="Ana səhifə alt başlığı / mətni" rows={4} error={errors.homeText?.message} {...register('homeText', { maxLength: { value: 1000, message: 'Ən çox 1000 simvol' } })} />
-          <TextField label="“Məqsəd” bölməsinin başlığı" error={errors.aboutTitle?.message} {...register('aboutTitle', { required: 'Başlığı yazın', maxLength: { value: 120, message: 'Ən çox 120 simvol' } })} />
-          <TextArea label="“Məqsəd” bölməsinin mətni" rows={5} error={errors.aboutText?.message} {...register('aboutText', { maxLength: { value: 1000, message: 'Ən çox 1000 simvol' } })} />
-        </Card>
-        <div className="grid h-fit gap-6">
-          <Card className="grid gap-4 p-6">
-            <h2 className="text-lg font-bold">Əlaqə məlumatları</h2>
-            <TextField label="E-poçt" type="email" hint="Boş buraxılsa, göstərilmir" error={errors.contactEmail?.message} {...register('contactEmail', { maxLength: { value: 160, message: 'Çox uzundur' }, validate: (x) => !x.trim() || EMAIL_RE.test(x.trim()) || 'E-poçt ünvanı düzgün deyil' })} />
-            <TextField label="Telefon" error={errors.contactPhone?.message} {...register('contactPhone', { maxLength: { value: 40, message: 'Ən çox 40 simvol' } })} />
-            <TextField label="Ünvan" error={errors.contactAddress?.message} {...register('contactAddress', { maxLength: { value: 300, message: 'Ən çox 300 simvol' } })} />
-          </Card>
-          <Card className="grid gap-4 p-6">
-            <h2 className="text-lg font-bold">Footer</h2>
-            <TextArea label="Footer təsviri" rows={3} error={errors.footerText?.message} {...register('footerText', { maxLength: { value: 500, message: 'Ən çox 500 simvol' } })} />
-            <p className="text-sm text-muted">Footer keçidlərini “Footer” bölməsindən idarə edin. “{DEVELOPER.label} {DEVELOPER.name}” qeydi və <span className="break-all">{DEVELOPER.url}</span> keçidi kodda sabitdir və buradan dəyişdirilmir.</p>
-          </Card>
-          {err && <ErrorBanner>{err}</ErrorBanner>}
-          <div><Button type="submit" size="lg" loading={isSubmitting} disabled={!isDirty}>Yadda saxla</Button></div>
-        </div>
-      </form>
-    </>
-  );
-}
 
 const projectFields: FieldDef[] = [
   { name: 'title', label: 'Başlıq', type: 'text', required: true, min: 3, max: 150 },
