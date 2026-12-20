@@ -8,9 +8,10 @@
 - Kabinet: Icmal, Profil, Iştirakçılar (kataloq), Sertifikatlarım, Layihə təqdimlərim, Dostlar, Mesajlar (Chat), Saxlanılanlar, Bildirişlər, Formalar, Göndərilən mesajlar.
 - Admin paneli: elanlar, materiallar, tədbirlər, qeydiyyatçılar, layihələr, təqdimlər, sertifikatlar, mədəniyyət, nailiyyətlər, qaliblər, görüşlər, statistika, hesabatlar (şikayətlər və moderasiya), formalar, istifadəçilər, komanda, FAQ, görünüş, jurnal, bələdçi.
 - Verilənlər bazası: `supabase/migrations` içindəki bütün miqrasiyalar (`20261204000001_dostedu_pivot.sql` daxil olmaqla `20261213000004_restrict_and_unread.sql`-ə qədər) Supabase layihəsində tətbiq olunub; cədvəllər, sütunlar və funksiyalar yoxlanıldı. Köhnə `specialties`, `groups` və `profiles.specialty/group_name` silinib.
+- Çoxdillilik qatı (AZ/KZ/EN): `src/lib/lang.ts` (dil seçimi, `localStorage`, `<html lang>`), `src/config/textsI18n.ts` (qazax və ingilis tərcümələri), `LangSwitch` düyməsi ictimai başlıqda. `useText` və `useNavItems` dilə görə işləyir. Mətn reyestrindəki bütün açarlar, menyu adları və başlıq aria-etiketləri tərcümə olunub; `tests/i18n.test.ts` tərcümələrin tamlığını və yer tutucuların uyğunluğunu yoxlayır.
 
 ## Qalır
-1. Çoxdillilik AZ/KZ/EN: kodda i18n qatı yoxdur, interfeys mətnləri Azərbaycan dilindədir.
+1. Çoxdillilik: səhifələrin içindəki sərt kodlanmış mətnlər (formalar, düymələr, xəta mesajları, kabinet və admin səhifələrinin içi) hələ yalnız Azərbaycan dilindədir. Admin panelində dəyişdirilən mətnlər yalnız AZ dilinə aiddir; KZ/EN-də daxili tərcümə göstərilir. Kateqoriya adları, bazadakı məzmun (elan, material, tədbir) və tarix formatı tərcümə olunmur. Kabinet və admin başlıqlarında dil düyməsi yoxdur.
 2. `npm install` + `npm test` + `vite build` işlədilməyib.
 3. Miqrasiya tarixçəsi: `20261211000001`–`20261213000004` arası 14 miqrasiya bazada tətbiq olunub, amma `supabase_migrations` qeydində yoxdur. `supabase db push` təkrar işlətməzdən əvvəl `supabase migration repair --status applied ...` lazımdır.
 4. Texniki olmayan maddələr: iki kollecin rəhbərliyinin birgə bəyanatı, idarəetmə, məlumat qorunması və kontent nəzarəti üzrə razılaşma.
