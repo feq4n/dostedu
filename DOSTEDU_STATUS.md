@@ -1,15 +1,16 @@
 # DostEdu — status
 
 ## Edilib
-- Sosial iş/ADPK modulları silindi: dərs cədvəli (ictimai + şəxsi + admin), kollokvium, tələbə siyahısı, ixtisaslar, zəng cədvəli, Excel/ZIP köməkçiləri, import skriptləri və workflow.
-- Qeydiyyat/Profil: kollec + rol + maraqlar (`CollegeFields`); Ana səhifə və Haqqımızda: iki kollec kartları; kabinet icmalı yeniləndi.
+- Sosial iş/ADPK modulları silindi: dərs cədvəli, kollokvium, tələbə siyahısı, ixtisaslar, zəng cədvəli, Excel/ZIP köməkçiləri, import skriptləri və workflow.
+- Qeydiyyat/Profil: kollec + rol + maraqlar; Ana səhifə və Haqqımızda: iki kollec kartları.
 - Rollar: student, teacher, staff, editor (kollec koordinatoru), admin.
-- Admin paneli (elanlar, materiallar, tədbirlər, formlar, əməkdaşlar, FAQ, görünüş, istifadəçilər, jurnal, bələdçi) saxlanıldı; ixtisas/qrup auditoriyası formlardan və materiallardan çıxarıldı.
-- Mətnlər, SEO, sayt konfiqurasiyası, FAQ, nümunə məzmun, README DostEdu-ya uyğunlaşdırıldı.
-- Yeni miqrasiya: `supabase/migrations/20261204000001_dostedu_pivot.sql` (işə salınmalıdır).
+- Ictimai bölmələr: Ana səhifə, Haqqımızda, Elanlar, Tədbirlər, Elektron resurslar, Layihələr və müsabiqələr, Mədəniyyət və dostluq, Nailiyyətlər, Canlı görüşlər, Komanda, Əlaqə, Məxfilik, Qaydalar, sertifikat yoxlama (`/verify`).
+- Kabinet: Icmal, Profil, Iştirakçılar (kataloq), Sertifikatlarım, Layihə təqdimlərim, Dostlar, Mesajlar (Chat), Saxlanılanlar, Bildirişlər, Formalar, Göndərilən mesajlar.
+- Admin paneli: elanlar, materiallar, tədbirlər, qeydiyyatçılar, layihələr, təqdimlər, sertifikatlar, mədəniyyət, nailiyyətlər, qaliblər, görüşlər, statistika, hesabatlar (şikayətlər və moderasiya), formalar, istifadəçilər, komanda, FAQ, görünüş, jurnal, bələdçi.
+- Verilənlər bazası: `supabase/migrations` içindəki bütün miqrasiyalar (`20261204000001_dostedu_pivot.sql` daxil olmaqla `20261213000004_restrict_and_unread.sql`-ə qədər) Supabase layihəsində tətbiq olunub; cədvəllər, sütunlar və funksiyalar yoxlanıldı. Köhnə `specialties`, `groups` və `profiles.specialty/group_name` silinib.
 
 ## Qalır
-1. Miqrasiyanı Supabase-də işə salmaq və yoxlamaq (bu mühitdə PostgreSQL yox idi, test edilməyib).
-2. `npm install` + `npm test` + `vite build` (bu mühitdə paketlər yüklənmədi, testlər işlədilməyib).
-3. Yeni bölmələr: İştirakçılar, Layihələr, Mədəniyyət və dostluq, Nailiyyətlər, iştirakçılar arası mesajlar, çoxdillilik AZ/KZ/EN.
-4. `profiles.specialty/group_name`, `groups`, `specialties` DB obyektləri formalar/materiallar FK-ları səbəbindən bazada qalır (interfeysdə işlənmir); gələcəkdə ayrıca miqrasiya ilə təmizlənə bilər.
+1. Çoxdillilik AZ/KZ/EN: kodda i18n qatı yoxdur, interfeys mətnləri Azərbaycan dilindədir.
+2. `npm install` + `npm test` + `vite build` işlədilməyib.
+3. Miqrasiya tarixçəsi: `20261211000001`–`20261213000004` arası 14 miqrasiya bazada tətbiq olunub, amma `supabase_migrations` qeydində yoxdur. `supabase db push` təkrar işlətməzdən əvvəl `supabase migration repair --status applied ...` lazımdır.
+4. Texniki olmayan maddələr: iki kollecin rəhbərliyinin birgə bəyanatı, idarəetmə, məlumat qorunması və kontent nəzarəti üzrə razılaşma.
