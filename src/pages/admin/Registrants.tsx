@@ -3,7 +3,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { supabase } from '@/lib/supabase';
 import { eventsApi, projectsApi } from '@/services/content';
-import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
+import { EmptyState, ErrorState, PageHeader, SelectField, Skeleton } from '@/components/ui';
 
 interface Row { name: string; email: string; college: string; role: string }
 const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
@@ -45,11 +45,15 @@ export default function Registrants() {
   return (
     <>
       <PageHeader title="İştirakçı siyahıları" text="Tədbir və müsabiqələrə qeydiyyatdan keçənlər." />
-      {options.loading ? <Skeleton className="h-12" /> : (
-        <select aria-label="Tədbir və ya müsabiqə" value={target} onChange={(e) => setTarget(e.target.value)} className="mb-4 max-w-full rounded-lg border border-current/20 bg-transparent px-3 py-2">
-          <option value="">Seçin…</option>
-          {options.data?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+      {options.loading ? <Skeleton className="h-12" /> : options.error ? <ErrorState message={options.error} onRetry={options.reload} /> : !options.data?.length ? (
+        <EmptyState title="Hələ tədbir və ya müsabiqə yoxdur" text="Əvvəlcə tədbir və ya müsabiqə əlavə edin: qeydiyyatdan keçənlər burada görünəcək." />
+      ) : (
+        <div className="mb-4 max-w-xl">
+          <SelectField label="Tədbir və ya müsabiqə" value={target} onChange={(e) => setTarget(e.target.value)}>
+            <option value="">Seçin…</option>
+            {options.data.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </SelectField>
+        </div>
       )}
       {!target ? null : rows.loading ? <Skeleton className="h-32" /> : rows.error ? <ErrorState message={rows.error} onRetry={rows.reload} /> : rows.data?.length ? (
         <>

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { supabase } from '@/lib/supabase';
-import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
+import { EmptyState, ErrorState, PageHeader, SelectField, Skeleton } from '@/components/ui';
 
 interface Ach { id: string; title: string }
 interface Winner { user_id: string; place: string; profiles: { first_name: string; last_name: string } | null }
@@ -41,11 +41,15 @@ export default function Winners() {
   return (
     <>
       <PageHeader title="Qaliblər" text="Nailiyyətə qalib və ya iştirakçı əlavə edin. Ad yalnız şəxs razılıq verdikdə ictimai göstərilir." />
-      {list.loading ? <Skeleton className="h-12" /> : list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : (
-        <select aria-label="Nailiyyət" value={ach} onChange={(e) => setAch(e.target.value)} className={`${field} mb-4 max-w-full`}>
-          <option value="">Nailiyyət seçin…</option>
-          {list.data?.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
-        </select>
+      {list.loading ? <Skeleton className="h-12" /> : list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : !list.data?.length ? (
+        <EmptyState title="Hələ nailiyyət yoxdur" text="Əvvəlcə “Nailiyyətlər” bölməsində nailiyyət əlavə edin." />
+      ) : (
+        <div className="mb-4 max-w-xl">
+          <SelectField label="Nailiyyət" value={ach} onChange={(e) => setAch(e.target.value)}>
+            <option value="">Nailiyyət seçin…</option>
+            {list.data.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+          </SelectField>
+        </div>
       )}
       {ach && (
         <>

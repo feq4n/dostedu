@@ -2,6 +2,9 @@ import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type R
 import { Link, type LinkProps } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react';
+import { Select } from './Select';
+
+export { Select };
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -128,7 +131,7 @@ export const SelectField = forwardRef<HTMLSelectElement, FieldBase & SelectHTMLA
   const id = useId();
   return (
     <FieldShell id={id} label={label} error={error} hint={hint}>
-      <select ref={ref} id={id} className={cx(inputCls(error), className)} aria-invalid={!!error} {...rest}>{children}</select>
+      <Select ref={ref} id={id} className={cx(inputCls(error), className)} aria-invalid={!!error} {...rest}>{children}</Select>
     </FieldShell>
   );
 });
