@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenCheck, CalendarDays, CircleHelp, ClipboardList, History, Inbox, LayoutDashboard, Mail, Megaphone, PanelBottom, Palette, Settings, StickyNote, UserRound, Users } from 'lucide-react';
+import { Award, BookOpen, BookOpenCheck, CalendarDays, CircleHelp, ClipboardList, FileCheck, Flag, FolderKanban, HeartHandshake, History, Inbox, LayoutDashboard, ListChecks, Mail, Medal, Megaphone, PanelBottom, Palette, Settings, StickyNote, TrendingUp, Trophy, UserRound, Users, Video } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useStaffUnread } from '@/hooks/useStaffUnread';
 import { useText } from '@/services/siteConfig';
@@ -17,16 +17,16 @@ export default function AdminLayout() {
     ...(role === 'admin' ? [
       { to: '/admin/forms', label: t('admin.nav.forms'), icon: <ClipboardList className="size-5" /> },
       { to: '/admin/team', label: t('admin.nav.team'), icon: <UserRound className="size-5" /> },
-      { to: '/admin/projects', label: 'Layihələr', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/certificates', label: 'Sertifikatlar', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/project-submissions', label: 'Layihə təqdimləri', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/registrants', label: 'İştirakçı siyahıları', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/culture', label: 'Mədəniyyət və dostluq', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/achievements', label: 'Nailiyyətlər', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/winners', label: 'Qaliblər', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/stats', label: 'Statistika', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/reports', label: 'Mesaj şikayətləri', icon: <CircleHelp className="size-5" /> },
-      { to: '/admin/meetings', label: 'Canlı görüşlər', icon: <CircleHelp className="size-5" /> },
+      { to: '/admin/projects', label: 'Layihələr', icon: <FolderKanban className="size-5" /> },
+      { to: '/admin/certificates', label: 'Sertifikatlar', icon: <Award className="size-5" /> },
+      { to: '/admin/project-submissions', label: 'Layihə təqdimləri', icon: <FileCheck className="size-5" /> },
+      { to: '/admin/registrants', label: 'İştirakçı siyahıları', icon: <ListChecks className="size-5" /> },
+      { to: '/admin/culture', label: 'Mədəniyyət və dostluq', icon: <HeartHandshake className="size-5" /> },
+      { to: '/admin/achievements', label: 'Nailiyyətlər', icon: <Trophy className="size-5" /> },
+      { to: '/admin/winners', label: 'Qaliblər', icon: <Medal className="size-5" /> },
+      { to: '/admin/stats', label: 'Statistika', icon: <TrendingUp className="size-5" /> },
+      { to: '/admin/reports', label: 'Mesaj şikayətləri', icon: <Flag className="size-5" /> },
+      { to: '/admin/meetings', label: 'Canlı görüşlər', icon: <Video className="size-5" /> },
       { to: '/admin/faq', label: t('admin.nav.faq'), icon: <CircleHelp className="size-5" /> },
       { to: '/admin/footer', label: t('admin.nav.footer'), icon: <PanelBottom className="size-5" /> },
       { to: '/admin/appearance', label: t('admin.nav.appearance'), icon: <Palette className="size-5" /> },
