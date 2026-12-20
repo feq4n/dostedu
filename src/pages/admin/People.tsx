@@ -7,7 +7,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useToast } from '@/components/Toast';
 import { deleteMessage, listMessages, listUsers, markMessageRead, setUserRole } from '@/services/users';
 import { ResponsiveTable, type Column } from '@/components/admin/ResponsiveTable';
-import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, ListSkeleton, Modal, PageHeader, SelectField, TextField } from '@/components/ui';
+import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, ListSkeleton, Modal, PageHeader, Select, SelectField, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
 import { formatDateTime, matchesQuery } from '@/utils/format';
 import { colleges, roleLabels } from '@/utils/labels';
@@ -20,9 +20,10 @@ const userColumns = (selfId: string | undefined, ask: (v: { u: UserProfile; role
   {
     key: 'role', header: 'Rol',
     cell: (u) => (u.isSuperAdmin ? <Badge tone="brand"><ShieldCheck className="size-3" aria-hidden />Developer{u.uid === selfId ? ' (siz)' : ''}</Badge> : u.uid === selfId ? <Badge tone="brand">{roleLabels[u.role]} (siz)</Badge> : (
-      <select aria-label={`${u.firstName} ${u.lastName} üçün rol`} value={u.role} onChange={(e) => ask({ u, role: e.target.value as Role })} className="h-9 rounded-lg border border-line bg-surface px-2 [@media(pointer:coarse)]:h-11">
+      <Select aria-label={`${u.firstName} ${u.lastName} üçün rol`} value={u.role} onChange={(e) => ask({ u, role: e.target.value as Role })}
+        wrapperClassName="inline-block" className="h-9 min-w-32 rounded-lg border border-line bg-surface px-3 text-sm [@media(pointer:coarse)]:h-11">
         {Object.entries(roleLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-      </select>)),
+      </Select>)),
   },
 ];
 
