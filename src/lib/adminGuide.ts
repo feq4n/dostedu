@@ -129,17 +129,6 @@ export const GUIDE_STEPS: GuideStep[] = [
     adminOnly: true,
   },
   {
-    id: 'site',
-    title: 'Sayt parametrləri',
-    summary: 'Saytın adı, əlaqə məlumatları və ana səhifə mətnləri.',
-    points: [
-      'Saytın adı, ana səhifə mətnləri, əlaqə məlumatları və footer mətni kodu dəyişmədən buradan yenilənir.',
-      'Dəyişikliklər dərhal saytda görünür, ona görə saxlamazdan əvvəl yazını yoxlayın.',
-    ],
-    to: '/admin/site',
-    adminOnly: true,
-  },
-  {
     id: 'users',
     title: 'İstifadəçilər və rollar',
     summary: 'Hesabları və rolları idarə edin.',
