@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isConfigured, supabase } from '@/lib/supabase';
-import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_AI_GREETING, DEFAULT_AI_NAME, DEFAULT_AI_SAMPLES, DEFAULT_CONFIG, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type SiteConfig } from '@/lib/siteConfig';
+import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_AI_GREETING, DEFAULT_AI_NAME, DEFAULT_AI_SAMPLES, DEFAULT_CONFIG, DEFAULT_NAV, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type NavItem, type SiteConfig } from '@/lib/siteConfig';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import type { AnnouncementCategory, EventCategory } from '@/types';
 import { BOOT_KEY, bootPayload } from '@/lib/themeCss';
 import { fillVars, TEXT_DEFAULTS } from '@/config/texts';
+import { EXTRA_AZ, TRANSLATIONS } from '@/config/textsI18n';
+import { useLang } from '@/lib/lang';
 import type { DiffItem } from '@/lib/configDiff';
 
 /** Fərq kitabxanası admin səhifələrində lazım olur: əsas bundle-a düşməsin deyə tələb olunanda yüklənir. */
@@ -222,10 +224,17 @@ export function useSiteConfig(): SiteConfig {
   return v;
 }
 
-/** Mətn çəkicisi: admin dəyəri varsa o, yoxsa kod daxilindəki standart. `{ad}` yer tutucuları vars ilə doldurulur. */
+/**
+ * Mətn çəkicisi. Azərbaycan dilində: admin dəyəri varsa o, yoxsa kod daxilindəki standart.
+ * Qazax və ingilis dilində: daxili tərcümə (admin mətnləri yalnız Azərbaycan dilinə aiddir). `{ad}` yer tutucuları vars ilə doldurulur.
+ */
 export function useText(): (key: string, vars?: Record<string, string | number>) => string {
   const { texts } = useSiteConfig();
-  return useCallback((key, vars) => fillVars(texts[key] ?? TEXT_DEFAULTS[key] ?? key, vars), [texts]);
+  const lang = useLang();
+  return useCallback((key, vars) => {
+    const translated: string | undefined = lang === 'az' ? undefined : TRANSLATIONS[lang][key];
+    return fillVars(translated ?? texts[key] ?? TEXT_DEFAULTS[key] ?? EXTRA_AZ[key] ?? key, vars);
+  }, [texts, lang]);
 }
 
 export const useCategories = () => useSiteConfig().categories;
@@ -259,7 +268,21 @@ export function useAuthRules() {
 export const useThemeConfig = () => useSiteConfig().theme;
 export const useFeatures = () => useSiteConfig().features;
 export const useHomeConfig = () => useSiteConfig().home;
-export const useNavItems = () => useSiteConfig().nav;
+
+/** Menyu: Azərbaycan dilindən başqa dildə yalnız standart adı dəyişdirilməmiş elementlər tərcümə olunur. */
+export function useNavItems(): NavItem[] {
+  const nav = useSiteConfig().nav;
+  const lang = useLang();
+  return useMemo(() => {
+    if (lang === 'az') return nav;
+    const dict = TRANSLATIONS[lang];
+    return nav.map((n) => {
+      const def = DEFAULT_NAV.find((d) => d.id === n.id);
+      const translated: string | undefined = dict[`nav.${n.id}`];
+      return def && def.label === n.label && translated ? { ...n, label: translated } : n;
+    });
+  }, [nav, lang]);
+}
 
 /** Brend: qurumun adı və loqo qaydaları. */
 export function useBranding() {
