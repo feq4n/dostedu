@@ -18,18 +18,20 @@ export async function loadFriendships(): Promise<Friendship[]> {
 
 export default function Friends() {
   useSeo('Dostlarım', undefined, { noindex: true });
-  const { data, loading, error, reload } = useAsync(loadFriendships, []);
+  const { data, loading, error, reload, refresh } = useAsync(loadFriendships, []);
   const blocks = useAsync(async () => (supabase ? ((await supabase.rpc('my_blocks')).data ?? []) as { blocked_id: string; first_name: string; last_name: string }[] : []), []);
-  const block = (id: string) => window.confirm('Bu şəxs bloklansın? Dostluq silinəcək və bir-birinizə yaza bilməyəcəksiniz.') ? act(() => supabase!.rpc('block_user', { p_user: id })).then(blocks.reload) : undefined;
-  const unblock = (id: string) => act(() => supabase!.from('blocks').delete().eq('blocked_id', id)).then(blocks.reload);
   const [failed, setFailed] = useState(false);
+  // Əməliyyatdan sonra siyahı səssiz yenilənir (səhifə skelet göstərib yanıb-sönmür)
   const act = async (run: () => PromiseLike<{ error: unknown }>) => {
     const res = await run();
     setFailed(Boolean(res.error));
-    reload();
+    refresh();
   };
+  const block = (id: string) => window.confirm('Bu şəxs bloklansın? Dostluq silinəcək və bir-birinizə yaza bilməyəcəksiniz.') ? act(() => supabase!.rpc('block_user', { p_user: id })).then(blocks.refresh) : undefined;
+  const unblock = (id: string) => act(() => supabase!.from('blocks').delete().eq('blocked_id', id)).then(blocks.refresh);
   const respond = (id: string, accept: boolean) => act(() => supabase!.rpc('respond_friend_request', { p_id: id, p_accept: accept }));
   const remove = (id: string) => act(() => supabase!.from('friendships').delete().eq('id', id));
+  const removeFriend = (id: string) => window.confirm('Dostluq silinsin? Bir-birinizə yaza bilməyəcəksiniz.') ? remove(id) : undefined;
   const label = (f: Friendship) => `${f.first_name} ${f.last_name} · ${[ROLES[f.role], f.college && COLLEGES[f.college]].filter(Boolean).join(' · ')}`;
   const incoming = data?.filter((f) => f.status === 'pending' && f.incoming) ?? [];
   const outgoing = data?.filter((f) => f.status === 'pending' && !f.incoming) ?? [];
@@ -51,7 +53,7 @@ export default function Friends() {
             {incoming.map((f) => <li key={f.id} className="break-words">{label(f)} · <button type="button" className="underline" onClick={() => void respond(f.id, true)}>Qəbul et</button> · <button type="button" className="underline" onClick={() => void respond(f.id, false)}>Rədd et</button></li>)}
           </ul></section>}
           {friends.length > 0 && <section><h2 className="mb-2 text-lg font-bold">Dostlar</h2><ul className="grid gap-2">
-            {friends.map((f) => <li key={f.id} className="break-words">{label(f)} · <Link to={`/dashboard/chat/${f.other_id}`} className="underline">Yaz{f.unread > 0 && ` (${f.unread} yeni)`}</Link> · <button type="button" className="underline" onClick={() => void remove(f.id)}>Dostluğu sil</button> · <button type="button" className="underline" onClick={() => void block(f.other_id)}>Blokla</button></li>)}
+            {friends.map((f) => <li key={f.id} className="break-words">{label(f)} · <Link to={`/dashboard/chat/${f.other_id}`} className="underline">Yaz{f.unread > 0 && ` (${f.unread} yeni)`}</Link> · <button type="button" className="underline" onClick={() => void removeFriend(f.id)}>Dostluğu sil</button> · <button type="button" className="underline" onClick={() => void block(f.other_id)}>Blokla</button></li>)}
           </ul></section>}
           {outgoing.length > 0 && <section><h2 className="mb-2 text-lg font-bold">Göndərilən istəklər</h2><ul className="grid gap-2">
             {outgoing.map((f) => <li key={f.id} className="break-words">{label(f)} · <button type="button" className="underline" onClick={() => void remove(f.id)}>Ləğv et</button></li>)}

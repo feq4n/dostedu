@@ -9,7 +9,7 @@ interface Report { id: string; sender_id: string; sender_name: string; body: str
 export default function Reports() {
   useSeo('Şikayətlər (admin)', undefined, { noindex: true });
   const [failed, setFailed] = useState(false);
-  const { data, loading, error, reload } = useAsync(async () => {
+  const { data, loading, error, reload, refresh } = useAsync(async () => {
     if (!supabase) return [] as Report[];
     const { data: rows, error: e } = await supabase.rpc('reported_messages');
     if (e) throw new Error('Şikayətləri yükləmək alınmadı');
@@ -18,14 +18,16 @@ export default function Reports() {
   const [note, setNote] = useState('');
   const restrict = async (uid: string, days: number) => {
     if (!supabase) return;
+    if (days > 0 && !window.confirm(`Göndərən ${days} gün məhdudlaşdırılsın?`)) return;
     const res = await supabase.rpc('restrict_user', { p_user: uid, p_days: days });
     setNote(res.error ? 'Yalnız admin istifadəçini məhdudlaşdıra bilər' : days > 0 ? `İstifadəçi ${days} gün məhdudlaşdırıldı` : 'Məhdudiyyət götürüldü');
   };
   const resolve = async (id: string, del: boolean) => {
     if (!supabase) return;
+    if (del && !window.confirm('Mesaj həmişəlik silinsin və şikayət bağlansın?')) return;
     const res = await supabase.rpc('resolve_report', { p_id: id, p_delete_message: del });
     setFailed(Boolean(res.error));
-    reload();
+    refresh();
   };
   return (
     <>
@@ -40,7 +42,7 @@ export default function Reports() {
               <p className="mt-1 whitespace-pre-line break-words">{r.body}</p>
               {r.reason && <p className="mt-1 text-sm">Səbəb: {r.reason}</p>}
               {r.status === 'open' && (
-                <div className="mt-2 flex gap-4">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                   {r.message_id && <button type="button" className="underline" onClick={() => void resolve(r.id, true)}>Mesajı sil və bağla</button>}
                   <button type="button" className="underline" onClick={() => void resolve(r.id, false)}>Bağla</button>
                   <button type="button" className="underline" onClick={() => void restrict(r.sender_id, 7)}>Göndərəni 7 gün məhdudlaşdır</button>

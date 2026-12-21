@@ -12,17 +12,26 @@ export default function Chat() {
   useSeo('Mesajlar', undefined, { noindex: true });
   const { id = '' } = useParams();
   const [note, setNote] = useState('');
-  const { data, loading, error, reload } = useAsync(async () => {
+  const { data, loading, error, reload, refresh } = useAsync(async () => {
     if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) return { friend: null, messages: [] as Msg[] };
     const friend = (await loadFriendships()).find((f) => f.other_id === id && f.status === 'accepted');
     if (!friend) return { friend: null, messages: [] as Msg[] };
+    const { data: auth } = await supabase.auth.getUser();
+    const me = auth.user?.id;
+    if (!me) return { friend: null, messages: [] as Msg[] };
+    // Yalnız mənimlə bu dost arasındakı yazışma; ən son 200 mesaj (yeni → köhnə seçilir, sonra düzülür)
     const { data: rows, error: e } = await supabase.from('direct_messages').select('*')
-      .or(`and(sender_id.eq.${id}),and(recipient_id.eq.${id})`).order('created_at', { ascending: true }).limit(200);
+      .or(`and(sender_id.eq.${me},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${me})`)
+      .order('created_at', { ascending: false }).limit(200);
     if (e) throw new Error('Mesajları yükləmək alınmadı');
     void supabase.rpc('mark_messages_read', { p_other: id });
-    return { friend, messages: rows as Msg[] };
+    return { friend, messages: [...(rows as Msg[])].reverse() };
   }, [id]);
-  useEffect(() => { const t = setInterval(reload, 15000); return () => clearInterval(t); }, [reload]);
+  // Səssiz yeniləmə: skelet göstərilmir, yazılmaqda olan mesaj itmir
+  useEffect(() => {
+    const t = setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+    return () => clearInterval(t);
+  }, [refresh]);
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -30,7 +39,7 @@ export default function Chat() {
     if (!supabase || !body) return;
     const res = await supabase.rpc('send_message', { p_to: id, p_body: body });
     setNote(res.error ? 'Göndərilmədi (çox sürətli yazırsınız və ya dostluq yoxdur)' : '');
-    if (!res.error) { form.reset(); reload(); }
+    if (!res.error) { form.reset(); refresh(); }
   };
   const report = async (mid: string) => {
     const reason = window.prompt('Şikayət səbəbi (istəyə görə)');
