@@ -7,12 +7,14 @@ import { teamApi } from '@/services/content';
 import { TeamCard } from '@/components/TeamCard';
 import { SendMessageDialog, type MessageTarget } from '@/components/SendMessageDialog';
 import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
+import { useT } from '@/lib/ui18n';
 import type { TeamMember } from '@/types';
 
 /** Koordinatorlar, müəllimlər və əməkdaşlar. Məlumat admin paneldəki «Əməkdaşlar» bölməsindən gəlir (cədvəl: team_members). */
 export default function Staff() {
   const t = useText();
-  useSeo('Əməkdaşlar', 'Hər iki kollecin koordinatorları, müəllimləri və əməkdaşları.');
+  const u = useT();
+  useSeo(t('page.staff.title'), u('staff.seo'));
   const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
   const { user } = useAuth();
   const [target, setTarget] = useState<MessageTarget | null>(null);
@@ -28,7 +30,7 @@ export default function Staff() {
       {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-64" />)}</div>
         : error ? <ErrorState message={error} onRetry={reload} />
         : data?.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.map((m) => <TeamCard key={m.id} m={m} onMessage={m.profileId && m.profileId !== user?.uid ? startMessage : undefined} />)}</div>
-        : <EmptyState title="Əməkdaş məlumatları hələ əlavə olunmayıb" text="Məlumatlar əlavə olunduqda burada görünəcək." />}
+        : <EmptyState title={u('staff.empty')} text={u('staff.emptyText')} />}
       <SendMessageDialog target={target} onClose={() => setTarget(null)} />
     </div>
   );

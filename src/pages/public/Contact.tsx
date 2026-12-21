@@ -8,11 +8,13 @@ import { teamApi } from '@/services/content';
 import { SocialLinks } from '@/components/SocialLinks';
 import { Card, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { StaffMessageForm, type MessageTarget } from '@/components/StaffMessageForm';
+import { useT } from '@/lib/ui18n';
 
 export default function Contact() {
-  useSeo('Əlaqə', 'DostEdu komandasının rəsmi əlaqə məlumatları və əməkdaşa mesaj göndərmə.');
   const contact = useContactInfo();
   const t = useText();
+  const u = useT();
+  useSeo(t('page.contact.title'), u('contact.seo'));
   const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
   const recipients = useMemo<MessageTarget[]>(
     () => (data ?? []).filter((m) => m.active && m.profileId).map((m) => ({ profileId: String(m.profileId), name: m.fullName, jobTitle: m.jobTitle })),
@@ -28,7 +30,7 @@ export default function Contact() {
             {contact.phone && <li className="flex gap-3"><Phone className="mt-1 size-5 shrink-0 text-brand" aria-hidden /><a className="hover:underline" href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></li>}
             {contact.address && <li className="flex gap-3"><MapPin className="mt-1 size-5 shrink-0 text-brand" aria-hidden /><span>{contact.address}</span></li>}
           </ul>
-        ) : <p className="text-muted">Rəsmi əlaqə məlumatları hələ əlavə edilməyib.</p>}
+        ) : <p className="text-muted">{u('contact.noInfo')}</p>}
         <SocialLinks className="mt-5" />
       </Card>
 
@@ -39,7 +41,7 @@ export default function Contact() {
           {loading ? <Skeleton className="h-64" />
             : error ? <ErrorState message={error} onRetry={reload} />
             : recipients.length ? <StaffMessageForm recipients={recipients} />
-            : <p className="text-muted">Mesaj göndərmək üçün hazırda əməkdaş əlavə olunmayıb.</p>}
+            : <p className="text-muted">{u('contact.noRecipients')}</p>}
         </Card>
       </section>
     </div>

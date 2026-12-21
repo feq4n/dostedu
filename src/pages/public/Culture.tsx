@@ -4,19 +4,25 @@ import { useSeo } from '@/hooks/useSeo';
 import { cultureApi } from '@/services/content';
 import { colleges } from '@/utils/labels';
 import { Badge, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
-
-const CATEGORIES = [['', 'Hamısı'], ['values', 'Milli dəyərlər'], ['traditions', 'Adət-ənənələr'], ['student_life', 'Tələbə həyatı']] as const;
+import { useT } from '@/lib/ui18n';
 
 export default function Culture() {
-  useSeo('Mədəniyyət və dostluq', 'Azərbaycan və Qazaxıstanın milli-mədəni dəyərləri, adət-ənənələri və tələbə həyatı.');
+  const u = useT();
+  useSeo(u('culture.title'), u('culture.text'));
+  const categories: readonly (readonly [string, string])[] = [
+    ['', u('common.all')],
+    ['values', u('culture.values')],
+    ['traditions', u('culture.traditions')],
+    ['student_life', u('culture.studentLife')],
+  ];
   const { data, loading, error, reload } = useAsync(() => cultureApi.list(), []);
   const [cat, setCat] = useState('');
   const shown = (data ?? []).filter((p) => !cat || p.category === cat);
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <PageHeader title="Mədəniyyət və dostluq" text="Azərbaycan və Qazaxıstanın milli-mədəni dəyərləri, adət-ənənələri və tələbə həyatı." />
-      <div role="group" aria-label="Bölmələr" className="mb-6 flex flex-wrap gap-2">
-        {CATEGORIES.map(([v, label]) => (
+      <PageHeader title={u('culture.title')} text={u('culture.text')} />
+      <div role="group" aria-label={u('culture.sections')} className="mb-6 flex flex-wrap gap-2">
+        {categories.map(([v, label]) => (
           <button key={v} type="button" aria-pressed={cat === v} onClick={() => setCat(v)} className={`rounded-full border border-current/20 px-3 py-1 text-sm ${cat === v ? 'font-semibold underline' : ''}`}>{label}</button>
         ))}
       </div>
@@ -25,7 +31,7 @@ export default function Culture() {
           {shown.map((p) => (
             <article key={p.id} className="rounded-2xl border border-current/10 p-5">
               <div className="flex flex-wrap gap-2">
-                <Badge>{CATEGORIES.find(([v]) => v === p.category)?.[1]}</Badge>
+                <Badge>{categories.find(([v]) => v === p.category)?.[1]}</Badge>
                 {p.college && <Badge>{colleges[p.college]}</Badge>}
               </div>
               <h2 className="mt-3 break-words text-xl font-semibold">{p.title}</h2>
@@ -33,7 +39,7 @@ export default function Culture() {
             </article>
           ))}
         </div>
-      ) : <EmptyState title="Hələ yazı yoxdur" text="Mədəniyyət və dostluq yazıları burada görünəcək." />}
+      ) : <EmptyState title={u('culture.empty')} text={u('culture.emptyText')} />}
     </div>
   );
 }

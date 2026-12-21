@@ -3,8 +3,12 @@ import { UI, type UiKey } from '@/config/uiStrings';
 import { fillVars } from '@/config/texts';
 
 const IDX: Record<Lang, 0 | 1 | 2> = { az: 0, kk: 1, en: 2 };
+const LOCALES: Record<Lang, string> = { az: 'az-AZ', kk: 'kk-KZ', en: 'en-GB' };
 
 type Vars = Record<string, string | number>;
+
+/** Cari dilə uyğun BCP 47 locale (Date.toLocale*String və localeCompare üçün). */
+export const localeOf = (lang: Lang = getLang()): string => LOCALES[lang];
 
 /** Cari dildə mətn qaytarır (komponentdən kənarda: xəta mesajları, utilitlər). */
 export function tr(key: UiKey, vars?: Vars, lang: Lang = getLang()): string {
