@@ -16,7 +16,7 @@ export function NotifyTab({ draft, update }: TabProps) {
   return (
     <div className="grid gap-6">
       <p className="rounded-xl border border-line bg-surface-2/60 p-4 text-sm text-muted">
-        Bu mətnlər həm push bildirişdə, həm də e-poçt bildirişinin başlığında və mətnində göstərilir. Yeri gələn məlumat <code className="rounded bg-surface px-1">{'{ad}'}</code> yer tutucusu ilə yazılır.
+        Bu mətnlər həm push bildirişdə, həm də e-poçt bildirişinin başlığında və mətnində göstərilir. Yeri gələn məlumat <code className="rounded bg-surface px-1">{'{sender}'}</code> kimi yer tutucu ilə yazılır.
         Boş sahə standart mətni saxlayır. Dəyişiklik yalnız <strong>yeni</strong> bildirişlərə təsir edir. Başlıq 160, mətn 500 simvola kəsilir.
         Server tərəfi üçün <code className="rounded bg-surface px-1">20261129000002_site_customization_v2.sql</code> miqrasiyası bazada tətbiq olunmalıdır.
       </p>
