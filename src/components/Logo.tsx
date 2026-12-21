@@ -13,7 +13,7 @@ export function BrandLogo({ className = 'size-10' }: { className?: string }) {
   // Standart emblem çərçivəsiz göstərilir; forma yalnız admin yüklədiyi şəklə tətbiq olunur.
   const shape = !logoUrl ? '' : `${logoShape === 'square' ? 'rounded-xl' : 'rounded-full'} bg-white ring-1 ring-line`;
   return (
-    <img src={logoUrl || '/logo-profile.png'} alt={`${orgName} loqosu`} {...(logoUrl ? {} : { width: 447, height: 447 })} decoding="async"
+    <img src={logoUrl || '/logo-profile.png?v=2'} alt={`${orgName} loqosu`} {...(logoUrl ? {} : { width: 447, height: 447 })} decoding="async"
       className={`shrink-0 ${shape} object-contain ${className}`} />
   );
 }
@@ -26,7 +26,7 @@ export function Logo({ to = '/', logoClass = 'size-10', textClass = 'text-xl' }:
   return (
     <Link to={to} className="inline-flex min-w-0 items-center gap-2.5" aria-label={`${siteName} — ana səhifə`}>
       <BrandLogo className={logoClass} />
-      {showName && <span className={`truncate font-display font-extrabold tracking-tight ${textClass}`}>{siteName === 'DostEdu' ? <>Dost<span className="text-brand">Edu</span></> : siteName}</span>}
+      {showName && <span className={`truncate font-display font-extrabold tracking-tight max-[379px]:text-base ${textClass}`}>{siteName === 'DostEdu' ? <>Dost<span className="text-brand">Edu</span></> : siteName}</span>}
     </Link>
   );
 }

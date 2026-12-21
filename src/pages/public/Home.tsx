@@ -5,13 +5,12 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { announcementsApi, eventsApi, isSampleMode, materialsApi } from '@/services/content';
 import { useAuth } from '@/context/AuthContext';
-import { BrandLogo } from '@/components/Logo';
 import { ICONS } from '@/components/icons';
 import { AnnouncementCard, EventCard, MaterialCard } from '@/components/cards';
 import { ButtonLink, EmptyState, ErrorState, ListSkeleton, SampleNotice } from '@/components/ui';
 import { useSiteSettings } from '@/services/site';
 import { CollegeCards } from '@/components/CollegeCards';
-import { useBranding, useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
+import { useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
 import { DEFAULT_QUICK_LINKS, isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
 import { useLang } from '@/lib/lang';
 import { mix, readableOn } from '@/lib/color';
@@ -33,7 +32,7 @@ function QuickAccess() {
   const lang = useLang();
   if (!quickLinks.length) return null;
   const stockById = new Map(DEFAULT_QUICK_LINKS.map((q) => [q.id, q]));
-  const cls = 'group flex min-h-24 items-center gap-2 rounded-2xl border border-line bg-surface p-2.5 shadow-card sm:p-4 transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
+  const cls = 'group relative flex min-h-24 flex-col items-start gap-2 sm:flex-row sm:items-center rounded-2xl border border-line bg-surface p-3 shadow-card sm:p-4 transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
   return (
     <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       {quickLinks.map(({ id, to, title: rawTitle, text: rawText, icon }) => {
@@ -45,11 +44,11 @@ function QuickAccess() {
         const body = (
           <>
             <span className="grid size-9 shrink-0 place-items-center rounded-full sm:size-14 bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-brand-ink"><Icon className="size-5" aria-hidden /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block break-words text-[13px] sm:text-base font-bold leading-tight">{title}</span>
+            <span className="w-full min-w-0 sm:w-auto sm:flex-1">
+              <span className="block text-sm sm:text-base font-bold leading-tight">{title}</span>
               {text && <span className="mt-0.5 block text-[11px] leading-snug text-muted sm:text-sm">{text}</span>}
             </span>
-            <ArrowRight className="hidden size-4 shrink-0 text-brand min-[360px]:block" aria-hidden />
+            <ArrowRight className="absolute right-3 top-5 size-4 shrink-0 text-brand sm:static" aria-hidden />
           </>
         );
         return isExternalUrl(to)
@@ -79,7 +78,6 @@ export default function Home() {
   const site = useSiteSettings();
   const home = useHomeConfig();
   const { registration } = useFeatures();
-  const { orgName } = useBranding();
   const ann = useAsync(() => announcementsApi.list(), []);
   const ev = useAsync(() => eventsApi.list(), []);
   const mat = useAsync(() => materialsApi.list(), []);
@@ -102,12 +100,6 @@ export default function Home() {
       {!onCustom && <div aria-hidden className="hero-pattern pointer-events-none absolute inset-0" />}
       <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 sm:gap-x-8 sm:px-6 sm:py-16`}>
         <div className="rise contents">
-          {home.showInstitutionChip && lang !== 'az' && (
-            <div className="col-span-2 mb-5 inline-flex items-center gap-2.5 justify-self-start rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-card">
-              <BrandLogo className="size-8" />
-              <span className="text-sm font-semibold text-brand-dark dark:text-brand">{orgName}</span>
-            </div>
-          )}
           <h1 className={`col-start-1 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
           <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end" />
           <p className={`col-span-2 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
