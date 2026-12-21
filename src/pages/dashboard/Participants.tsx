@@ -24,20 +24,21 @@ async function load() {
 
 export default function Participants() {
   useSeo('İştirakçılar', undefined, { noindex: true });
-  const { data, loading, error, reload } = useAsync(load, []);
+  const { data, loading, error, reload, refresh } = useAsync(load, []);
   const [saveError, setSaveError] = useState('');
   const [role, setRole] = useState('');
+  // Əməliyyatdan sonra siyahı səssiz yenilənir: skelet göstərilmir, seçilmiş rol filtri və səhifə yerində qalır
   const addFriend = async (id: string) => {
     if (!supabase) return;
     const res = await supabase.rpc('send_friend_request', { p_user: id });
     setSaveError(res.error ? 'İstək göndərilmədi (artıq göndərilib və ya limit dolub)' : '');
-    reload();
+    refresh();
   };
   const toggle = async (value: boolean, column: 'show_in_directory' | 'achievements_public' = 'show_in_directory') => {
     if (!supabase || !data) return;
     const res = await supabase.from('profiles').update({ [column]: value }).eq('id', data.uid);
     setSaveError(res.error ? 'Dəyişikliyi saxlamaq alınmadı' : '');
-    reload();
+    refresh();
   };
   const shown = (data?.rows ?? []).filter((r) => !role || r.role === role);
   return (
