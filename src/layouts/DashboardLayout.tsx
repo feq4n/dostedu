@@ -12,10 +12,10 @@ export default function DashboardLayout() {
   const unreadReplies = useStaffUnread('student');
   const items: NavItem[] = [
     { to: '/dashboard', label: t('dash.nav.overview'), icon: <LayoutDashboard className="size-5" />, end: true },
-    { to: '/dashboard/participants', label: 'İştirakçılar', icon: <Users className="size-5" /> },
-    { to: '/dashboard/certificates', label: 'Sertifikatlar', icon: <Award className="size-5" /> },
-    { to: '/dashboard/project-submissions', label: 'Layihə təqdimi', icon: <Upload className="size-5" /> },
-    { to: '/dashboard/friends', label: 'Dostlarım', icon: <HeartHandshake className="size-5" /> },
+    { to: '/dashboard/participants', label: t('ov.link.participants'), icon: <Users className="size-5" /> },
+    { to: '/dashboard/certificates', label: t('ov.nav.certificates'), icon: <Award className="size-5" /> },
+    { to: '/dashboard/project-submissions', label: t('ov.nav.submit'), icon: <Upload className="size-5" /> },
+    { to: '/dashboard/friends', label: t('ov.nav.friends'), icon: <HeartHandshake className="size-5" /> },
     { to: '/dashboard/forms', label: t('dash.nav.forms'), icon: <ClipboardList className="size-5" /> },
     { to: '/dashboard/messages', label: t('dash.nav.messages'), icon: <Send className="size-5" />, badge: unreadReplies },
     { to: '/dashboard/saved', label: t('dash.nav.saved'), icon: <Bookmark className="size-5" /> },
