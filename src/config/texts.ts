@@ -79,7 +79,6 @@ export const TEXTS: TextDef[] = [
   t('admin.nav.appearance', 'Kabinet və admin paneli', 'Admin menyusu: görünüş', 'Görünüş və tənzimləmələr'),
   t('admin.nav.activity', 'Kabinet və admin paneli', 'Admin menyusu: hərəkət jurnalı', 'Hərəkət jurnalı'),
   t('admin.nav.pages', 'Kabinet və admin paneli', 'Admin menyusu: əlavə səhifələr', 'Əlavə səhifələr'),
-  t('admin.nav.site', 'Kabinet və admin paneli', 'Admin menyusu: sayt parametrləri', 'Sayt parametrləri'),
   t('admin.nav.users', 'Kabinet və admin paneli', 'Admin menyusu: istifadəçilər', 'İstifadəçilər'),
   t('admin.nav.messages', 'Kabinet və admin paneli', 'Admin menyusu: mesajlar', 'Mesajlar'),
   t('admin.nav.guide', 'Kabinet və admin paneli', 'Admin menyusu: bələdçi', 'Bələdçi'),
