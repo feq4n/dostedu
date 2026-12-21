@@ -16,9 +16,18 @@ describe('translations', () => {
       }
     });
 
-    it(`${lang}: nav labels and extra keys are translated`, () => {
+    it(`${lang}: nav labels and extra keys are translated with the same placeholders`, () => {
       for (const n of DEFAULT_NAV) expect(TRANSLATIONS[lang][`nav.${n.id}`], n.id).toBeTruthy();
-      for (const k of Object.keys(EXTRA_AZ)) expect(TRANSLATIONS[lang][k], k).toBeTruthy();
+      for (const [k, az] of Object.entries(EXTRA_AZ)) {
+        const tr = TRANSLATIONS[lang][k];
+        expect(tr, k).toBeTruthy();
+        expect(vars(tr), k).toEqual(vars(az));
+      }
+    });
+
+    it(`${lang}: home hero is translated`, () => {
+      expect(TRANSLATIONS[lang]['home.hero.title']).toBeTruthy();
+      expect(TRANSLATIONS[lang]['home.hero.text']).toBeTruthy();
     });
   }
 });

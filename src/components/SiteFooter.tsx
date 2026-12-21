@@ -31,7 +31,7 @@ export function SiteFooter() {
           )}
         </div>
 
-        <nav aria-label="Alt naviqasiya">
+        <nav aria-label={t('footer.nav')}>
           <h2 className="eyebrow">{t('footer.links')}</h2>
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-0.5 text-sm text-muted">
             {links.map((l) => (
@@ -57,7 +57,7 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-24 pt-5 text-center text-xs text-muted sm:flex-row sm:px-6 sm:py-5 sm:text-left">
           <p>© {new Date().getFullYear()} {s.siteName} · {orgName}</p>
-          <p><Link className="hover:underline" to="/privacy">Məxfilik</Link> · <Link className="hover:underline" to="/rules">Kontent qaydaları</Link></p>
+          <p><Link className="hover:underline" to="/privacy">{t('footer.privacy')}</Link> · <Link className="hover:underline" to="/rules">{t('footer.rules')}</Link></p>
           <p>
             {DEVELOPER.label}{' '}
             <a href={DEVELOPER.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{DEVELOPER.name}</a>

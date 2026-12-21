@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { ChevronRight, Ellipsis, LogOut } from 'lucide-react';
+import { LangSwitch } from '@/components/LangSwitch';
 import { LiveNotifier } from '@/components/LiveNotifier';
 import { BrandLogo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -67,17 +68,18 @@ export default function AppShell({ items, title, extra }: { items: NavItem[]; ti
 
   return (
     <div className="studio min-h-dvh bg-bg text-ink">
-      <a href="#main" className="skip-link">Əsas məzmuna keç</a>
+      <a href="#main" className="skip-link">{t('layout.skip')}</a>
       <LiveNotifier />
 
       <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur sm:px-6">
         <Link to="/" aria-label={t('shell.back')} className="shrink-0"><BrandLogo className="size-7" /></Link>
-        <nav aria-label="Yol" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
+        <nav aria-label={t('shell.path')} className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
           <span className="hidden truncate text-muted sm:inline">{title}</span>
           {current && <ChevronRight className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />}
           {current && <span className="truncate font-semibold" aria-current="page">{current.label}</span>}
         </nav>
         <Link to="/" className="hidden h-9 items-center rounded-md px-3 text-sm font-semibold text-muted transition hover:bg-surface-2 hover:text-ink md:inline-flex">{t('shell.back')}</Link>
+        <LangSwitch />
         <ThemeToggle />
       </header>
 
@@ -89,7 +91,7 @@ export default function AppShell({ items, title, extra }: { items: NavItem[]; ti
         </AnimatePresence>
       </main>
 
-      {/* Supabase tipli üzən dock: yuvarlaq düymələrdən ibarət kapsul */}
+      {/* Supabase tipli üən dock: yuvarlaq düymələrdən ibarət kapsul */}
       <nav aria-label={title} className="studio-bottom-nav pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
         <ul className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface/90 p-2.5 shadow-pop backdrop-blur-md">
           {dockItems.map((i) => (
@@ -127,7 +129,7 @@ export default function AppShell({ items, title, extra }: { items: NavItem[]; ti
                         className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition', isActive ? 'bg-brand-soft text-brand' : 'text-ink hover:bg-surface-2')}>
                         <span aria-hidden className="shrink-0">{i.icon}</span>
                         <span className="flex-1">{i.label}</span>
-                        {!!i.badge && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-brand-ink" aria-label={`${i.badge} oxunmamış`}>{i.badge}</span>}
+                        {!!i.badge && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-brand-ink" aria-label={`${i.badge} ${t('shell.unread')}`}>{i.badge}</span>}
                       </NavLink>
                     </li>
                   ))}
@@ -139,7 +141,7 @@ export default function AppShell({ items, title, extra }: { items: NavItem[]; ti
                   <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">{initial}</span>
                   <div className="min-w-0"><p className="truncate text-sm font-bold">{name}</p><p className="text-xs text-muted">{roleLabels[role]}</p></div>
                 </div>
-                <button onClick={out} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted transition hover:bg-surface-2 hover:text-ink"><LogOut className="size-5" aria-hidden />Çıxış</button>
+                <button onClick={out} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted transition hover:bg-surface-2 hover:text-ink"><LogOut className="size-5" aria-hidden />{t('shell.logout')}</button>
               </div>
             </m.div>
           </div>
