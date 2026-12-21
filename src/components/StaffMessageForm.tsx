@@ -5,7 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { MESSAGE_MAX, SENDER_GROUP_MAX, SENDER_NAME_MAX, SUBJECT_MAX, validateStaffMessageFields } from '@/lib/staffMessages';
 import { sendStaffMessage } from '@/services/staffMessages';
 import { friendlyError } from '@/utils/errors';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { Turnstile, useCaptcha } from '@/components/Turnstile';
+import { tr, useT } from '@/lib/ui18n';
 
 import { colleges } from '@/utils/labels';
 
@@ -22,6 +23,7 @@ interface Props {
 const label = (t: MessageTarget) => (t.jobTitle ? `${t.name} — ${t.jobTitle}` : t.name);
 
 export function StaffMessageForm({ target, recipients = [], onSent, onCancel, onBusyChange }: Props) {
+  const u = useT();
   const toast = useToast();
   const { profile } = useAuth();
   const [busy, setBusyState] = useState(false);
@@ -54,11 +56,11 @@ export function StaffMessageForm({ target, recipients = [], onSent, onCancel, on
     setServerError('');
     if (Object.keys(validateStaffMessageFields(fields)).length) return;
     // CAPTCHA yalnız hesabsız (qonaq) göndərişlər üçündür; daxil olmuş istifadəçi Supabase sessiyası ilə təsdiqlənir.
-    if (!profile && cap.missing) { setServerError(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (!profile && cap.missing) { setServerError(tr('captcha.required')); return; }
     setBusy(true);
     try {
       await sendStaffMessage({ ...fields, website, captchaToken: profile ? undefined : cap.token ?? undefined });
-      toast.success('Mesajınız göndərildi.');
+      toast.success(u('msg.sent'));
       setSubject('');
       setMessage('');
       setSubmitted(false);
@@ -74,30 +76,30 @@ export function StaffMessageForm({ target, recipients = [], onSent, onCancel, on
   return (
     <form onSubmit={submit} noValidate className="relative grid gap-4">
       {target
-        ? <TextField label="Kimə" value={label(target)} readOnly />
+        ? <TextField label={u('msg.to')} value={label(target)} readOnly />
         : (
-          <SelectField label="Kimə" value={recipientId} onChange={(e) => setRecipientId(e.target.value)} disabled={busy} error={errors.recipient}>
-            <option value="">Əməkdaşı seçin</option>
+          <SelectField label={u('msg.to')} value={recipientId} onChange={(e) => setRecipientId(e.target.value)} disabled={busy} error={errors.recipient}>
+            <option value="">{u('msg.v.recipient')}</option>
             {recipients.map((r) => <option key={r.profileId} value={r.profileId}>{label(r)}</option>)}
           </SelectField>
         )}
-      <TextField label="Ad və soyad" value={senderName} onChange={(e) => setGuestName(e.target.value)} readOnly={nameLocked} maxLength={SENDER_NAME_MAX}
+      <TextField label={u('msg.name')} value={senderName} onChange={(e) => setGuestName(e.target.value)} readOnly={nameLocked} maxLength={SENDER_NAME_MAX}
         autoComplete="name" disabled={busy} error={errors.senderName} />
-      <TextField label="Kollec" value={senderGroup} onChange={(e) => setGuestGroup(e.target.value)} readOnly={groupLocked} maxLength={SENDER_GROUP_MAX}
+      <TextField label={u('msg.college')} value={senderGroup} onChange={(e) => setGuestGroup(e.target.value)} readOnly={groupLocked} maxLength={SENDER_GROUP_MAX}
         autoComplete="off" disabled={busy} error={errors.senderGroup} />
-      {!profile && <p className="text-sm text-muted" data-testid="guest-unverified-note">Hesabsız göndərdiyiniz mesajda yazdığınız ad və kollec təsdiqlənmir; əməkdaş onu «təsdiqlənməmiş» kimi görəcək.</p>}
+      {!profile && <p className="text-sm text-muted" data-testid="guest-unverified-note">{u('msg.guestNote')}</p>}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>Bu sahəni boş buraxın<input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} data-testid="honeypot" /></label>
+        <label>{u('msg.honeypot')}<input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} data-testid="honeypot" /></label>
       </div>
-      <TextField label="Mövzu" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={SUBJECT_MAX} autoComplete="off" disabled={busy}
+      <TextField label={u('msg.subject')} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={SUBJECT_MAX} autoComplete="off" disabled={busy}
         error={errors.subject} hint={`${subject.length} / ${SUBJECT_MAX}`} />
-      <TextArea label="Mesaj" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={MESSAGE_MAX} disabled={busy}
+      <TextArea label={u('msg.message')} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={MESSAGE_MAX} disabled={busy}
         error={errors.message} hint={`${message.length} / ${MESSAGE_MAX}`} />
       {!profile && <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />}
       {serverError && <ErrorBanner>{serverError}</ErrorBanner>}
       <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-        {onCancel && <Button variant="secondary" className="w-full sm:w-auto" onClick={onCancel} disabled={busy}>Ləğv et</Button>}
-        <Button type="submit" className="w-full sm:w-auto" loading={busy}>Göndər</Button>
+        {onCancel && <Button variant="secondary" className="w-full sm:w-auto" onClick={onCancel} disabled={busy}>{u('msg.cancel')}</Button>}
+        <Button type="submit" className="w-full sm:w-auto" loading={busy}>{u('msg.send')}</Button>
       </div>
     </form>
   );

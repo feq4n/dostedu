@@ -3,11 +3,13 @@
  * Üç elementli kortej tələb olunduğu üçün tərcüməni buraxmaq mümkün deyil (TypeScript xəta verir).
  * `{ad}` kimi yer tutucular `useT()` / `tr()` çağırışında əvəz olunur.
  * Admin panelindən dəyişdirilən mətnlər `texts.ts` / `textsI18n.ts` reyestrində qalır.
- * Mətnlər sahələrə görə fayllara bölünür (uiPublic.ts, uiPages.ts, uiMisc.ts və s.) və burada birləşdirilir.
+ * Mətnlər sahələrə görə fayllara bölünür (uiPublic.ts, uiPages.ts, uiMisc.ts, uiErrors.ts, uiMessaging.ts) və burada birləşdirilir.
  */
 import { UI_PUBLIC } from '@/config/uiPublic';
 import { UI_PAGES } from '@/config/uiPages';
 import { UI_MISC } from '@/config/uiMisc';
+import { UI_ERRORS } from '@/config/uiErrors';
+import { UI_MESSAGING } from '@/config/uiMessaging';
 
 export type Tri = readonly [az: string, kk: string, en: string];
 
@@ -31,6 +33,6 @@ const UI_CORE = {
   'team.emptyText': ['Üzvlər əlavə olunduqda burada görünəcək.', 'Мүшелер қосылған кезде осында көрінеді.', 'Members will appear here once they are added.'],
 } as const satisfies Record<string, Tri>;
 
-export const UI = { ...UI_CORE, ...UI_PUBLIC, ...UI_PAGES, ...UI_MISC } as const satisfies Record<string, Tri>;
+export const UI = { ...UI_CORE, ...UI_PUBLIC, ...UI_PAGES, ...UI_MISC, ...UI_ERRORS, ...UI_MESSAGING } as const satisfies Record<string, Tri>;
 
 export type UiKey = keyof typeof UI;

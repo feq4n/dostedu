@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/ui18n';
 
 /**
  * Cloudflare Turnstile (CAPTCHA). Sayt açarı (ictimai) VITE_TURNSTILE_SITE_KEY ilə verilir.
@@ -7,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export const TURNSTILE_SITE_KEY = ((import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? '').trim();
 export const captchaEnabled = TURNSTILE_SITE_KEY !== '';
+/** Azərbaycanca standart mətn (köhnə istifadələr üçün). Yeni kodda `tr('captcha.required')` istifadə edin: cari dildə qaytarır. */
 export const CAPTCHA_REQUIRED_MESSAGE = 'Təhlükəsizlik yoxlamasını (CAPTCHA) tamamlayın.';
 
 interface TurnstileApi {
@@ -44,6 +46,7 @@ export function useCaptcha() {
 interface Props { onToken: (token: string | null) => void; resetSignal?: number; className?: string }
 
 export function Turnstile({ onToken, resetSignal = 0, className }: Props) {
+  const u = useT();
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const cb = useRef(onToken);
@@ -81,7 +84,7 @@ export function Turnstile({ onToken, resetSignal = 0, className }: Props) {
   return (
     <div className={className}>
       <div ref={box} data-testid="turnstile" className="min-h-[65px]" />
-      {failed && <p role="alert" className="text-sm text-danger">Təhlükəsizlik yoxlaması yüklənmədi. Səhifəni yeniləyin və ya reklam bloklayıcını söndürün.</p>}
+      {failed && <p role="alert" className="text-sm text-danger">{u('captcha.loadFail')}</p>}
     </div>
   );
 }

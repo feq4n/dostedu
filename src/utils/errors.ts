@@ -1,36 +1,43 @@
 import { NotConfiguredError } from '@/lib/supabase';
 import { readDemoSession } from '@/lib/demoAuth';
 import { UploadError } from '@/utils/upload';
+import { tr } from '@/lib/ui18n';
+import type { UiKey } from '@/config/uiStrings';
 
-/** Formlar (supabase/migrations/20261004000003_native_forms.sql) sabit kodlu xəta mesajları qaytarır. */
-const FORM_ERRORS: Record<string, string> = {
-  'form-unavailable': 'Bu form tapılmadı, bağlanıb və ya sizin üçün açıq deyil.',
-  'form-closed': 'Bu formun qəbul müddəti bitib.',
-  'form-not-allowed': 'Bu form sizin üçün nəzərdə tutulmayıb.',
-  'form-already-submitted': 'Siz bu formu artıq doldurmusunuz.',
-  'invalid-answers': 'Cavablar düzgün deyil. Sahələri yoxlayıb yenidən göndərin.',
-  'invalid-form': 'Formun sualları düzgün deyil. Sual mətnlərini və variantları yoxlayın.',
-  'login-required': 'Bu form yalnız daxil olmuş tələbələr üçündür. Zəhmət olmasa daxil olun.',
+/** Serverin (migrations/*.sql) qaytardığı sabit kodlu mesajlar → tərcümə açarı. */
+const SERVER_MESSAGES: Record<string, UiKey> = {
+  // Formlar (supabase/migrations/20261004000003_native_forms.sql)
+  'form-unavailable': 'err.formUnavailable',
+  'form-closed': 'err.formClosed',
+  'form-not-allowed': 'err.formNotAllowed',
+  'form-already-submitted': 'err.formAlreadySubmitted',
+  'invalid-answers': 'err.invalidAnswers',
+  'invalid-form': 'err.invalidForm',
+  'login-required': 'err.loginRequired',
   // Əməkdaşlara mesajlar (supabase/migrations/20261007000001_staff_messages.sql)
-  'invalid-recipient': 'Bu əməkdaşa hazırda mesaj göndərmək mümkün deyil.',
-  'message-self': 'Özünüzə mesaj göndərə bilməzsiniz.',
-  'message-rate-limit': 'Qısa müddətdə çox mesaj göndərdiniz. Bir az gözləyib yenidən cəhd edin.',
-  'message-immutable': 'Göndərilmiş mesajı dəyişmək mümkün deyil.',
-  'invalid-staff-account': 'Seçilən hesab admin və ya redaktor olmalıdır.',
-  'invalid-message': 'Ad, kollec, mövzu və mesaj düzgün doldurulmalıdır.',
-  'invalid-sender-name': 'Ad və soyadı düzgün daxil edin.',
-  'invalid-sender-group': 'Kolleci düzgün daxil edin.',
-  'captcha-failed': 'Təhlükəsizlik yoxlaması (CAPTCHA) uğursuz oldu. Yenidən cəhd edin.',
-  'email-domain-not-allowed': 'Qeydiyyat yalnız icazə verilmiş e-poçt domenləri üçün açıqdır.',
-  'guest-no-reply': 'Bu mesajı hesabsız istifadəçi göndərib, ona cavab vermək mümkün deyil.',
-  'reply-not-allowed': 'Bu mesaja cavab vermək icazəniz yoxdur.',
+  'invalid-recipient': 'err.invalidRecipient',
+  'message-self': 'err.messageSelf',
+  'message-rate-limit': 'err.messageRateLimit',
+  'message-immutable': 'err.messageImmutable',
+  'invalid-staff-account': 'err.invalidStaffAccount',
+  'invalid-message': 'err.invalidMessage',
+  'invalid-sender-name': 'err.invalidSenderName',
+  'invalid-sender-group': 'err.invalidSenderGroup',
+  'captcha-failed': 'err.captcha',
+  'email-domain-not-allowed': 'err.emailDomain',
+  'guest-no-reply': 'err.guestNoReply',
+  'reply-not-allowed': 'err.replyNotAllowed',
+  'invalid-college': 'err.invalidCollege',
+  'super-admin-protected': 'err.superAdmin',
+  'file-missing': 'err.fileMissing',
+  'file-too-large': 'err.fileTooLarge',
+  'file-type-mismatch': 'err.fileTypeMismatch',
 };
 
-/** İstifadəçiyə texniki detalları göstərmədən, Azərbaycan dilində aydın mesaj qaytarır. */
+/** İstifadəçiyə texniki detalları göstərmədən, cari dildə aydın mesaj qaytarır. */
 export function friendlyError(err: unknown): string {
   if (err instanceof NotConfiguredError) {
-    if (readDemoSession()) return 'Test rejimi: verilənlər bazası (Supabase) qoşulmayıb, ona görə bu bölmədə məlumat yüklənmir və saxlanmır.';
-    return 'Xidmət hələ qoşulmayıb. Sayt sahibi Supabase konfiqurasiyasını tamamlamalıdır.';
+    return readDemoSession() ? tr('err.demo') : tr('err.notConfigured');
   }
   if (err instanceof UploadError) return err.message;
   const e = (typeof err === 'object' && err ? err : {}) as { code?: unknown; name?: unknown; message?: unknown; status?: unknown };
@@ -38,69 +45,64 @@ export function friendlyError(err: unknown): string {
   const name = e.name ? String(e.name) : '';
   const message = e.message ? String(e.message) : '';
 
-  const formMsg = FORM_ERRORS[message];
-  if (formMsg) return formMsg;
+  const serverKey = SERVER_MESSAGES[message];
+  if (serverKey) return tr(serverKey);
 
-  if (code === 'invalid-college' || message === 'invalid-college') return 'Kolleci seçin.';
+  if (code === 'invalid-college') return tr('err.invalidCollege');
 
   if (name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed/i.test(message)) {
-    return 'Şəbəkə xətası. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+    return tr('err.network');
   }
-
-  if (message === 'super-admin-protected') return 'Developer hesabı dəyişdirilə, silinə və ya deaktiv edilə bilməz.';
-  if (message === 'file-missing') return 'Fayl serverdə tapılmadı. Yenidən yükləyin.';
-  if (message === 'file-too-large') return 'Fayl 25 MB-dan böyük ola bilməz.';
-  if (message === 'file-type-mismatch') return 'Faylın tipi uzantısına uyğun gəlmir.';
 
   switch (code) {
     // ---- Supabase Auth
     case 'invalid_credentials':
     case 'user_not_found':
-      return 'E-poçt və ya şifrə yanlışdır.';
+      return tr('err.invalidCredentials');
     case 'email_not_confirmed':
-      return 'E-poçt ünvanı hələ təsdiqlənməyib. Poçtunuza göndərilən keçidə baxın.';
+      return tr('err.emailNotConfirmed');
     case 'user_already_exists':
     case 'email_exists':
-      return 'Bu e-poçt ünvanı ilə artıq qeydiyyatdan keçilib.';
+      return tr('err.userExists');
     case 'otp_invalid':
-      return 'Kod 6 rəqəmdən ibarət olmalıdır.';
+      return tr('err.otpInvalid');
     case 'otp_expired':
     case 'otp_disabled':
-      return 'Kod yanlışdır və ya müddəti bitib. Yeni kod istəyin.';
+      return tr('err.otpExpired');
     case 'captcha_failed':
-      return 'Təhlükəsizlik yoxlaması (CAPTCHA) uğursuz oldu. Yenidən cəhd edin.';
+      return tr('err.captcha');
     case 'weak_password':
-      return 'Şifrə çox zəifdir. Ən azı 8 simvoldan istifadə edin.';
+      return tr('err.weakPassword');
     case 'same_password':
-      return 'Yeni şifrə köhnə şifrədən fərqli olmalıdır.';
+      return tr('err.samePassword');
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
     case 'over_sms_send_rate_limit':
     case '429':
-      return 'Çox sayda cəhd edildi. Bir az gözləyib yenidən yoxlayın.';
+      return tr('err.rateLimit');
     case 'session_expired':
     case 'session_not_found':
     case 'bad_jwt':
     case 'PGRST301':
-      return 'Sessiyanın müddəti bitib. Yenidən daxil olun.';
+      return tr('err.sessionExpired');
     // ---- Postgres / PostgREST
     case '42501':
     case 'no-rows':
-      return 'Bu əməliyyat üçün icazəniz yoxdur və ya qeyd tapılmadı.';
+      return tr('err.forbidden');
     case 'PGRST116':
     case '22P02':
-      return 'Axtarılan məlumat tapılmadı.';
+      return tr('err.notFound');
     case '23503':
-      return 'Seçilmiş məlumat düzgün deyil. Yenidən yoxlayın.';
+      return tr('err.fkInvalid');
     case '23505':
-      return 'Bu qeyd artıq mövcuddur.';
+      return tr('err.duplicate');
     case 'validation_failed':
     case '23514':
     case '23502':
-      return 'Daxil edilən məlumatlar düzgün deyil. Sahələri yoxlayın.';
+      return tr('err.validation');
     case '57014':
-      return 'Sorğu limiti aşıldı. Bir az sonra yenidən cəhd edin.';
+      return tr('err.timeout');
     default:
-      return 'Gözlənilməz xəta baş verdi. Bir az sonra yenidən cəhd edin.';
+      return tr('err.unknown');
   }
 }
