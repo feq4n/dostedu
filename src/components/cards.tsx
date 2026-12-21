@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Bookmark, BookmarkCheck, Calendar, Download, ExternalLink, FileArchive, FileSpreadsheet, FileText, Film, Link2, MapPin, Presentation, Star } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Calendar, Download, ExternalLink, File as FileIcon, FileArchive, FileSpreadsheet, FileText, FileType, Film, Link2, MapPin, Presentation, Star } from 'lucide-react';
 import type { Announcement, EventItem, Material, MaterialType } from '@/types';
 import { materialTypes } from '@/utils/labels';
 import { useCategoryMaps } from '@/hooks/useCategoryMaps';
@@ -46,7 +46,7 @@ export function EventCard({ e }: { e: EventItem }) {
   );
 }
 
-const typeIcon: Record<MaterialType, typeof FileText> = { pdf: FileText, doc: FileText, ppt: Presentation, xls: FileSpreadsheet, txt: FileText, zip: FileArchive, video: Film, link: Link2 };
+const typeIcon: Record<MaterialType, typeof FileText> = { pdf: FileType, doc: FileText, ppt: Presentation, xls: FileSpreadsheet, txt: FileIcon, zip: FileArchive, video: Film, link: Link2 };
 
 /** Faylı olan material üçün endirmə ünvanı (Storage `?download=`), keçidli material üçün https keçidi. */
 export const materialAction = (m: Material): { href: string; download: boolean } | null => {
