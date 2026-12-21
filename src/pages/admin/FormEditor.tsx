@@ -42,6 +42,11 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
   const [preview, setPreview] = useState(false);
 
   const patchField = (i: number, p: Partial<FormField>) => setFields((fs) => fs.map((f, j) => (j === i ? { ...f, ...p } : f)));
+  const removeField = (i: number) => {
+    const label = fields[i]?.label.trim();
+    if (label && !window.confirm(`“${label}” sualı silinsin?`)) return;
+    setFields((fs) => fs.filter((_, j) => j !== i));
+  };
   const move = (i: number, d: -1 | 1) => setFields((fs) => {
     const j = i + d;
     if (j < 0 || j >= fs.length) return fs;
@@ -114,7 +119,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
                 <div className="flex gap-1">
                   <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} yuxarı`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-4" aria-hidden /></Button>
                   <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} aşağı`} disabled={i === fields.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-4" aria-hidden /></Button>
-                  <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} sil`} onClick={() => setFields((fs) => fs.filter((_, j) => j !== i))}><Trash2 className="size-4" aria-hidden /></Button>
+                  <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} sil`} onClick={() => removeField(i)}><Trash2 className="size-4" aria-hidden /></Button>
                 </div>
               </div>
               <TextField label="Sual mətni" value={f.label} maxLength={200} onChange={(e) => patchField(i, { label: e.target.value })} />
