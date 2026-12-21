@@ -182,7 +182,7 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
   it('qonaq giriş etmədən formu görür; Kimə siyahısında yalnız aktiv və hesaba bağlı əməkdaşlar var', async () => {
     wrap(<Contact />);
     const select = await screen.findByLabelText('Kimə');
-    const options = within(select).getAllByRole('option').map((o) => o.textContent);
+    const options = within(select).getAllByRole('option', { hidden: true }).map((o) => o.textContent);
     expect(options).toEqual(['Əməkdaşı seçin', 'Aysel Məmmədova — Dekan müavini']);
     for (const l of ['Ad və soyad', 'Kollec', 'Mövzu', 'Mesaj']) expect(screen.getByLabelText(l)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Göndər' })).toBeInTheDocument();
@@ -221,7 +221,7 @@ describe('Əlaqə səhifəsi: əməkdaşa mesaj', () => {
     await screen.findByLabelText('Kimə');
     await typeAll();
     await userEvent.click(screen.getByRole('button', { name: 'Göndər' }));
-    expect(await screen.findByText('Əməkdaşı seçin', { selector: 'p, span, div' })).toBeInTheDocument();
+    expect(await screen.findByText('Əməkdaşı seçin', { selector: 'p' })).toBeInTheDocument();
     expect(h.send).not.toHaveBeenCalled();
   });
 
