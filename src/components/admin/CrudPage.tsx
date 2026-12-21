@@ -133,7 +133,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
           toast.success(editing === 'new' ? `${singular} əlavə olundu` : `${singular} yeniləndi`);
           setEditing(null); reload();
         }} />}
-      <ConfirmDialog open={!!deleting} title={`${singular} silinsin?`} text={`“${String(get(deleting, 'title') ?? get(deleting, 'subject') ?? get(deleting, 'question') ?? get(deleting, 'label') ?? get(deleting, 'fullName') ?? '')}” həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.`} loading={delBusy} onConfirm={confirmDelete} onClose={() => setDeleting(null)} />
+      <ConfirmDialog open={!!deleting} title={`${singular} silinsin?`} text={`“${String(get(deleting, 'title') ?? get(deleting, 'subject') ?? get(deleting, 'name') ?? get(deleting, 'question') ?? get(deleting, 'label') ?? get(deleting, 'fullName') ?? '')}” həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.`} loading={delBusy} onConfirm={confirmDelete} onClose={() => setDeleting(null)} />
     </>
   );
 }
