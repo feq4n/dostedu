@@ -31,7 +31,7 @@ export default function SentMessages() {
 
   return (
     <>
-      <PageHeader title="Göndərdiyim mesajlar" text="Əməkdaşlarna göndərdiyiniz müraciətlər və onların oxunma vəziyyəti." />
+      <PageHeader title="Göndərdiyim mesajlar" text="Əməkdaşlara göndərdiyiniz müraciətlər və onların oxunma vəziyyəti." />
       {loading ? <ListSkeleton rows={3} /> : error ? <ErrorState message={error} onRetry={reload} /> :
         data?.length ? (
           <ul className="grid gap-3">
