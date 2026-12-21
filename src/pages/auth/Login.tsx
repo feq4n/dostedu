@@ -13,7 +13,7 @@ import { AuthLayout } from './AuthLayout';
 export default function Login() {
   const t = useText();
   const { registration } = useFeatures();
-  useSeo('Daxil ol', undefined, { noindex: true });
+  useSeo(t('auth.login.title'), undefined, { noindex: true });
   const { login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
@@ -31,9 +31,9 @@ export default function Login() {
   return (
     <AuthLayout title={t('auth.login.title')} text={t('auth.login.text')}>
       <form onSubmit={onSubmit} noValidate className="grid gap-5">
-        <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', validate: (v) => isDemoUsername(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'E-poçt ünvanı düzgün deyil' })} />
-        <TextField label="Şifrə" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password', { required: 'Şifrəni yazın' })} />
-        <Link to="/forgot-password" className="-mt-2 text-sm font-semibold text-brand hover:underline">Şifrəni unutmusunuz?</Link>
+        <TextField label={t('auth.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: t('auth.emailRequired'), validate: (v) => isDemoUsername(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || t('auth.emailInvalid') })} />
+        <TextField label={t('auth.password')} type="password" autoComplete="current-password" error={errors.password?.message} {...register('password', { required: t('auth.passwordRequired') })} />
+        <Link to="/forgot-password" className="-mt-2 text-sm font-semibold text-brand hover:underline">{t('auth.forgot')}</Link>
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
         {err && <ErrorBanner>{err}</ErrorBanner>}
         <Button type="submit" size="lg" loading={isSubmitting}>{t('auth.login.title')}</Button>

@@ -15,7 +15,8 @@ import { VerifyCodeStep } from './VerifyCodeStep';
 interface Form { firstName: string; lastName: string; email: string; password: string; confirm: string }
 
 export default function Register() {
-  useSeo('Qeydiyyat', undefined, { noindex: true });
+  const t = useText();
+  useSeo(t('auth.register.title'), undefined, { noindex: true });
   const { register: signUp } = useAuth();
   const nav = useNavigate();
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<Form>();
@@ -24,7 +25,6 @@ export default function Register() {
   const [err, setErr] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
   const cap = useCaptcha();
-  const t = useText();
   const { registration } = useFeatures();
   const rules = useAuthRules();
 
@@ -55,7 +55,7 @@ export default function Register() {
 
   if (pendingEmail) {
     return (
-      <AuthLayout title="E-poçtu təsdiqləyin" text={`${pendingEmail} ünvanına 6 rəqəmli təsdiq kodu göndərildi. Kodu aşağıya yazın, hesabınız açılacaq.`}>
+      <AuthLayout title={t('reg.verifyTitle')} text={t('reg.verifyText', { email: pendingEmail })}>
         <VerifyCodeStep email={pendingEmail} onVerified={() => nav('/dashboard', { replace: true })} onBack={() => setPendingEmail('')} />
       </AuthLayout>
     );
@@ -65,20 +65,20 @@ export default function Register() {
     <AuthLayout title={t('auth.register.title')} text={t('auth.register.text')}>
       <form onSubmit={onSubmit} noValidate className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Ad" autoComplete="given-name" error={errors.firstName?.message} {...register('firstName', { required: 'Adı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
-          <TextField label="Soyad" autoComplete="family-name" error={errors.lastName?.message} {...register('lastName', { required: 'Soyadı yazın', maxLength: { value: 60, message: 'Ən çox 60 simvol' } })} />
+          <TextField label={t('reg.firstName')} autoComplete="given-name" error={errors.firstName?.message} {...register('firstName', { required: t('reg.firstRequired'), maxLength: { value: 60, message: t('reg.max60') } })} />
+          <TextField label={t('reg.lastName')} autoComplete="family-name" error={errors.lastName?.message} {...register('lastName', { required: t('reg.lastRequired'), maxLength: { value: 60, message: t('reg.max60') } })} />
         </div>
-        <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'E-poçt ünvanı düzgün deyil' }, validate: (e) => isEmailDomainAllowed(e, rules.allowedDomains) || `Qeydiyyat yalnız bu e-poçt domenləri üçün açıqdır: ${rules.allowedDomains.join(', ')}` })} />
+        <TextField label={t('auth.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: t('auth.emailRequired'), pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('auth.emailInvalid') }, validate: (e) => isEmailDomainAllowed(e, rules.allowedDomains) || t('reg.domainOnly', { domains: rules.allowedDomains.join(', ') }) })} />
         <CollegeFields value={college} errors={collegeErrors} onChange={(v) => { setCollege(v); setCollegeErrors({}); }} />
-        <TextField label="Şifrə" type="password" autoComplete="new-password" hint="Ən azı 8 simvol, hərf və rəqəm" error={errors.password?.message}
-          {...register('password', { required: 'Şifrəni yazın', minLength: { value: 8, message: 'Şifrə ən azı 8 simvol olmalıdır' }, validate: (p) => (/[A-Za-zƏəİıÖöÜüŞşÇçĞğ]/.test(p) && /\d/.test(p)) || 'Şifrədə hərf və rəqəm olmalıdır' })} />
-        <TextField label="Şifrəni təkrarlayın" type="password" autoComplete="new-password" error={errors.confirm?.message}
-          {...register('confirm', { required: 'Şifrəni təkrar yazın', validate: (c) => c === watch('password') || 'Şifrələr eyni deyil' })} />
+        <TextField label={t('auth.password')} type="password" autoComplete="new-password" hint={t('reg.passwordHint')} error={errors.password?.message}
+          {...register('password', { required: t('auth.passwordRequired'), minLength: { value: 8, message: t('reg.passwordMin') }, validate: (p) => (/[A-Za-zƏəİıÖöÜüŞşÇçĞğЀ-ӿӨөҮүҢңҒғҚқҺһІі]/.test(p) && /\d/.test(p)) || t('reg.passwordMix') })} />
+        <TextField label={t('reg.confirm')} type="password" autoComplete="new-password" error={errors.confirm?.message}
+          {...register('confirm', { required: t('reg.confirmRequired'), validate: (c) => c === watch('password') || t('reg.mismatch') })} />
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
         {err && <ErrorBanner>{err}</ErrorBanner>}
-        <Button type="submit" size="lg" loading={isSubmitting}>Hesab yarat</Button>
+        <Button type="submit" size="lg" loading={isSubmitting}>{t('reg.submit')}</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">Artıq hesabınız var? <Link to="/login" className="font-semibold text-brand hover:underline">Daxil olun</Link></p>
+      <p className="mt-6 text-center text-sm text-muted">{t('reg.haveAccount')} <Link to="/login" className="font-semibold text-brand hover:underline">{t('reg.loginLink')}</Link></p>
     </AuthLayout>
   );
 }
