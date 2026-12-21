@@ -335,4 +335,17 @@ const en: Record<string, string> = {
   'nav.contact': 'Contact',
 };
 
+interface TextPart {
+  az?: Record<string, string>;
+  kk?: Record<string, string>;
+  en?: Record<string, string>;
+}
+
+const parts = import.meta.glob<TextPart>('./i18n/*.ts', { eager: true, import: 'default' });
+for (const part of Object.values(parts)) {
+  Object.assign(EXTRA_AZ, part.az);
+  Object.assign(kk, part.kk);
+  Object.assign(en, part.en);
+}
+
 export const TRANSLATIONS: Record<TranslatedLang, Record<string, string>> = { kk, en };

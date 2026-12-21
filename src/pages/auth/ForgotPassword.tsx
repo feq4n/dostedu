@@ -6,11 +6,13 @@ import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { useText } from '@/services/siteConfig';
 import { AuthLayout } from './AuthLayout';
 import { RecoveryCodeStep } from './RecoveryCodeStep';
 
 export default function ForgotPassword() {
-  useSeo('Şifrənin bərpası', undefined, { noindex: true });
+  const t = useText();
+  useSeo(t('recover.title'), undefined, { noindex: true });
   const { resetPassword } = useAuth();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{ email: string }>();
   const nav = useNavigate();
@@ -34,21 +36,21 @@ export default function ForgotPassword() {
 
   if (sentTo) {
     return (
-      <AuthLayout title="Kodu daxil edin" text={`Əgər ${sentTo} ünvanı ilə hesab varsa, ora 6 rəqəmli kod göndərildi. Kodu yazın, sonra yeni şifrə təyin edəcəksiniz.`}>
+      <AuthLayout title={t('recover.codeTitle')} text={t('recover.codeText', { email: sentTo })}>
         <RecoveryCodeStep email={sentTo} onVerified={() => nav('/reset-password', { replace: true })} onBack={() => setSentTo('')} />
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title="Şifrənin bərpası" text="E-poçt ünvanınızı yazın, şifrəni yeniləmək üçün 6 rəqəmli kod göndərək.">
+    <AuthLayout title={t('recover.title')} text={t('recover.text')}>
       <form onSubmit={onSubmit} noValidate className="grid gap-5">
-        <TextField label="E-poçt ünvanı" type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: 'E-poçt ünvanını yazın', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'E-poçt ünvanı düzgün deyil' } })} />
+        <TextField label={t('auth.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: t('auth.emailRequired'), pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t('auth.emailInvalid') } })} />
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
         {error && <ErrorBanner>{error}</ErrorBanner>}
-        <Button type="submit" size="lg" loading={isSubmitting}>Kod göndər</Button>
+        <Button type="submit" size="lg" loading={isSubmitting}>{t('recover.send')}</Button>
       </form>
-      <p className="mt-6 text-center text-sm"><Link to="/login" className="font-semibold text-brand hover:underline">← Girişə qayıt</Link></p>
+      <p className="mt-6 text-center text-sm"><Link to="/login" className="font-semibold text-brand hover:underline">{t('recover.back')}</Link></p>
     </AuthLayout>
   );
 }

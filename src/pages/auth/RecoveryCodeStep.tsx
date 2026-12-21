@@ -3,14 +3,16 @@ import { Button, ErrorBanner, SuccessBanner } from '@/components/ui';
 import { CodeInput } from '@/components/CodeInput';
 import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useAuth } from '@/context/AuthContext';
+import { useText } from '@/services/siteConfig';
 import { friendlyError } from '@/utils/errors';
 
 const RESEND_SECONDS = 60;
 
 interface Props { email: string; onVerified: () => void; onBack: () => void }
 
-/** Şifrə bərpası: e-poçta gələn 6 rəqəmli kodu daxil etmə. Uğurlu olduqda Supabase müvəqqəti sessiya açır və yeni şifrə səhifəsinə keçilir. */
+/** Şifrə bərpası: e-poçta gələn 6 rəqəmli kodu daxil etmə. Uuğurlu olduğunda Supabase müvəqqəti sessiya açır və yeni şifrə səhifəsinə keçilir. */
 export function RecoveryCodeStep({ email, onVerified, onBack }: Props) {
+  const t = useText();
   const { verifyRecoveryCode, resetPassword } = useAuth();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -21,15 +23,15 @@ export function RecoveryCodeStep({ email, onVerified, onBack }: Props) {
 
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(timer);
   }, [wait]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setErr(''); setInfo('');
-    if (!/^\d{6}$/.test(code)) { setErr('6 rəqəmli kodu daxil edin.'); return; }
+    if (!/^\d{6}$/.test(code)) { setErr(t('code.invalid')); return; }
     setBusy(true);
     try { await verifyRecoveryCode(email, code); onVerified(); }
     catch (error) { setErr(friendlyError(error)); }
@@ -43,7 +45,7 @@ export function RecoveryCodeStep({ email, onVerified, onBack }: Props) {
     setBusy(true);
     try {
       await resetPassword(email, cap.token ?? undefined);
-      setCode(''); setWait(RESEND_SECONDS); setInfo('Yeni kod göndərildi.');
+      setCode(''); setWait(RESEND_SECONDS); setInfo(t('code.resent'));
     } catch (error) { setErr(friendlyError(error)); }
     finally { cap.reset(); setBusy(false); }
   };
@@ -54,11 +56,11 @@ export function RecoveryCodeStep({ email, onVerified, onBack }: Props) {
       <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
       {err && <ErrorBanner>{err}</ErrorBanner>}
       {info && <SuccessBanner>{info}</SuccessBanner>}
-      <Button type="submit" size="lg" loading={busy}>Kodu təsdiqlə</Button>
+      <Button type="submit" size="lg" loading={busy}>{t('code.confirmRecovery')}</Button>
       <Button type="button" variant="secondary" onClick={resend} disabled={busy || wait > 0}>
-        {wait > 0 ? `Kodu yenidən göndər (${wait} san)` : 'Kodu yenidən göndər'}
+        {wait > 0 ? t('code.resendWait', { n: wait }) : t('code.resend')}
       </Button>
-      <p className="text-center text-sm text-muted">Kod gəlmədi? Spam qovluğuna baxın. E-poçtu səhv yazmısınızsa, <button type="button" className="font-semibold text-brand hover:underline" onClick={onBack}>geri qayıdın</button>.</p>
+      <p className="text-center text-sm text-muted">{t('code.notArrived')} <button type="button" className="font-semibold text-brand hover:underline" onClick={onBack}>{t('code.goBack')}</button>.</p>
     </form>
   );
 }
