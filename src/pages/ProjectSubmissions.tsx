@@ -31,7 +31,13 @@ function Page({ admin }: { admin: boolean }) {
   };
   const review = async (id: string, approve: boolean) => {
     if (!supabase) return;
-    const note = approve ? '' : window.prompt('Rədd səbəbi (istəyə görə)') ?? '';
+    let note = '';
+    if (!approve) {
+      // "Ləğv et" (null) rədd etməni dayandırır: səbəb boş buraxılıbsa, yalnız "OK" ilə rədd edilir.
+      const reason = window.prompt('Rədd səbəbi (istəyə görə)');
+      if (reason === null) return;
+      note = reason;
+    }
     const res = await supabase.rpc('review_project_submission', { p_id: id, p_approve: approve, p_note: note });
     setMessage(res.error ? 'Əməliyyat alınmadı' : approve ? 'Təsdiqləndi və layihələrdə dərc edildi' : 'Rədd edildi');
     reload();

@@ -75,10 +75,15 @@ export function VerifyCertificate() {
   const [result, setResult] = useState<Cert | string>('');
   const check = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const code = String(new FormData(e.currentTarget).get('code'));
+    // Kopyalanmış koddakı boşluq yoxlamanı pozmasın
+    const code = String(new FormData(e.currentTarget).get('code') ?? '').trim();
     if (!supabase) return setResult('Xidmət aktiv deyil');
-    const { data, error } = await supabase.rpc('verify_certificate', { p_code: code });
-    setResult(error ? 'Yoxlamaq alınmadı' : (data as Cert[])[0] ?? 'Bu kodla sertifikat tapılmadı');
+    try {
+      const { data, error } = await supabase.rpc('verify_certificate', { p_code: code });
+      setResult(error ? 'Yoxlamaq alınmadı' : (data as Cert[] | null)?.[0] ?? 'Bu kodla sertifikat tapılmadı');
+    } catch {
+      setResult('Yoxlamaq alınmadı');
+    }
   };
   return (
     <div className="mx-auto max-w-xl px-4 py-12">

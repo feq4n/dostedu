@@ -17,7 +17,7 @@ export function CollegeCards() {
           <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><Building2 className="size-5" aria-hidden /></span>
           <h3 className="mt-3 text-lg font-bold">{colleges[k]}</h3>
           <p className="mt-1.5 text-sm text-muted">{blurbs[k]}</p>
-          <Link to="/people" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">İştirakçılara bax</Link>
+          <Link to="/dashboard/participants" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">İştirakçılara bax</Link>
         </Card>
       ))}
     </div>

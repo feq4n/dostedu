@@ -34,8 +34,9 @@ export default function Winners() {
     if (!res.error) { form.reset(); winners.reload(); }
   };
   const remove = async (uid: string) => {
-    if (!supabase) return;
-    await supabase.from('achievement_winners').delete().eq('achievement_id', ach).eq('user_id', uid);
+    if (!supabase || !window.confirm('Qalib siyahıdan silinsin?')) return;
+    const res = await supabase.from('achievement_winners').delete().eq('achievement_id', ach).eq('user_id', uid);
+    setMessage(res.error ? 'Silmək alınmadı' : '');
     winners.reload();
   };
   return (
@@ -45,7 +46,7 @@ export default function Winners() {
         <EmptyState title="Hələ nailiyyət yoxdur" text="Əvvəlcə “Nailiyyətlər” bölməsində nailiyyət əlavə edin." />
       ) : (
         <div className="mb-4 max-w-xl">
-          <SelectField label="Nailiyyət" value={ach} onChange={(e) => setAch(e.target.value)}>
+          <SelectField label="Nailiyyət" value={ach} onChange={(e) => { setAch(e.target.value); setMessage(''); }}>
             <option value="">Nailiyyət seçin…</option>
             {list.data.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
           </SelectField>
@@ -59,7 +60,7 @@ export default function Winners() {
             <button className={field}>Əlavə et</button>
           </form>
           {message && <p role="status" className="mb-3">{message}</p>}
-          {winners.data?.length ? (
+          {winners.error ? <ErrorState message={winners.error} onRetry={winners.reload} /> : winners.data?.length ? (
             <ul className="grid gap-2">
               {winners.data.map((w) => <li key={w.user_id}>{w.place && `${w.place}: `}{w.profiles ? `${w.profiles.first_name} ${w.profiles.last_name}` : w.user_id} · <button type="button" className="underline" onClick={() => void remove(w.user_id)}>Sil</button></li>)}
             </ul>

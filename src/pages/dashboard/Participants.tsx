@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 
 interface Row { id: string; first_name: string; last_name: string; college: string | null; role: string; interests: string }
 const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
-const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş' };
+const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş', editor: 'Koordinator', admin: 'Admin' };
 
 async function load() {
   if (!supabase) return { rows: [] as Row[], visible: false, achievements: false, uid: '', related: new Map<string, string>() };

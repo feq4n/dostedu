@@ -3,11 +3,12 @@ import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { supabase } from '@/lib/supabase';
 import { eventsApi, projectsApi } from '@/services/content';
+import { saveBlob } from '@/utils/download';
 import { EmptyState, ErrorState, PageHeader, SelectField, Skeleton } from '@/components/ui';
 
 interface Row { name: string; email: string; college: string; role: string }
 const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
-const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş' };
+const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş', editor: 'Koordinator', admin: 'Admin' };
 const cell = (v: string) => `"${v.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
 
 async function loadRows(target: string): Promise<Row[]> {
@@ -34,13 +35,10 @@ export default function Registrants() {
     ];
   }, []);
   const rows = useAsync(() => loadRows(target), [target]);
+  // Ortaq saveBlob: Android/PWA-da faylı dərhal ləğv etmədən endirir (URL gec azad olunur)
   const exportCsv = () => {
     const csv = ['Ad;E-poçt;Kollec;Rol', ...(rows.data ?? []).map((r) => [r.name, r.email, r.college, r.role].map(cell).join(';'))].join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'istirakcilar.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    void saveBlob('istirakcilar.csv', new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
   };
   return (
     <>
