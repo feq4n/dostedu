@@ -3,10 +3,13 @@
  * Üç elementli kortej tələb olunduğu üçün tərcüməni buraxmaq mümkün deyil (TypeScript xəta verir).
  * `{ad}` kimi yer tutucular `useT()` / `tr()` çağırışında əvəz olunur.
  * Admin panelindən dəyişdirilən mətnlər `texts.ts` / `textsI18n.ts` reyestrində qalır.
+ * Mətnlər sahələrə görə fayllara bölünür və burada birləşdirilir (uiPublic.ts və s.).
  */
+import { UI_PUBLIC } from '@/config/uiPublic';
+
 export type Tri = readonly [az: string, kk: string, en: string];
 
-export const UI = {
+const UI_CORE = {
   // 404
   'notFound.title': ['Səhifə tapılmadı', 'Бет табылмады', 'Page not found'],
   'notFound.text': ['Axtardığınız ünvan mövcud deyil və ya köçürülüb.', 'Іздеген мекенжайыңыз жоқ немесе басқа жерге көшірілген.', 'The address you are looking for does not exist or has been moved.'],
@@ -25,5 +28,7 @@ export const UI = {
   'team.emptyTitle': ['Komanda üzvləri hələ əlavə olunmayıb', 'Команда мүшелері әлі қосылмаған', 'No team members have been added yet'],
   'team.emptyText': ['Üzvlər əlavə olunduqda burada görünəcək.', 'Мүшелер қосылған кезде осында көрінеді.', 'Members will appear here once they are added.'],
 } as const satisfies Record<string, Tri>;
+
+export const UI = { ...UI_CORE, ...UI_PUBLIC } as const satisfies Record<string, Tri>;
 
 export type UiKey = keyof typeof UI;
