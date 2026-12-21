@@ -4,12 +4,14 @@ import { useSeo } from '@/hooks/useSeo';
 import { Markdown } from '@/components/chat/Markdown';
 import { ButtonLink, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { getCustomPageBySlug } from '@/services/customPages';
+import { useT } from '@/lib/ui18n';
 
-/** /p/:slug — admin panelində (Əlavə səhifələr) yaradılan səhifə. */
+/** /p/:slug — admin panelində (Əlavə səhifələr) yaradılan səhifə. Başlıq və mətn adminin yazdığı dildə qalır. */
 export default function CustomPage() {
+  const u = useT();
   const { slug = '' } = useParams();
   const { data, loading, error, reload } = useAsync(() => getCustomPageBySlug(slug), [slug]);
-  useSeo(data?.title ?? 'Səhifə', data?.summary || undefined);
+  useSeo(data?.title ?? u('custom.single'), data?.summary || undefined);
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       {loading ? <Skeleton className="h-64" />
@@ -20,7 +22,7 @@ export default function CustomPage() {
             <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8"><Markdown text={data.body} className="text-base" /></div>
           </>
         )
-        : <EmptyState title="Səhifə tapılmadı" text="Bu səhifə mövcud deyil və ya gizlədilib." action={<ButtonLink to="/">Ana səhifə</ButtonLink>} />}
+        : <EmptyState title={u('notFound.title')} text={u('custom.notFoundText')} action={<ButtonLink to="/">{u('notFound.home')}</ButtonLink>} />}
     </div>
   );
 }

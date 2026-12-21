@@ -2,19 +2,21 @@ import { Link } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, Calendar, Download, ExternalLink, FileArchive, FileSpreadsheet, FileText, Film, Link2, MapPin, Presentation, Star } from 'lucide-react';
 import type { Announcement, EventItem, Material, MaterialType } from '@/types';
 import { materialTypes } from '@/utils/labels';
-import { useCategoryMaps } from '@/services/siteConfig';
+import { useCategoryMaps } from '@/hooks/useCategoryMaps';
 import { dayAndMonth, formatDate, formatTime, isSafeHttpsUrl } from '@/utils/format';
 import { formatBytes } from '@/utils/upload';
 import { publicFileUrl } from '@/services/files';
+import { useT } from '@/lib/ui18n';
 import { Badge, Button, Card, cx } from './ui';
 
 export function AnnouncementCard({ a }: { a: Announcement }) {
   const cats = useCategoryMaps();
+  const u = useT();
   return (
     <Link to={`/announcements/${a.id}`} className="group block">
       <Card className={cx('p-5 transition group-hover:-translate-y-0.5 group-hover:shadow-pop', a.important && 'border-warn-line bg-warn-soft/50')}>
         <div className="flex flex-wrap items-center gap-2">
-          {a.important && <Badge tone="warn"><Star className="size-3" aria-hidden />Vacib</Badge>}
+          {a.important && <Badge tone="warn"><Star className="size-3" aria-hidden />{u('ann.important')}</Badge>}
           <Badge tone={cats.announcementTone(a.category)}>{cats.announcements[a.category]}</Badge>
           <time dateTime={a.createdAt} className="ml-auto text-xs text-muted">{formatDate(a.createdAt)}</time>
         </div>
@@ -53,6 +55,7 @@ export const materialAction = (m: Material): { href: string; download: boolean }
 };
 
 export function MaterialCard({ m, saved, onToggle, signedIn }: { m: Material; saved?: boolean; onToggle?: () => void; signedIn?: boolean }) {
+  const u = useT();
   const Icon = typeIcon[m.fileType];
   const action = materialAction(m);
   return (
@@ -64,7 +67,7 @@ export function MaterialCard({ m, saved, onToggle, signedIn }: { m: Material; sa
           <p className="mt-0.5 text-sm text-muted">{m.subject}</p>
         </div>
         {onToggle && signedIn && (
-          <button onClick={onToggle} aria-pressed={saved} aria-label={saved ? 'Saxlanılanlardan çıxar' : 'Yadda saxla'}
+          <button onClick={onToggle} aria-pressed={saved} aria-label={saved ? u('mat.unsave') : u('mat.save')}
             className={cx('-mr-1 -mt-1 grid size-11 shrink-0 place-items-center rounded-xl transition hover:bg-surface-2', saved ? 'text-accent' : 'text-muted')}>
             {saved ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
           </button>
@@ -76,7 +79,7 @@ export function MaterialCard({ m, saved, onToggle, signedIn }: { m: Material; sa
       </div>
       {action && (
         <a href={action.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-          {action.download ? <Download className="size-4" aria-hidden /> : <ExternalLink className="size-4" aria-hidden />}{action.download ? `Endir${m.fileSize ? ` (${formatBytes(m.fileSize)})` : ''}` : 'Aç'}
+          {action.download ? <Download className="size-4" aria-hidden /> : <ExternalLink className="size-4" aria-hidden />}{action.download ? `${u('card.download')}${m.fileSize ? ` (${formatBytes(m.fileSize)})` : ''}` : u('card.open')}
         </a>
       )}
     </Card>

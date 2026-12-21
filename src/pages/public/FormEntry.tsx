@@ -10,6 +10,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { formatDateTime } from '@/utils/format';
 import { isClosed, type AnswerValue } from '@/lib/forms';
 import { formsApi } from '@/services/forms';
+import { useT } from '@/lib/ui18n';
 
 /**
  * /f/:slug — paylaşım linki. Giriş tələb ETMİR: giriş etməyən istifadəçi (qonaq) formu birbaşa doldurur (backend anonim cavabı dəstəkləyir).
@@ -18,7 +19,8 @@ import { formsApi } from '@/services/forms';
  * Admin formu önizləmə rejimində görür (cavab göndərilmir).
  */
 export default function FormEntry() {
-  useSeo('Form', undefined, { noindex: true });
+  const u = useT();
+  useSeo(u('formEntry.seo'), undefined, { noindex: true });
   const { slug = '' } = useParams();
   const { user, role, loading: authLoading } = useAuth();
   const isAdmin = role === 'admin';
@@ -34,27 +36,25 @@ export default function FormEntry() {
 
   if (loading || authLoading) return <PageLoader />;
   const back = user
-    ? <ButtonLink to="/dashboard/forms" variant="secondary">Formlar</ButtonLink>
-    : <ButtonLink to="/" variant="secondary">Ana səhifə</ButtonLink>;
+    ? <ButtonLink to="/dashboard/forms" variant="secondary">{u('formEntry.forms')}</ButtonLink>
+    : <ButtonLink to="/" variant="secondary">{u('notFound.home')}</ButtonLink>;
   const wrap = (node: React.ReactNode) => <div className="mx-auto max-w-2xl px-4 py-12">{node}</div>;
 
   if (error) return wrap(<ErrorState message={error} onRetry={reload} />);
   const form = data?.form;
   if (!form) {
-    return wrap(<EmptyState icon={<ClipboardList className="size-7" aria-hidden />} title="Form tapılmadı"
-      text={user
-        ? 'Bu form mövcud deyil, bağlanıb və ya sizin üçün nəzərdə tutulmayıb.'
-        : 'Bu form mövcud deyil, bağlanıb və ya yalnız qeydiyyatlı istifadəçilər üçündür. Qeydiyyatlısınızsa, daxil olub yenidən yoxlayın.'}
-      action={user ? back : <ButtonLink to="/login" state={{ from: `/f/${slug}` }}>Daxil ol</ButtonLink>} />);
+    return wrap(<EmptyState icon={<ClipboardList className="size-7" aria-hidden />} title={u('formEntry.notFound')}
+      text={user ? u('formEntry.notFoundUser') : u('formEntry.notFoundGuest')}
+      action={user ? back : <ButtonLink to="/login" state={{ from: `/f/${slug}` }}>{u('formEntry.login')}</ButtonLink>} />);
   }
   if (done || data?.submitted) {
     // Girişli istifadəçi öz cavabına yalnız oxumaq üçün baxa bilər; qonağın baxacağı hesab yoxdur.
-    const action = user ? <ButtonLink to={`/dashboard/forms/${form.id}`}>Cavablarıma bax</ButtonLink> : back;
-    return wrap(<EmptyState icon={<CheckCircle2 className="size-7" aria-hidden />} title={done ? 'Cavabınız göndərildi' : 'Siz bu formu artıq doldurmusunuz'}
-      text={done ? 'Təşəkkür edirik!' : 'Hər form yalnız bir dəfə doldurula bilər. Göndərdiyiniz cavablara baxa bilərsiniz.'} action={action} />);
+    const action = user ? <ButtonLink to={`/dashboard/forms/${form.id}`}>{u('formEntry.viewAnswers')}</ButtonLink> : back;
+    return wrap(<EmptyState icon={<CheckCircle2 className="size-7" aria-hidden />} title={done ? u('formEntry.sent') : u('formEntry.already')}
+      text={done ? u('formEntry.thanks') : u('formEntry.onceOnly')} action={action} />);
   }
   if (!isAdmin && isClosed(form)) {
-    return wrap(<EmptyState icon={<Clock className="size-7" aria-hidden />} title="Bu formun qəbul müddəti bitib" text="Yeni form dərc olunduqda “Formlar” bölməsində görünəcək." action={back} />);
+    return wrap(<EmptyState icon={<Clock className="size-7" aria-hidden />} title={u('formEntry.closed')} text={u('formEntry.closedText')} action={back} />);
   }
 
   const submit = async (answers: Record<string, AnswerValue>) => {
@@ -65,11 +65,11 @@ export default function FormEntry() {
   return wrap(
     <Card className="p-6 sm:p-8">
       {isAdmin && (
-        <div role="note" className="mb-6 flex items-center gap-2 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-muted"><Eye className="size-4 shrink-0" aria-hidden />Önizləmə: admin kimi cavab göndərə bilməzsiniz.</div>
+        <div role="note" className="mb-6 flex items-center gap-2 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-muted"><Eye className="size-4 shrink-0" aria-hidden />{u('formEntry.preview')}</div>
       )}
       <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{form.title}</h1>
       {form.description && <p className="mt-3 whitespace-pre-line text-muted">{form.description}</p>}
-      {form.closesAt && <p className="mt-3 text-sm text-muted">Son tarix: {formatDateTime(form.closesAt)}</p>}
+      {form.closesAt && <p className="mt-3 text-sm text-muted">{u('proj.deadline', { d: formatDateTime(form.closesAt) })}</p>}
       <div className="mt-8"><FormRenderer fields={form.fields} onSubmit={submit} preview={isAdmin} /></div>
     </Card>,
   );
