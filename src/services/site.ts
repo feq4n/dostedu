@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { isConfigured, supabase } from '@/lib/supabase';
 import { contact as envContact, SITE_NAME } from '@/config/site';
 import { defaultFooterLinks, footerLinksApi } from './content';
-import { need, unwrap } from './db';
+import { unwrap } from './db';
 import type { FooterLink } from '@/types';
 
 export interface SiteSettings {
@@ -72,26 +72,13 @@ export const getSiteSettings = settingsStore.get;
 export const loadSiteSettings = settingsStore.load;
 export const useSiteSettings = settingsStore.use;
 
-/** Sayt sahibinin əlaqə məlumatı: admin paneldəki dəyər, yoxdursa mühit dəyişəni (VITE_CONTACT_*). */
+/** Sayt sahibinin əlaqə məlumatı: bazadakı dəyər, yoxdursa mühit dəyişəni (VITE_CONTACT_*). */
 export function useContactInfo() {
   const s = useSiteSettings();
   const email = s.contactEmail.trim() || envContact.email || '';
   const phone = s.contactPhone.trim() || envContact.phone || '';
   const address = s.contactAddress.trim() || envContact.address || '';
   return { email, phone, address, has: Boolean(email || phone || address) };
-}
-
-export async function saveSiteSettings(patch: Partial<SiteSettings>) {
-  need();
-  const rows = (Object.entries(patch) as [keyof SiteSettings, string][]).map(([k, v]) => ({ key: SETTING_KEYS[k], value: String(v ?? '').trim() }));
-  if (!rows.length) return;
-  /* upsert işlətmirik: PostgREST `ON CONFLICT DO UPDATE SET key = ..., value = ...` yazır, `key` sütununa isə UPDATE icazəsi verilməyib (yalnız `value`).
-     Ona görə əvvəl yalnız `value` yenilənir; sətir yoxdursa (köhnə baza) əlavə olunur. */
-  for (const r of rows) {
-    const updated = unwrap(await supabase.from('site_settings').update({ value: r.value }).eq('key', r.key).select('key')) as unknown[] | null;
-    if (!updated?.length) unwrap(await supabase.from('site_settings').insert(r));
-  }
-  await loadSiteSettings(true);
 }
 
 const footerStore = createStore<FooterLink[]>(defaultFooterLinks, async () => {
