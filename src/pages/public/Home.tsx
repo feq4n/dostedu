@@ -12,7 +12,7 @@ import { ButtonLink, EmptyState, ErrorState, ListSkeleton, SampleNotice } from '
 import { useSiteSettings } from '@/services/site';
 import { CollegeCards } from '@/components/CollegeCards';
 import { useBranding, useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
-import { isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
+import { DEFAULT_QUICK_LINKS, isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
 import { useLang } from '@/lib/lang';
 import { mix, readableOn } from '@/lib/color';
 
@@ -30,12 +30,18 @@ function heroLook(h: HeroBgConfig): { style?: React.CSSProperties; overlay?: str
 function QuickAccess() {
   const { quickLinks } = useHomeConfig();
   const t = useText();
+  const lang = useLang();
   if (!quickLinks.length) return null;
+  const stockById = new Map(DEFAULT_QUICK_LINKS.map((q) => [q.id, q]));
   const cls = 'group flex min-h-24 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
   return (
     <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {quickLinks.map(({ id, to, title, text, icon }) => {
+      {quickLinks.map(({ id, to, title: rawTitle, text: rawText, icon }) => {
         const Icon = ICONS[icon];
+        const stock = stockById.get(id);
+        const isStock = lang !== 'az' && !!stock && stock.title === rawTitle && stock.text === rawText;
+        const title = isStock ? t(`quick.${id}.title`) : rawTitle;
+        const text = isStock ? t(`quick.${id}.text`) : rawText;
         const body = (
           <>
             <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-brand-ink"><Icon className="size-5" aria-hidden /></span>

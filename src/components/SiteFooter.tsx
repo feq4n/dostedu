@@ -2,11 +2,20 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandLogo, Logo } from '@/components/Logo';
 import { DEVELOPER } from '@/config/site';
-import { useContactInfo, useFooterLinks, useSiteSettings } from '@/services/site';
+import { defaultSettings, useContactInfo, useFooterLinks, useSiteSettings } from '@/services/site';
 import { SocialLinks } from '@/components/SocialLinks';
+import { useLang } from '@/lib/lang';
 import { useBranding, useFeatures, useText } from '@/services/siteConfig';
 
 const linkCls = 'inline-flex min-h-9 items-center gap-1 transition hover:text-brand hover:underline';
+
+const STOCK_LINKS: Record<string, { az: string; key: string }> = {
+  '/announcements': { az: 'Elanlar', key: 'nav.announcements' },
+  '/materials': { az: 'Materiallar', key: 'nav.materials' },
+  '/events': { az: 'Tədbirlər', key: 'nav.events' },
+  '/team': { az: 'Komandamız', key: 'footer.link.team' },
+  '/contact': { az: 'Əlaqə', key: 'nav.contact' },
+};
 
 export function SiteFooter() {
   const s = useSiteSettings();
@@ -14,14 +23,20 @@ export function SiteFooter() {
   const c = useContactInfo();
   const hasContact = Boolean(c.email || c.phone || c.address);
   const t = useText();
+  const lang = useLang();
   const { orgName } = useBranding();
   const { footerInstitutionCard } = useFeatures();
+  const linkLabel = (url: string, label: string) => {
+    const stock = lang === 'az' ? undefined : STOCK_LINKS[url];
+    return stock && stock.az === label ? t(stock.key) : label;
+  };
+  const footerText = lang !== 'az' && s.footerText === defaultSettings.footerText ? t('footer.text') : s.footerText;
   return (
     <footer className="mt-16 border-t-4 border-t-brand border-b-0 bg-surface-2">
       <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 ${hasContact ? 'lg:grid-cols-[1.4fr_1.2fr_1fr]' : 'lg:grid-cols-[1.4fr_1.6fr]'}`}>
         <div>
           <Logo />
-          {s.footerText && <p className="mt-4 max-w-sm text-sm text-muted">{s.footerText}</p>}
+          {footerText && <p className="mt-4 max-w-sm text-sm text-muted">{footerText}</p>}
           <SocialLinks className="mt-4 max-w-sm" />
           {footerInstitutionCard && (
             <div className="mt-5 flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-surface p-3">
@@ -37,7 +52,7 @@ export function SiteFooter() {
             {links.map((l) => (
               <li key={l.id}>
                 {l.url.startsWith('/')
-                  ? <Link className={linkCls} to={l.url}>{l.label}</Link>
+                  ? <Link className={linkCls} to={l.url}>{linkLabel(l.url, l.label)}</Link>
                   : <a className={linkCls} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<ExternalLink className="size-3" aria-hidden /></a>}
               </li>
             ))}
