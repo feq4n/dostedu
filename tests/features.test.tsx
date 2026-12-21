@@ -119,7 +119,7 @@ describe('Əməkdaşlar', () => {
   it('ana səhifədə əməkdaş/komanda bölməsi göstərilmir; köhnə /team ünvanı /staff-a yönləndirir', async () => {
     h.team = [member({})];
     const home = renderAt('/');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Son elanlar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Son xəbərlər' })).toBeInTheDocument();
     expect(screen.queryByText('Komandamız')).not.toBeInTheDocument();
     expect(screen.queryByText('Aysel Əliyeva')).not.toBeInTheDocument();
     home.unmount();
@@ -145,7 +145,7 @@ describe('SSS', () => {
 
   it('ana səhifədə suallar göstərilmir (Home qısadır)', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Son elanlar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Son xəbərlər' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tez-tez verilən suallar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: faq[0].q })).not.toBeInTheDocument();
   });

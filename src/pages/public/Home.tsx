@@ -33,9 +33,15 @@ function QuickAccess() {
   const lang = useLang();
   if (!quickLinks.length) return null;
   const stockById = new Map(DEFAULT_QUICK_LINKS.map((q) => [q.id, q]));
+<<<<<<< HEAD
   const cls = 'group flex min-h-24 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
   return (
     <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+=======
+  const cls = 'group flex min-h-24 items-center gap-2 rounded-2xl border border-line bg-surface p-2.5 shadow-card sm:p-4 transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
+  return (
+    <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+>>>>>>> 54d1c52 (fix)
       {quickLinks.map(({ id, to, title: rawTitle, text: rawText, icon }) => {
         const Icon = ICONS[icon];
         const stock = stockById.get(id);
@@ -44,11 +50,12 @@ function QuickAccess() {
         const text = isStock ? t(`quick.${id}.text`) : rawText;
         const body = (
           <>
-            <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-brand-ink"><Icon className="size-5" aria-hidden /></span>
-            <span>
-              <span className="block text-base font-bold leading-tight">{title}</span>
-              {text && <span className="mt-0.5 block text-xs text-muted sm:text-sm">{text}</span>}
+            <span className="grid size-9 shrink-0 place-items-center rounded-full sm:size-14 bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-brand-ink"><Icon className="size-5" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-[13px] sm:text-base font-bold leading-tight">{title}</span>
+              {text && <span className="mt-0.5 block text-[11px] leading-snug text-muted sm:text-sm">{text}</span>}
             </span>
+            <ArrowRight className="hidden size-4 shrink-0 text-brand min-[360px]:block" aria-hidden />
           </>
         );
         return isExternalUrl(to)
@@ -99,17 +106,24 @@ export default function Home() {
     <section key="hero" style={look.style} className={`relative overflow-hidden border-b border-line ${onCustom ? '' : 'bg-gradient-to-b from-brand-soft/60 to-bg'}`}>
       {look.overlay && <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: look.overlay }} />}
       {!onCustom && <div aria-hidden className="hero-pattern pointer-events-none absolute inset-0" />}
-      <div className={`relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-16 `}>
-        <div className="rise">
-          {home.showInstitutionChip && (
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-card">
+      <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 sm:gap-x-8 sm:px-6 sm:py-16`}>
+        <div className="rise contents">
+          {home.showInstitutionChip && lang !== 'az' && (
+            <div className="col-span-2 mb-5 inline-flex items-center gap-2.5 justify-self-start rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-card">
               <BrandLogo className="size-8" />
               <span className="text-sm font-semibold text-brand-dark dark:text-brand">{orgName}</span>
             </div>
           )}
+<<<<<<< HEAD
           <h1 className={`mt-5 max-w-2xl text-3xl font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle}</h1>
           <p className={`mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
           <div className="mt-7 flex flex-wrap gap-3">
+=======
+          <h1 className={`col-start-1 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
+          <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end" />
+          <p className={`col-span-2 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
+          <div className="col-span-2 mt-6 flex flex-wrap gap-3">
+>>>>>>> 54d1c52 (fix)
             {user ? (
               <ButtonLink to="/dashboard" size="lg">{t('home.hero.cabinet')}</ButtonLink>
             ) : (
@@ -120,7 +134,7 @@ export default function Home() {
             )}
           </div>
           {stats.length > 0 && (
-            <dl className={`mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t pt-5 ${onCustom ? (look.light ? 'border-white/30' : 'border-black/20') : 'border-line'}`}>
+            <dl className={`col-span-2 mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t pt-5 ${onCustom ? (look.light ? 'border-white/30' : 'border-black/20') : 'border-line'}`}>
               {stats.map((x) => (
                 <div key={x.label} className="flex flex-col-reverse">
                   <dt className={`mt-1 text-sm ${soft}`}>{x.label}</dt>

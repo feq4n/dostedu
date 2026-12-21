@@ -15,7 +15,7 @@ export const TEXTS: TextDef[] = [
   t('home.stats.materials', 'Ana səhifə', 'Statistika: material', 'Material'),
   t('home.stats.events', 'Ana səhifə', 'Statistika: yaxın tədbir', 'Yaxın tədbir'),
   t('home.section.colleges', 'Ana səhifə', 'Bölmə başlığı: kolleclər', 'İki kollec, bir platforma'),
-  t('home.section.announcements', 'Ana səhifə', 'Bölmə başlığı: elanlar', 'Son elanlar'),
+  t('home.section.announcements', 'Ana səhifə', 'Bölmə başlığı: elanlar', 'Son xəbərlər'),
   t('home.section.materials', 'Ana səhifə', 'Bölmə başlığı: materiallar', 'Son materiallar'),
   t('home.section.events', 'Ana səhifə', 'Bölmə başlığı: tədbirlər', 'Yaxın tədbirlər'),
   t('home.section.all', 'Ana səhifə', 'Bölmə keçidi (“Hamısı”)', 'Hamısı'),

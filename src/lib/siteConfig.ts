@@ -151,7 +151,7 @@ export const DEFAULT_NAV: NavItem[] = [
 
 export const ICON_NAMES = [
   'CalendarDays', 'Megaphone', 'BookOpen', 'CalendarCheck', 'GraduationCap', 'Users', 'Mail', 'Phone', 'FileText', 'Star', 'Heart', 'Bell',
-  'Info', 'Link', 'Globe', 'MapPin', 'Clock', 'Award', 'Bookmark', 'MessageCircle', 'ClipboardList', 'Briefcase', 'Lightbulb', 'Sparkles',
+  'Info', 'Link', 'Globe', 'MapPin', 'Clock', 'Award', 'Bookmark', 'MessageCircle', 'ClipboardList', 'Briefcase', 'Lightbulb', 'Sparkles', 'Trophy',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -181,6 +181,8 @@ export const DEFAULT_QUICK_LINKS: QuickLink[] = [
   { id: 'q-announcements', to: '/announcements', title: 'Elanlar', text: 'Rəsmi elanlar və xəbərlər', icon: 'Megaphone' },
   { id: 'q-materials', to: '/materials', title: 'Materiallar', text: 'Tədris materialları və resurslar', icon: 'BookOpen' },
   { id: 'q-events', to: '/events', title: 'Tədbirlər', text: 'Yaxın tədbirlər və qeydiyyat', icon: 'CalendarCheck' },
+  { id: 'q-projects', to: '/projects', title: 'Layihələr və Müsabiqələr', text: 'Birgə layihələr və müsabiqələr', icon: 'Trophy' },
+  { id: 'q-people', to: '/about', title: 'İştirakçı Profilləri', text: 'Tələbə və müəllim profilləri', icon: 'Users' },
 ];
 export const DEFAULT_HOME: HomeConfig = {
   sections: HOME_SECTION_IDS.map((id) => ({ id, visible: true })),
