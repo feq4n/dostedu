@@ -31,7 +31,7 @@ export function TextsTab({ draft, update }: TabProps) {
 
   return (
     <div className="grid gap-6">
-      <Panel title="Saytdakı mətnlər" text="Boş buraxılan sahə standart mətni göstərir (sahənin içində boz rəngdə görünür). Saytın adı, ana səhifə başlığı, əlaqə və footer mətnləri “Sayt parametrləri” səhifəsindədir; elan, material və tədbirlərin məzmununu isə öz bölmələrindən idarə edirsiniz.">
+      <Panel title="Saytdakı mətnlər" text="Boş buraxılan sahə standart mətni göstərir (sahənin içində boz rəngdə görünür). Elan, material və tədbirlərin məzmununu isə öz bölmələrindən idarə edirsiniz.">
         <div className="relative max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <input type="search" aria-label="Mətnlərdə axtarış" placeholder="Mətnlərdə axtarın" value={q} onChange={(e) => setQ(e.target.value)} className={`${selectCls} pl-9`} />
