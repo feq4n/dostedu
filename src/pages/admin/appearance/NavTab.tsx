@@ -5,7 +5,7 @@ import { DEFAULT_NAV, isSafeUrl, type NavItem } from '@/lib/siteConfig';
 import { customPagesApi } from '@/services/customPages';
 import { moveItem, newId, Panel, RowActions, selectCls, type TabProps } from './shared';
 
-const KNOWN = ['/', '/announcements', '/materials', '/events', '/about', '/staff', '/contact', '/login', '/register'];
+const KNOWN = ['/', '/announcements', '/materials', '/events', '/projects', '/culture', '/achievements', '/meetings', '/verify', '/about', '/staff', '/contact', '/login', '/register'];
 
 export function NavTab({ draft, update }: TabProps) {
   const [pages, setPages] = useState<string[]>([]);
