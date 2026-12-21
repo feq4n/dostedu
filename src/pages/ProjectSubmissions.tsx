@@ -11,7 +11,13 @@ const field = 'rounded-lg border border-current/20 bg-transparent px-3 py-2';
 async function load(admin: boolean): Promise<Sub[]> {
   if (!supabase) return [];
   let query = supabase.from('project_submissions').select('*').order('created_at', { ascending: false });
-  if (admin) query = query.eq('status', 'pending');
+  if (admin) {
+    query = query.eq('status', 'pending');
+  } else {
+    // Redaktor/admin üçün RLS bütün təqdimləri qaytarır; "Layihəmi təqdim et" səhifəsində yalnız özünküləri göstər.
+    const { data: auth } = await supabase.auth.getUser();
+    query = query.eq('user_id', auth.user?.id ?? '');
+  }
   const { data, error } = await query;
   if (error) throw new Error('Təqdimləri yükləmək alınmadı');
   return data as Sub[];
