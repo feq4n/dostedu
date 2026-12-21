@@ -1,0 +1,55 @@
+const az = {
+  'saved.seo': 'Saxlanılanlar',
+  'saved.title': 'Saxlanılmış materiallar',
+  'saved.text': 'Yadda saxladığınız tədris materialları.',
+  'saved.removed': 'Material siyahıdan çıxarıldı',
+  'saved.empty': 'Hələ material saxlamamısınız',
+  'saved.emptyText': 'Materiallar səhifəsində əlfəcin düyməsinə basaraq istədiyiniz materialı buraya əlavə edin.',
+  'saved.browse': 'Materiallara bax',
+  'saved.link': 'Materiallar',
+  'notif.title': 'Bildirişlər',
+  'notif.text': 'Mesaj, cavab, yeni form, elan və yaxınlaşan tədbirlər barədə bildirişlər.',
+  'notif.markAll': 'Hamısını oxunmuş et',
+  'notif.new': 'Yeni',
+  'notif.read': 'Oxundu',
+  'notif.empty': 'Bildiriş yoxdur',
+  'notif.emptyText': 'Yeni mesaj, cavab, form, elan və ya tədbir olduqda burada görünəcək.',
+};
+
+const kk = {
+  'saved.seo': 'Сақталғандар',
+  'saved.title': 'Сақталған материалдар',
+  'saved.text': 'Сіз сақтаған оқу материалдары.',
+  'saved.removed': 'Материал тізімнен өшірілді',
+  'saved.empty': 'Сіз әлі материал сақтамадыңыз',
+  'saved.emptyText': 'Материалдар бетінде бетбелгі түймесін басып, қажетті материалды осында қосыңыз.',
+  'saved.browse': 'Материалдарды қарау',
+  'saved.link': 'Материалдар',
+  'notif.title': 'Хабарландырулар',
+  'notif.text': 'Хабарламалар, жауаптар, жаңа нысандар, хабарландырулар және алдағы іс-шаралар туралы мәліметтер.',
+  'notif.markAll': 'Барлығын оқылды деп белгілеу',
+  'notif.new': 'Жаңа',
+  'notif.read': 'Оқылды',
+  'notif.empty': 'Хабарландыру жоқ',
+  'notif.emptyText': 'Жаңа хабарлама, жауап, нысан, хабарландыру немесе іс-шара болса, осында көрінеді.',
+};
+
+const en = {
+  'saved.seo': 'Saved',
+  'saved.title': 'Saved materials',
+  'saved.text': 'Learning materials you have saved.',
+  'saved.removed': 'Material removed from the list',
+  'saved.empty': 'You have not saved any materials yet',
+  'saved.emptyText': 'Use the bookmark button on the Materials page to add a material here.',
+  'saved.browse': 'Browse materials',
+  'saved.link': 'Materials',
+  'notif.title': 'Notifications',
+  'notif.text': 'Updates about messages, replies, new forms, announcements and upcoming events.',
+  'notif.markAll': 'Mark all as read',
+  'notif.new': 'New',
+  'notif.read': 'Mark read',
+  'notif.empty': 'No notifications',
+  'notif.emptyText': 'New messages, replies, forms, announcements and events will appear here.',
+};
+
+export default { az, kk, en };
