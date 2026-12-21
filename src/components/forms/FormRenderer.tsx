@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Button, CheckField, ErrorBanner, SelectField, TextArea, TextField, cx } from '@/components/ui';
 import { cleanAnswers, LIMITS, validateAnswers, type AnswerValue, type Answers, type FormField } from '@/lib/forms';
 import { friendlyError } from '@/utils/errors';
+import { useT } from '@/lib/ui18n';
 
 interface Props {
   fields: FormField[];
@@ -12,7 +13,8 @@ interface Props {
 }
 
 /** Form təyinini göstərir, cavabı yoxlayır və `onSubmit`-ə təmizlənmiş cavab verir. Həm doldurma, həm önizləmə üçün. */
-export function FormRenderer({ fields, onSubmit, preview, submitLabel = 'Göndər' }: Props) {
+export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) {
+  const u = useT();
   const uid = useId();
   const [values, setValues] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -30,7 +32,7 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel = 'Göndə
     setFormError('');
     const errs = validateAnswers(fields, values);
     setErrors(errs);
-    if (Object.keys(errs).length) { setFormError('Qırmızı ilə işarələnmiş sahələri düzəldin.'); return; }
+    if (Object.keys(errs).length) { setFormError(u('form.fixFields')); return; }
     setBusy(true);
     try { await onSubmit(cleanAnswers(fields, values)); }
     catch (err) { setFormError(friendlyError(err)); }
@@ -60,7 +62,7 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel = 'Göndə
           case 'select':
             return (
               <SelectField key={f.id} label={label(f)} hint={f.help} error={err} value={typeof v === 'string' ? v : ''} onChange={(e) => set(f.id, e.target.value)}>
-                <option value="">Seçin…</option>
+                <option value="">{u('form.choose')}</option>
                 {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
               </SelectField>
             );
@@ -102,7 +104,7 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel = 'Göndə
                       className={cx('size-11 rounded-xl border text-base font-bold transition', v === n ? 'border-brand bg-brand text-brand-ink' : 'border-line bg-surface hover:bg-surface-2')}>{n}</button>
                   ))}
                 </div>
-                <p className="text-xs text-muted">1 — ən aşağı, {LIMITS.scaleMax} — ən yüksək</p>
+                <p className="text-xs text-muted">{u('form.scaleHint', { n: LIMITS.scaleMax })}</p>
                 {err && <p role="alert" className="text-xs font-semibold text-danger">{err}</p>}
               </fieldset>
             );
@@ -110,8 +112,8 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel = 'Göndə
       })}
       {formError && <ErrorBanner>{formError}</ErrorBanner>}
       {preview
-        ? <p className="text-sm font-semibold text-muted">Önizləmə rejimi: cavab göndərilmir.</p>
-        : <div><Button type="submit" size="lg" loading={busy}>{submitLabel}</Button></div>}
+        ? <p className="text-sm font-semibold text-muted">{u('form.previewNote')}</p>
+        : <div><Button type="submit" size="lg" loading={busy}>{submitLabel ?? u('msg.send')}</Button></div>}
     </form>
   );
 }

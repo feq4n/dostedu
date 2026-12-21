@@ -1,4 +1,6 @@
 /** Fayl yükləmə yoxlamaları (frontend). Eyni qaydalar serverdə Storage bucket + siyasət + tətiklə də tətbiq olunur. */
+import { getLang } from '@/lib/lang';
+import { tr } from '@/lib/ui18n';
 
 export class UploadError extends Error {
   code = 'upload-invalid';
@@ -54,51 +56,55 @@ async function head(file: File, n = 4096): Promise<Uint8Array> {
 
 export interface CheckedMaterial { ext: MaterialExt; fileType: 'pdf' | 'doc' | 'ppt' | 'xls' | 'txt' | 'zip'; mime: string }
 
-/** Uzantı, MIME və faylın ilk baytları (magic bytes) birlikdə yoxlanılır; yalnız uzantıya güvənilmir. */
+/** Uzantı, MIME və faylın ilk baytıları (magic bytes) birlikdə yoxlanılır; yalnız uzantıya güvənilmir. */
 export async function checkMaterialFile(file: File): Promise<CheckedMaterial> {
   const ext = extOf(file.name) as MaterialExt;
   const rule = MATERIAL_RULES[ext];
-  if (!rule) throw new UploadError(`Bu fayl tipi dəstəklənmir. İcazə verilənlər: ${MATERIAL_FORMATS_LABEL}.`);
-  if (file.size < 1) throw new UploadError('Fayl boşdur.');
-  if (file.size > MAX_MATERIAL_BYTES) throw new UploadError('Fayl 25 MB-dan böyük ola bilməz.');
-  if (file.name.length > 180) throw new UploadError('Fayl adı çox uzundur (ən çox 180 simvol).');
-  if (file.type && !rule.mimes.includes(file.type.toLowerCase())) throw new UploadError('Faylın tipi uzantısına uyğun gəlmir.');
+  if (!rule) throw new UploadError(tr('upl.unsupported', { f: MATERIAL_FORMATS_LABEL }));
+  if (file.size < 1) throw new UploadError(tr('upl.empty'));
+  if (file.size > MAX_MATERIAL_BYTES) throw new UploadError(tr('err.fileTooLarge'));
+  if (file.name.length > 180) throw new UploadError(tr('upl.nameTooLong'));
+  if (file.type && !rule.mimes.includes(file.type.toLowerCase())) throw new UploadError(tr('err.fileTypeMismatch'));
   const bytes = await head(file);
-  if (rule.magic ? !startsWith(bytes, rule.magic) : bytes.includes(0)) throw new UploadError('Faylın məzmunu uzantısına uyğun gəlmir.');
+  if (rule.magic ? !startsWith(bytes, rule.magic) : bytes.includes(0)) throw new UploadError(tr('upl.contentMismatch'));
   return { ext, fileType: rule.type, mime: rule.mimes[0] };
 }
 
 export async function checkPhotoFile(file: File): Promise<{ ext: 'jpg' | 'png' | 'webp'; mime: string }> {
   const raw = extOf(file.name);
   const rule = PHOTO_RULES[raw];
-  if (!rule) throw new UploadError('Şəkil JPG, PNG və ya WEBP formatında olmalıdır.');
-  if (file.size < 1) throw new UploadError('Şəkil faylı boşdur.');
-  if (file.size > MAX_PHOTO_BYTES) throw new UploadError('Şəkil 2 MB-dan böyük ola bilməz.');
-  if (file.type && file.type.toLowerCase() !== rule.mime) throw new UploadError('Şəklin tipi uzantısına uyğun gəlmir.');
+  if (!rule) throw new UploadError(tr('upl.photoFormat'));
+  if (file.size < 1) throw new UploadError(tr('upl.photoEmpty'));
+  if (file.size > MAX_PHOTO_BYTES) throw new UploadError(tr('upl.photoTooLarge'));
+  if (file.type && file.type.toLowerCase() !== rule.mime) throw new UploadError(tr('upl.photoMime'));
   const b = await head(file, 16);
   const ok = rule.magic === 'riff'
     ? startsWith(b, [0x52, 0x49, 0x46, 0x46]) && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
     : startsWith(b, rule.magic);
-  if (!ok) throw new UploadError('Şəklin məzmunu uzantısına uyğun gəlmir.');
+  if (!ok) throw new UploadError(tr('upl.photoContent'));
   return { ext: raw === 'jpeg' ? 'jpg' : (raw as 'jpg' | 'png' | 'webp'), mime: rule.mime };
 }
 
+/** Ölçü vahidləri və onluq ayrıcı dildən asılıdır (AZ/KK: vırgül, EN: nöqtə). */
 export function formatBytes(n: number | undefined): string {
   if (!n) return '';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+  const lang = getLang();
+  const units = lang === 'kk' ? ['Б', 'КБ', 'МБ'] : ['B', 'KB', 'MB'];
+  if (n < 1024) return `${n} ${units[0]}`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} ${units[1]}`;
+  const mb = (n / 1024 / 1024).toFixed(1);
+  return `${lang === 'en' ? mb : mb.replace('.', ',')} ${units[2]}`;
 }
 
-/** Storage xətasını istifadəçi üçün aydın Azərbaycan mesajına çevirir. */
+/** Storage xətasını istifadəçi üçün cari dildə aydın mesaja çevirir. */
 export function friendlyUploadMessage(err: unknown): string {
   const e = (typeof err === 'object' && err ? err : {}) as { message?: unknown; statusCode?: unknown; status?: unknown };
   const msg = String(e.message ?? '').toLowerCase();
   const code = String(e.statusCode ?? e.status ?? '');
-  if (/mime|not supported|invalid_mime/.test(msg)) return 'Server bu fayl tipini qəbul etmədi.';
-  if (/size|too large|exceed/.test(msg) || code === '413') return 'Fayl serverin icazə verdiyi ölçüdən böyükdür.';
-  if (/row-level security|unauthorized|not allowed|forbidden/.test(msg) || code === '403' || code === '401') return 'Fayl yükləmək üçün icazəniz yoxdur.';
-  if (/failed to fetch|network|load failed/.test(msg)) return 'Şəbəkə xətası. Fayl yüklənmədi, yenidən cəhd edin.';
-  if (/bucket not found/.test(msg)) return 'Fayl anbarı hələ qurulmayıb. Supabase miqrasiyalarını işə salın.';
-  return 'Fayl yüklənə bilmədi. Bir az sonra yenidən cəhd edin.';
+  if (/mime|not supported|invalid_mime/.test(msg)) return tr('upl.srvMime');
+  if (/size|too large|exceed/.test(msg) || code === '413') return tr('upl.srvSize');
+  if (/row-level security|unauthorized|not allowed|forbidden/.test(msg) || code === '403' || code === '401') return tr('upl.srvForbidden');
+  if (/failed to fetch|network|load failed/.test(msg)) return tr('upl.srvNetwork');
+  if (/bucket not found/.test(msg)) return tr('upl.srvBucket');
+  return tr('upl.srvUnknown');
 }
