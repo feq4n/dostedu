@@ -13,6 +13,7 @@ import { useSiteSettings } from '@/services/site';
 import { CollegeCards } from '@/components/CollegeCards';
 import { useBranding, useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
 import { isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
+import { useLang } from '@/lib/lang';
 import { mix, readableOn } from '@/lib/color';
 
 /** Giriş bölməsinin fonu (şəkil/gradient) və üstündəki mətnin rəngi. Standartda heç nə dəyişmir. */
@@ -28,10 +29,11 @@ function heroLook(h: HeroBgConfig): { style?: React.CSSProperties; overlay?: str
 
 function QuickAccess() {
   const { quickLinks } = useHomeConfig();
+  const t = useText();
   if (!quickLinks.length) return null;
   const cls = 'group flex min-h-24 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
   return (
-    <nav aria-label="Sürətli keçidlər" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {quickLinks.map(({ id, to, title, text, icon }) => {
         const Icon = ICONS[icon];
         const body = (
@@ -63,10 +65,11 @@ function SectionHead({ id, title, to, linkText }: { id: string; title: string; t
 
 /** Home: bölmələrin sırası, görünüşü, sürətli keçidlər və say admin panelindən (Görünüş → Ana səhifə) idarə olunur. */
 export default function Home() {
-  useSeo('DostEdu', 'Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, layihələr və birgə tədbirlər bir yerdə.');
+  const t = useText();
+  const lang = useLang();
+  useSeo('DostEdu', lang === 'az' ? 'Azərbaycan Dövlət Pedaqoji Kolleci ilə J.K. Bukenov adına Qaraqanda kollecinin rəqəmsal əməkdaşlıq platforması: elanlar, tədris materialları, layihələr və birgə tədbirlər bir yerdə.' : t('home.hero.text'));
   const { user } = useAuth();
   const site = useSiteSettings();
-  const t = useText();
   const home = useHomeConfig();
   const { registration } = useFeatures();
   const { orgName } = useBranding();
@@ -80,6 +83,8 @@ export default function Home() {
     { value: isSampleMode ? 0 : upcoming.length, label: t('home.stats.events') },
   ].filter((x) => x.value > 0) : [];
 
+  const heroTitle = lang === 'az' ? site.homeTitle : t('home.hero.title');
+  const heroText = lang === 'az' ? site.homeText : t('home.hero.text');
   const look = heroLook(home.hero);
   const onCustom = look.light !== null;
   const strong = onCustom ? (look.light ? 'text-white' : 'text-[#111111]') : '';
@@ -96,8 +101,8 @@ export default function Home() {
               <span className="text-sm font-semibold text-brand-dark dark:text-brand">{orgName}</span>
             </div>
           )}
-          <h1 className={`mt-5 max-w-2xl text-3xl font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{site.homeTitle}</h1>
-          <p className={`mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{site.homeText}</p>
+          <h1 className={`mt-5 max-w-2xl text-3xl font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle}</h1>
+          <p className={`mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {user ? (
               <ButtonLink to="/dashboard" size="lg">{t('home.hero.cabinet')}</ButtonLink>
