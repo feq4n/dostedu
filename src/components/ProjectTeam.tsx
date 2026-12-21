@@ -5,7 +5,13 @@ import { supabase } from '@/lib/supabase';
 
 interface Member { first_name: string; last_name: string; college: string | null; role: string }
 const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
-const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş' };
+const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş', editor: 'Koordinator', admin: 'Admin' };
+
+async function currentUserId(): Promise<string> {
+  if (!supabase) return '';
+  const { data } = await supabase.auth.getUser();
+  return data.user?.id ?? '';
+}
 
 async function load(projectId: string, signedIn: boolean) {
   if (!supabase) return { counts: {} as Record<string, number>, mine: false, team: [] as Member[] };
@@ -15,11 +21,13 @@ async function load(projectId: string, signedIn: boolean) {
     if (r.project_id === projectId) counts[r.college ?? ''] = Number(r.n);
   }
   if (!signedIn) return { counts, mine: false, team: [] };
+  const uid = await currentUserId();
+  // Redaktor/admin üçün RLS bütün üzvləri qaytarır; ona görə "mənim üzvlüyüm" mütləq user_id ilə süzülür.
   const [team, me] = await Promise.all([
     supabase.rpc('project_team', { p_project: projectId }),
-    supabase.from('project_members').select('project_id').eq('project_id', projectId),
+    supabase.from('project_members').select('project_id').eq('project_id', projectId).eq('user_id', uid),
   ]);
-  return { counts, mine: Boolean(me.data?.length), team: (team.data ?? []) as Member[] };
+  return { counts, mine: Boolean(uid) && Boolean(me.data?.length), team: (team.data ?? []) as Member[] };
 }
 
 export function TeamPanel({ projectId, signedIn, competition = false }: { projectId: string; signedIn: boolean; competition?: boolean }) {
@@ -29,8 +37,11 @@ export function TeamPanel({ projectId, signedIn, competition = false }: { projec
   if (!data) return null;
   const toggle = async () => {
     if (!supabase) return;
+    const uid = await currentUserId();
+    if (!uid) { setFailed(true); return; }
+    // Çıxarkən yalnız öz sətrini sil: redaktor/admin silmə icazəsinə malikdir, filtr olmasa bütün üzvləri silərdi.
     const res = data.mine
-      ? await supabase.from('project_members').delete().eq('project_id', projectId)
+      ? await supabase.from('project_members').delete().eq('project_id', projectId).eq('user_id', uid)
       : await supabase.from('project_members').insert({ project_id: projectId });
     setFailed(Boolean(res.error));
     reload();
