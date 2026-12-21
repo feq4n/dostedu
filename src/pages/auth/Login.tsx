@@ -24,14 +24,15 @@ export default function Login() {
   const onSubmit = handleSubmit(async (v) => {
     setErr('');
     if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
-    try { await login(v.email, v.password, cap.token ?? undefined); nav((loc.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true }); }
+    try { await login(v.email.trim(), v.password, cap.token ?? undefined); nav((loc.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true }); }
     catch (e) { setErr(friendlyError(e)); cap.reset(); }
   });
 
   return (
     <AuthLayout title={t('auth.login.title')} text={t('auth.login.text')}>
       <form onSubmit={onSubmit} noValidate className="grid gap-5">
-        <TextField label={t('auth.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: t('auth.emailRequired'), validate: (v) => isDemoUsername(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || t('auth.emailInvalid') })} />
+        {/* Telefon klaviaturası e-poçtun sonuna boşluq əlavə edə bilir: yoxlama boşluqsuz mətn üzərindən gedir */}
+        <TextField label={t('auth.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email', { required: t('auth.emailRequired'), validate: (v) => isDemoUsername(v.trim()) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || t('auth.emailInvalid') })} />
         <TextField label={t('auth.password')} type="password" autoComplete="current-password" error={errors.password?.message} {...register('password', { required: t('auth.passwordRequired') })} />
         <Link to="/forgot-password" className="-mt-2 text-sm font-semibold text-brand hover:underline">{t('auth.forgot')}</Link>
         <Turnstile onToken={cap.setToken} resetSignal={cap.resetSignal} />
