@@ -33,15 +33,9 @@ function QuickAccess() {
   const lang = useLang();
   if (!quickLinks.length) return null;
   const stockById = new Map(DEFAULT_QUICK_LINKS.map((q) => [q.id, q]));
-<<<<<<< HEAD
-  const cls = 'group flex min-h-24 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
-  return (
-    <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-=======
   const cls = 'group flex min-h-24 items-center gap-2 rounded-2xl border border-line bg-surface p-2.5 shadow-card sm:p-4 transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-pop';
   return (
     <nav aria-label={t('home.quick')} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
->>>>>>> 54d1c52 (fix)
       {quickLinks.map(({ id, to, title: rawTitle, text: rawText, icon }) => {
         const Icon = ICONS[icon];
         const stock = stockById.get(id);
@@ -114,16 +108,10 @@ export default function Home() {
               <span className="text-sm font-semibold text-brand-dark dark:text-brand">{orgName}</span>
             </div>
           )}
-<<<<<<< HEAD
-          <h1 className={`mt-5 max-w-2xl text-3xl font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle}</h1>
-          <p className={`mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-=======
           <h1 className={`col-start-1 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
           <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end" />
           <p className={`col-span-2 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
           <div className="col-span-2 mt-6 flex flex-wrap gap-3">
->>>>>>> 54d1c52 (fix)
             {user ? (
               <ButtonLink to="/dashboard" size="lg">{t('home.hero.cabinet')}</ButtonLink>
             ) : (

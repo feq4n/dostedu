@@ -25,13 +25,10 @@ export const EXTRA_AZ: Record<string, string> = {
   'quick.q-materials.text': 'Tədris materialları və resurslar',
   'quick.q-events.title': 'Tədbirlər',
   'quick.q-events.text': 'Yaxın tədbirlər və qeydiyyat',
-<<<<<<< HEAD
-=======
   'quick.q-projects.title': 'Layihələr və Müsabiqələr',
   'quick.q-projects.text': 'Birgə layihələr və müsabiqələr',
   'quick.q-people.title': 'İştirakçı Profilləri',
   'quick.q-people.text': 'Tələbə və müəllim profilləri',
->>>>>>> 54d1c52 (fix)
   'college.az': 'Azərbaycan Dövlət Pedaqoji Kolleci',
   'college.kz': 'J.K. Bukenov adına Qaraqanda kolleci',
   'college.azBlurb': 'Bakı şəhərində pedaqoji kadr hazırlığı üzrə kollec. Platformanın birgə təsisçisi və idarəedicisi.',
@@ -71,11 +68,7 @@ const kk: Record<string, string> = {
   'home.stats.materials': 'Материал',
   'home.stats.events': 'Жақын іс-шара',
   'home.section.colleges': 'Екі колледж, бір платформа',
-<<<<<<< HEAD
-  'home.section.announcements': 'Соңғы хабарландырулар',
-=======
   'home.section.announcements': 'Соңғы жаңалықтар',
->>>>>>> 54d1c52 (fix)
   'home.section.materials': 'Соңғы материалдар',
   'home.section.events': 'Жақын іс-шаралар',
   'home.section.all': 'Барлығы',
@@ -93,13 +86,10 @@ const kk: Record<string, string> = {
   'quick.q-materials.text': 'Оқу материалдары мен ресурстар',
   'quick.q-events.title': 'Іс-шаралар',
   'quick.q-events.text': 'Жақын іс-шаралар және тіркелу',
-<<<<<<< HEAD
-=======
   'quick.q-projects.title': 'Жобалар мен байқаулар',
   'quick.q-projects.text': 'Бірлескен жобалар мен байқаулар',
   'quick.q-people.title': 'Қатысушылар',
   'quick.q-people.text': 'Студенттер мен оқытушылардың профильдері',
->>>>>>> 54d1c52 (fix)
   'college.az': 'Әзірбайжан мемлекеттік педагогикалық колледжі',
   'college.kz': 'Ж.Қ. Бүкенов атындағы Қарағанды колледжі',
   'college.azBlurb': 'Баку қаласындағы педагог кадрлар даярлайтын колледж. Платформаның бірлескен құрылтайшысы және басқарушысы.',
@@ -222,11 +212,7 @@ const en: Record<string, string> = {
   'home.stats.materials': 'Materials',
   'home.stats.events': 'Upcoming events',
   'home.section.colleges': 'Two colleges, one platform',
-<<<<<<< HEAD
-  'home.section.announcements': 'Latest announcements',
-=======
   'home.section.announcements': 'Latest news',
->>>>>>> 54d1c52 (fix)
   'home.section.materials': 'Latest materials',
   'home.section.events': 'Upcoming events',
   'home.section.all': 'View all',
@@ -244,13 +230,10 @@ const en: Record<string, string> = {
   'quick.q-materials.text': 'Learning materials and resources',
   'quick.q-events.title': 'Events',
   'quick.q-events.text': 'Upcoming events and registration',
-<<<<<<< HEAD
-=======
   'quick.q-projects.title': 'Projects & Competitions',
   'quick.q-projects.text': 'Joint projects and competitions',
   'quick.q-people.title': 'Participant Profiles',
   'quick.q-people.text': 'Student and teacher profiles',
->>>>>>> 54d1c52 (fix)
   'college.az': 'Azerbaijan State Pedagogical College',
   'college.kz': 'J.K. Bukenov Karaganda College',
   'college.azBlurb': 'A college in Baku that trains teachers. Co-founder and administrator of the platform.',
