@@ -7,7 +7,6 @@ import { ToastProvider } from '@/components/Toast';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { SiteConfigEffects } from '@/components/SiteConfigEffects';
 import { PreviewBar } from '@/components/PreviewBar';
-import { RuntimeHealthCheck } from '@/components/RuntimeHealthCheck';
 import { useFeatures } from '@/services/siteConfig';
 import AppRoutes from '@/routes/AppRoutes';
 
@@ -32,7 +31,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <ThemeProvider>
           <SiteConfigEffects />
-          <RuntimeHealthCheck />
           <AuthProvider>
             <ToastProvider>
               <AppRoutes />
