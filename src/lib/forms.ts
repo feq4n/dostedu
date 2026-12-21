@@ -1,8 +1,9 @@
 /**
  * Formlar: tiplər və təmiz məntiq (React/Supabase asılılığı yoxdur, ona görə asan test olunur).
  * Qaydalar `supabase/migrations/20261004000003_native_forms.sql` ilə eyni saxlanılmalıdır:
- * həqiqi yoxlama serverdə (trigger + submit_form) aparılır, buradakı yoxlama yalnız tez və aydın geri bildirim üçündür.
+ * həqiqi yoxlama serverdə (trigger + submit_form) aparılır, buradakı yoxlama yalnız tez və aydın geri bildiriş üçündür.
  */
+import { tr } from '@/lib/ui18n';
 
 export type FieldType = 'text' | 'textarea' | 'number' | 'email' | 'date' | 'radio' | 'select' | 'checkbox' | 'scale';
 export type FormStatus = 'draft' | 'published' | 'closed';
@@ -32,7 +33,7 @@ export const FIELD_TYPES: { type: FieldType; label: string }[] = [
 ];
 export const fieldTypeLabel = (t: FieldType) => FIELD_TYPES.find((x) => x.type === t)?.label ?? t;
 
-export const STATUS_LABELS: Record<FormStatus, string> = { draft: 'Qaralama', published: 'Dərc olunub', closed: 'Bağlanıb' };
+export const STATUS_LABELS: Record<FormStatus, string> = { draft: 'Qaralama', published: 'Dərc olunub', closed: 'Bağlanbıb' };
 
 export const CHOICE_TYPES: FieldType[] = ['radio', 'select', 'checkbox'];
 export const isChoice = (t: FieldType) => CHOICE_TYPES.includes(t);
@@ -72,7 +73,7 @@ export interface FormDraft {
   fields: FormField[];
 }
 
-/** Form təyininin yoxlanması. Xəta varsa Azərbaycan dilində mesaj, yoxdursa null. */
+/** Form təyininə yoxlanması (admin paneli, yalnız Azərbaycan dilində). Xəta varsa mesaj, yoxdursa null. */
 export function validateDefinition(d: FormDraft): string | null {
   const title = d.title.trim();
   if (title.length < LIMITS.title[0] || title.length > LIMITS.title[1]) return `Başlıq ${LIMITS.title[0]}–${LIMITS.title[1]} simvol olmalıdır.`;
@@ -110,40 +111,40 @@ function validDate(s: string): boolean {
   return y >= 1900 && y <= 2100;
 }
 
-/** Hər sual üçün xəta mesajı (xətasız suallar nəticədə yoxdur). */
+/** Hər sual üçün xəta mesajı cari dildə (xətasız suallar nəticədə yoxdur). */
 export function validateAnswers(fields: FormField[], answers: Answers): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const f of fields) {
     const v = answers[f.id];
-    if (isEmptyAnswer(v)) { if (f.required) errors[f.id] = 'Bu sual məcburidir.'; continue; }
+    if (isEmptyAnswer(v)) { if (f.required) errors[f.id] = tr('form.required'); continue; }
     switch (f.type) {
       case 'text': case 'textarea': case 'email': {
-        if (typeof v !== 'string') { errors[f.id] = 'Mətn daxil edin.'; break; }
+        if (typeof v !== 'string') { errors[f.id] = tr('form.enterText'); break; }
         const t = v.trim();
         const max = f.type === 'textarea' ? LIMITS.textarea : LIMITS.text;
-        if (t.length > max) errors[f.id] = `Ən çox ${max} simvol ola bilər.`;
-        else if (f.type === 'email' && !EMAIL_RE.test(t)) errors[f.id] = 'E-poçt ünvanı düzgün deyil.';
+        if (t.length > max) errors[f.id] = tr('form.maxChars', { n: max });
+        else if (f.type === 'email' && !EMAIL_RE.test(t)) errors[f.id] = tr('form.badEmail');
         break;
       }
       case 'number': {
         const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v.trim().replace(',', '.')) : NaN;
-        if (!Number.isFinite(n) || Math.abs(n) > 1e12) errors[f.id] = 'Ədəd daxil edin.';
+        if (!Number.isFinite(n) || Math.abs(n) > 1e12) errors[f.id] = tr('form.enterNumber');
         break;
       }
       case 'scale': {
         const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
-        if (!Number.isInteger(n) || n < 1 || n > LIMITS.scaleMax) errors[f.id] = `1 ilə ${LIMITS.scaleMax} arasında qiymət seçin.`;
+        if (!Number.isInteger(n) || n < 1 || n > LIMITS.scaleMax) errors[f.id] = tr('form.scaleRange', { n: LIMITS.scaleMax });
         break;
       }
       case 'date':
-        if (typeof v !== 'string' || !validDate(v)) errors[f.id] = 'Tarix düzgün deyil.';
+        if (typeof v !== 'string' || !validDate(v)) errors[f.id] = tr('form.badDate');
         break;
       case 'radio': case 'select':
-        if (typeof v !== 'string' || !(f.options ?? []).includes(v)) errors[f.id] = 'Variantlardan birini seçin.';
+        if (typeof v !== 'string' || !(f.options ?? []).includes(v)) errors[f.id] = tr('form.pickOne');
         break;
       case 'checkbox': {
         const opts = f.options ?? [];
-        if (!Array.isArray(v) || v.some((x) => !opts.includes(x)) || new Set(v).size !== v.length) errors[f.id] = 'Variantlardan seçin.';
+        if (!Array.isArray(v) || v.some((x) => !opts.includes(x)) || new Set(v).size !== v.length) errors[f.id] = tr('form.pickFrom');
         break;
       }
     }
