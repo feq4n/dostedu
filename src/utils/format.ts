@@ -1,10 +1,17 @@
-const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+import { getLang, type Lang } from '@/lib/lang';
+
+const MONTHS: Record<Lang, readonly string[]> = {
+  az: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'],
+  kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+const month = (i: number) => MONTHS[getLang()][i];
 
 export function formatDate(iso: string | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${month(d.getMonth())} ${d.getFullYear()}`;
 }
 
 export function formatTime(iso: string | undefined): string {
@@ -20,7 +27,7 @@ export function formatDateTime(iso: string | undefined): string {
 
 export function dayAndMonth(iso: string): { day: string; month: string } {
   const d = new Date(iso);
-  return { day: String(d.getDate()), month: months[d.getMonth()].slice(0, 3) };
+  return { day: String(d.getDate()), month: month(d.getMonth()).slice(0, 3) };
 }
 
 /** <input type="datetime-local"> üçün yerli vaxt formatı */

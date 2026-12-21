@@ -8,6 +8,7 @@ import { InstallPrompt } from '@/components/InstallPrompt';
 import { SiteConfigEffects } from '@/components/SiteConfigEffects';
 import { PreviewBar } from '@/components/PreviewBar';
 import { useFeatures } from '@/services/siteConfig';
+import { useLang } from '@/lib/lang';
 import AppRoutes from '@/routes/AppRoutes';
 
 // DostEdu AI çatı ayrıca (lazy) yüklənir: ilk səhifə yükünə təsir etmir
@@ -25,6 +26,7 @@ function GlobalWidgets() {
 }
 
 export default function App() {
+  const lang = useLang();
   return (
     <BrowserRouter>
       <LazyMotion features={domAnimation} strict>
@@ -33,7 +35,8 @@ export default function App() {
           <SiteConfigEffects />
           <AuthProvider>
             <ToastProvider>
-              <AppRoutes />
+              {/* Dil dəyişəndə səhifə ağacı yenidən qurulur: etiket cədvəlləri (labels.ts) və tarix formatı dərhal yenilənir. */}
+              <AppRoutes key={lang} />
               <GlobalWidgets />
               <PreviewBar />
             </ToastProvider>
