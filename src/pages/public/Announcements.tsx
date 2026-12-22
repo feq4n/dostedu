@@ -8,6 +8,7 @@ import { useCategoryMaps } from '@/hooks/useCategoryMaps';
 import { useText } from '@/services/siteConfig';
 import { announcementsApi, isSampleMode } from '@/services/content';
 import { AnnouncementCard } from '@/components/cards';
+import { CoverImage } from '@/components/CoverImage';
 import { Badge, ButtonLink, EmptyState, ErrorState, ListSkeleton, PageHeader, SampleNotice, SelectField, TextField, Skeleton } from '@/components/ui';
 import { formatDate, matchesQuery } from '@/utils/format';
 import { useT } from '@/lib/ui18n';
@@ -70,6 +71,7 @@ export function AnnouncementDetail() {
                 <time dateTime={data.createdAt} className="text-sm text-muted">{formatDate(data.createdAt)}</time>
               </div>
               <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{data.title}</h1>
+              <CoverImage path={data.imagePath} className="mt-6 rounded-2xl" />
               <div className="mt-6 space-y-4 text-[1.05rem] leading-relaxed">{data.body.split(/\n{2,}/).map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>
             </>
           )}

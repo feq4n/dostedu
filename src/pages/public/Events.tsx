@@ -11,6 +11,7 @@ import { useToast } from '@/components/Toast';
 import { eventsApi, isSampleMode } from '@/services/content';
 import { cancelRegistration, isRegistered, registerForEvent } from '@/services/personal';
 import { EventCard, MetaRow } from '@/components/cards';
+import { CoverImage } from '@/components/CoverImage';
 import { Badge, Button, ButtonLink, EmptyState, ErrorState, ListSkeleton, PageHeader, SampleNotice, SelectField, Skeleton } from '@/components/ui';
 import { formatDateTime } from '@/utils/format';
 import { friendlyError } from '@/utils/errors';
@@ -82,6 +83,7 @@ export function EventDetail() {
       {loading ? <div className="grid gap-3"><Skeleton className="h-8 w-3/4" /><Skeleton className="h-32" /></div> : error ? <ErrorState message={error} onRetry={reload} /> :
         !data ? <EmptyState title={u('ev.notFound')} action={<ButtonLink to="/events">{u('ev.back')}</ButtonLink>} /> : (
           <>
+            <CoverImage path={data.imagePath} className="mb-6 rounded-2xl" />
             <Badge tone={cats.eventTone(data.category)}>{cats.events[data.category]}</Badge>
             <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{data.title}</h1>
             <div className="mt-4 grid gap-1.5"><MetaRow icon="date">{formatDateTime(data.startsAt)}</MetaRow><MetaRow icon="place">{data.location}</MetaRow></div>

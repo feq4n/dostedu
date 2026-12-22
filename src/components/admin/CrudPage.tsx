@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Button, Card, CheckField, ConfirmDialog, EmptyState, ErrorBanner, ErrorState, ListSkeleton, Modal, PageHeader, SelectField, TextArea, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
 import { matchesQuery, toLocalInput } from '@/utils/format';
+import { PHOTO_ACCEPT } from '@/utils/upload';
 
 export interface FieldDef {
   name: string;
@@ -33,8 +34,11 @@ type Rec = { id: string };
 const get = (r: unknown, k: string): unknown => (r as Record<string, unknown> | null)?.[k];
 const PAGE = 8;
 
+const IMAGE_FIELD: FieldDef = { name: 'image', label: 'Şəkil (istəyə görə)', type: 'file', accept: PHOTO_ACCEPT, hint: 'JPG, PNG və ya WEBP; ən çox 2 MB. Yeni şəkil seçsəniz köhnəsi əvəz olunur.' };
+const REMOVE_IMAGE_FIELD: FieldDef = { name: 'removeImage', label: 'Mövcud şəkli sil', type: 'checkbox' };
+
 export function CrudPage<T extends Rec>({ title, text, singular, api, fields, columns, searchKeys, filter, validate, includeDrafts, canCreate = true, canDelete = true, sortKey }: {
-  title: string; text: string; singular: string; api: Resource<T>; fields: FieldDef[];
+  title: string; text: string; singular: string; api: Resource<T> & { images?: boolean }; fields: FieldDef[];
   columns: { header: string; cell: (r: T) => ReactNode; className?: string }[];
   searchKeys: string[];
   filter?: { label: string; key: string; options: { value: string; label: string }[] };
@@ -83,6 +87,8 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
     catch (e) { toast.error(friendlyError(e)); } finally { setDelBusy(false); }
   };
 
+  const formFields = !api.images ? fields : [...fields, IMAGE_FIELD, ...(editing && editing !== 'new' && get(editing, 'imagePath') ? [REMOVE_IMAGE_FIELD] : [])];
+
   return (
     <>
       <PageHeader title={title} text={text} actions={canCreate ? <Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Əlavə et</Button> : undefined} />
@@ -126,7 +132,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
           </Card>
         )}
 
-      {editing && <RecordForm key={editing === 'new' ? 'new' : editing.id} singular={singular} record={editing === 'new' ? null : editing} fields={fields} validate={validate}
+      {editing && <RecordForm key={editing === 'new' ? 'new' : editing.id} singular={singular} record={editing === 'new' ? null : editing} fields={formFields} validate={validate}
         onClose={() => setEditing(null)}
         onSave={async (v) => {
           if (editing === 'new') await api.create(v as Omit<T, 'id'>); else await api.update(editing.id, v as Partial<Omit<T, 'id'>>);
