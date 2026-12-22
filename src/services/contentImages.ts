@@ -22,9 +22,9 @@ const demoPhotos: Record<string, string> = {
   '/demo/cover-4.svg': photo(4778661),
 };
 
-// /demo/px-<id>.jpg -> həmin nömrəli Pexels fotosu (hər yazıya ayrıca şəkil).
+// /demo/px-<id>.svg -> həmin nömrəli Pexels fotosu (hər yazıya ayrıca şəkil). .svg sonluğu bazadakı CHECK qaydasına görədir.
 const demoById = (path: string) => {
-  const m = /^\/demo\/px-(\d+)\.jpg$/.exec(path);
+  const m = /^\/demo\/px-(\d+)\.svg$/.exec(path);
   return m ? photo(Number(m[1])) : path;
 };
 
