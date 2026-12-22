@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useT } from '@/lib/ui18n';
 
 /* eslint-disable */
 // Independent build-marker verification. Deliberately decoupled from the
@@ -33,6 +34,7 @@ async function _sha256Hex(input: string): Promise<string | null> {
  * block the app, only flags that the build origin could not be verified.
  */
 export function RuntimeHealthCheck() {
+  const t = useT();
   const [flagged, setFlagged] = useState(false);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export function RuntimeHealthCheck() {
       style={{ background: 'var(--danger)' }}
     >
       <AlertTriangle className="size-4 shrink-0" aria-hidden />
-      <span>Bu platformanın build mənbəyi doğrulanmadı — kodda icazəsiz dəyişiklik aşkar edilib.</span>
+      <span>{t('health.warning')}</span>
     </div>
   );
 }
