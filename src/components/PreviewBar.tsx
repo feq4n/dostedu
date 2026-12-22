@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye, X } from 'lucide-react';
 import { fetchPreviewConfig, setPreviewConfig } from '@/services/siteConfig';
+import { useT } from '@/lib/ui18n';
 
 const KEY = 'dostedu-preview';
 
@@ -23,6 +24,7 @@ const readId = (): string | null => {
  * Önizləmə axtarış motorlarına bağlıdır (noindex) və yalnız bu brauzerdə təsir edir.
  */
 export function PreviewBar() {
+  const t = useT();
   const [active, setActive] = useState(false);
 
   useEffect(() => {
@@ -54,8 +56,8 @@ export function PreviewBar() {
   return (
     <div role="status" className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex w-fit max-w-full items-center gap-3 rounded-full border border-warn-line bg-warn-soft px-4 py-2 text-sm font-semibold text-warn shadow-lg">
       <Eye className="size-4 shrink-0" aria-hidden />
-      <span>Önizləmə: bu dəyişikliklər hələ saytda dərc olunmayıb</span>
-      <button type="button" onClick={close} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-warn-line/40" aria-label="Önizləməni bağla"><X className="size-4" aria-hidden /></button>
+      <span>{t('preview.label')}</span>
+      <button type="button" onClick={close} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-warn-line/40" aria-label={t('preview.close')}><X className="size-4" aria-hidden /></button>
     </div>
   );
 }

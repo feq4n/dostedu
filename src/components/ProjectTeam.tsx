@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAsync } from '@/hooks/useAsync';
 import { supabase } from '@/lib/supabase';
+import { colleges, roleLabels } from '@/utils/labels';
+import { useT } from '@/lib/ui18n';
 
 interface Member { first_name: string; last_name: string; college: string | null; role: string }
-const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
-const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş', editor: 'Koordinator', admin: 'Admin' };
 
 async function currentUserId(): Promise<string> {
   if (!supabase) return '';
@@ -31,6 +31,7 @@ async function load(projectId: string, signedIn: boolean) {
 }
 
 export function TeamPanel({ projectId, signedIn, competition = false }: { projectId: string; signedIn: boolean; competition?: boolean }) {
+  const t = useT();
   const { data, reload } = useAsync(() => load(projectId, signedIn), [projectId, signedIn]);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -46,20 +47,20 @@ export function TeamPanel({ projectId, signedIn, competition = false }: { projec
     setFailed(Boolean(res.error));
     reload();
   };
-  const summary = Object.entries(COLLEGES).map(([k, v]) => `${v}: ${data.counts[k] ?? 0}`).join(' · ');
+  const summary = Object.entries(colleges).map(([k, v]) => `${v}: ${data.counts[k] ?? 0}`).join(' · ');
   return (
     <div className="mt-3 text-sm">
-      <p>{competition ? 'İştirakçılar' : 'Komanda'} — {summary}</p>
+      <p>{competition ? t('team.participants') : t('team.team')} — {summary}</p>
       {signedIn ? (
         <div className="mt-2 flex flex-wrap gap-4">
-          <button type="button" className="underline" onClick={() => void toggle()}>{data.mine ? (competition ? 'Qeydiyyatı ləğv et' : 'Komandadan çıx') : (competition ? 'Qeydiyyatdan keç' : 'Komandaya qoşul')}</button>
-          {data.team.length > 0 && <button type="button" className="underline" onClick={() => setOpen(!open)}>{open ? 'Üzvləri gizlət' : 'Üzvlərə bax'}</button>}
+          <button type="button" className="underline" onClick={() => void toggle()}>{data.mine ? (competition ? t('team.cancelRegistration') : t('team.leave')) : (competition ? t('team.register') : t('team.join'))}</button>
+          {data.team.length > 0 && <button type="button" className="underline" onClick={() => setOpen(!open)}>{open ? t('team.hide') : t('team.view')}</button>}
         </div>
-      ) : <p className="mt-1"><Link to="/login" className="underline">Qoşulmaq üçün daxil olun</Link></p>}
-      {failed && <p role="alert">Əməliyyat alınmadı</p>}
+      ) : <p className="mt-1"><Link to="/login" className="underline">{t('team.login')}</Link></p>}
+      {failed && <p role="alert">{t('team.actionError')}</p>}
       {open && (
         <ul className="mt-2 grid gap-1">
-          {data.team.map((m, i) => <li key={i} className="break-words">{m.first_name} {m.last_name} · {[ROLES[m.role], m.college && COLLEGES[m.college]].filter(Boolean).join(' · ')}</li>)}
+          {data.team.map((m, i) => <li key={i} className="break-words">{m.first_name} {m.last_name} · {[roleLabels[m.role as keyof typeof roleLabels], m.college && colleges[m.college as keyof typeof colleges]].filter(Boolean).join(' · ')}</li>)}
         </ul>
       )}
     </div>
