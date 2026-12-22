@@ -19,7 +19,7 @@ export function AdminPages() {
   useLang();
   const fields = getFields();
   useSeo(L('Əlavə səhifələr (admin)', 'Қосымша беттер (admin)', 'Custom pages (admin)'), undefined, { noindex: true });
-  return <CrudPage<CustomPage> title={L('Əlavə səhifələr', 'Қосымша беттер', 'Custom pages')} text={L('Kod yazmadan yeni səhifələr yaradın (qəbul qaydaları, əlaqə qrafiki və s.). Menyuya əlavə etmək üçün “Görünüş və tənzimləmələr → Menyu” bölməsində /p/ünvan keçidini yazın.', 'Код жазбай жаңа беттер жасаңыз (қабылдау ережелері, байланыс кестесі және т.б.). Мәзірге қосу үшін “Көрініс және баптаулар → Мәзір” бөлімінде /p/мекенжай сілтемесін енгізіңіз.', 'Create pages without coding (admission rules, contact hours, etc.). To add one to the menu, enter its /p/ path under “Appearance & settings → Menu”.')} singular={L('Səhifə', 'Бет', 'Page')}
+  return <CrudPage<CustomPage> title={L('Əlavə səhifələr', 'Қосымша беттер', 'Custom pages')} text={L('Kod yazmadan yeni səhifələr yaradın (qəbul qaydaları, əlaqə qrafiki və s.). Menyuya əlavə etmək üçün “Görünüş və tənzimləmələr → Menyu” bölməsində /p/ünvan keçidini yazın.', 'Код жазбай жаңа беттер жасаңыз (қабылдау ережелері, байланыс кестесі және т.б.). Мәзірге қосу үшін “Көрініс пен баптаулар → Мәзір” бөлімінде /p/мекенжай сілтемесін енгізіңіз.', 'Create pages without coding (admission rules, contact hours, etc.). To add one to the menu, enter its /p/ path under “Appearance & settings → Menu”.')} singular={L('Səhifə', 'Бет', 'Page')}
     api={customPagesApi} fields={fields} includeDrafts sortKey="sortOrder" searchKeys={['title', 'slug']}
     validate={(v) => {
       const slug = String(v.slug ?? '');
