@@ -3,6 +3,7 @@ import type { Announcement, EventItem, FaqItem, Achievement, CulturePost, Meetin
 import { sampleAnnouncements, sampleEvents, sampleMaterials } from '@/data/sample';
 import { faq as defaultFaq } from '@/data/content';
 import { removeStoredFile } from './files';
+import { withImage } from './contentImages';
 import { expectRows, fromRow, isUuid, need, toRow, unwrap } from './db';
 
 type WithId = { id: string };
@@ -59,12 +60,12 @@ export function makeResource<T extends WithId>(
 
 const byNewest = <T extends { createdAt: string }>(a: T, b: T) => b.createdAt.localeCompare(a.createdAt);
 
-export const announcementsApi = makeResource<Announcement>(
+export const announcementsApi = withImage('announcements', makeResource<Announcement>(
   'announcements', [], sampleAnnouncements, byNewest, { column: 'published', value: true },
-);
+));
 export const meetingsApi = makeResource<MeetingItem>('meetings', [], [], byNewest);
-export const achievementsApi = makeResource<Achievement>('achievements', [], [], byNewest, { column: 'published', value: true });
-export const cultureApi = makeResource<CulturePost>('culture_posts', [], [], byNewest, { column: 'published', value: true });
+export const achievementsApi = withImage('achievements', makeResource<Achievement>('achievements', [], [], byNewest, { column: 'published', value: true }));
+export const cultureApi = withImage('culture_posts', makeResource<CulturePost>('culture_posts', [], [], byNewest, { column: 'published', value: true }));
 export const projectsApi = makeResource<ProjectItem>('projects', [], [], byNewest, { column: 'published', value: true });
 const baseMaterials = makeResource<Material>('materials', [], sampleMaterials, byNewest);
 /** Material silinəndə (və ya fayl dəyişəndə) Storage obyekti də təmizlənir; sətir silinməsə fayla toxunulmur. */
@@ -77,9 +78,9 @@ export const materialsApi: Resource<Material> = {
     if (row?.file_path) await removeStoredFile('materials', row.file_path);
   },
 };
-export const eventsApi = makeResource<EventItem>(
+export const eventsApi = withImage('events', makeResource<EventItem>(
   'events', ['startsAt', 'endsAt'], sampleEvents, (a, b) => a.startsAt.localeCompare(b.startsAt),
-);
+));
 export const isSampleMode = !isConfigured;
 
 const bySort = <T extends { sortOrder: number; createdAt: string }>(a: T, b: T) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt);
