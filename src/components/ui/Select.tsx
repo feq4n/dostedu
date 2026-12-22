@@ -1,6 +1,7 @@
 import { Children, Fragment, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
+import { L, useLang } from '@/lib/lang';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -31,6 +32,9 @@ function parseOptions(children: ReactNode): Opt[] | null {
   return ok ? out : null;
 }
 
+/** "Seçin…" kimi boş dəyərli yer tutucu. "Hamısı" kimi real boş seçimlər buraya düşmür. */
+const isPlaceholder = (o: Opt) => o.value === '' && /(…|\.\.\.)$/.test(o.label.trim());
+
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className'> {
   /** Seçim düyməsinin görünüşü. Verilməsə standart sahə görünüşü işlənir. */
   className?: string;
@@ -53,6 +57,7 @@ type Pos = { top?: number; bottom?: number; left: number; width: number; maxH: n
 
 function CustomSelect({ opts, selectRef, className, wrapperClassName, children, id, ...native }: CustomProps) {
   const { 'aria-label': ariaLabel, 'aria-describedby': describedBy, 'aria-invalid': ariaInvalid, onFocus, ...nativeRest } = native;
+  useLang();
   const uid = useId();
   const inner = useRef<HTMLSelectElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -84,6 +89,8 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
   const shown = sel?.label ?? '';
   const disabled = !!nativeRest.disabled;
   const name = ariaLabel ?? labelText;
+  /* Heç nə seçilməyibsə yer tutucu siyahıda göstərilmir; seçimdən sonra sıfırlamaq üçün görünür. */
+  const items = current === '' ? opts.filter((o) => !isPlaceholder(o)) : opts;
 
   const openList = () => {
     if (disabled) return;
@@ -95,14 +102,14 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
       const maxH = Math.max(120, Math.min(288, up ? above : below));
       setPos(up ? { bottom: window.innerHeight - r.top + 4, left: r.left, width: r.width, maxH } : { top: r.bottom + 4, left: r.left, width: r.width, maxH });
     } else setPos(null);
-    setActive(Math.max(0, opts.findIndex((o) => o.value === current)));
+    setActive(Math.max(0, items.findIndex((o) => o.value === current)));
     setOpen(true);
   };
 
   const closeList = (refocus = true) => { setOpen(false); if (refocus) triggerRef.current?.focus(); };
 
   const choose = (i: number) => {
-    const o = opts[i];
+    const o = items[i];
     if (!o || o.disabled) return;
     closeList();
     const el = inner.current;
@@ -112,6 +119,13 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
 
   useEffect(() => { if (open) listRef.current?.focus(); }, [open]);
   useEffect(() => { if (open) document.getElementById(`${uid}-o${active}`)?.scrollIntoView({ block: 'nearest' }); }, [open, active, uid]);
+  /* Mobil panel açıq olanda arxadakı səhifə sürüşməsin. */
+  useEffect(() => {
+    if (!open || pos) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [open, pos]);
   useEffect(() => {
     if (!open || !pos) return;
     const close = (e: Event) => { if (e.type === 'scroll' && listRef.current?.contains(e.target as Node)) return; setOpen(false); };
@@ -121,12 +135,12 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
   }, [open, pos]);
 
   const step = (from: number, dir: 1 | -1) => {
-    const n = opts.length;
-    for (let k = 1; k <= n; k++) { const i = (from + dir * k + n * k) % n; if (!opts[i].disabled) return i; }
+    const n = items.length;
+    for (let k = 1; k <= n; k++) { const i = (from + dir * k + n * k) % n; if (!items[i].disabled) return i; }
     return from;
   };
   const onListKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const n = opts.length;
+    const n = items.length;
     if (!n) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeList(); } return; }
     switch (e.key) {
       case 'ArrowDown': e.preventDefault(); setActive((a) => step(a, 1)); break;
@@ -139,7 +153,7 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
       default:
         if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
           const ch = e.key.toLowerCase();
-          const hit = Array.from({ length: n }, (_, k) => (active + 1 + k) % n).find((i) => !opts[i].disabled && opts[i].label.toLowerCase().startsWith(ch));
+          const hit = Array.from({ length: n }, (_, k) => (active + 1 + k) % n).find((i) => !items[i].disabled && items[i].label.toLowerCase().startsWith(ch));
           if (hit !== undefined) setActive(hit);
         }
     }
@@ -158,13 +172,13 @@ function CustomSelect({ opts, selectRef, className, wrapperClassName, children, 
       </button>
       {open && createPortal(
         <div className={cx('fixed inset-0 z-[80]', !pos && 'bg-overlay')} onPointerDown={(e) => { if (e.target === e.currentTarget) closeList(false); }}>
-          <div ref={listRef} id={`${uid}-list`} role="listbox" tabIndex={-1} aria-label={name || undefined} aria-activedescendant={opts.length ? `${uid}-o${active}` : undefined} onKeyDown={onListKey}
+          <div ref={listRef} id={`${uid}-list`} role="listbox" tabIndex={-1} aria-label={name || undefined} aria-activedescendant={items.length ? `${uid}-o${active}` : undefined} onKeyDown={onListKey}
             style={pos ? { position: 'fixed', top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxH } : undefined}
             className={cx('overflow-y-auto overscroll-contain bg-surface p-1.5 text-ink shadow-pop outline-none', pos ? 'rounded-xl border border-line' : 'absolute inset-x-0 bottom-0 max-h-[70dvh] rounded-t-3xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2')}>
             {!pos && <div role="presentation" className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />}
             {!pos && name && <p role="presentation" className="px-3 pb-2 text-sm font-semibold text-muted">{name}</p>}
-            {!opts.length && <p role="presentation" className="px-3 py-2 text-sm text-muted">Seçim yoxdur</p>}
-            {opts.map((o, i) => (
+            {!items.length && <p role="presentation" className="px-3 py-2 text-sm text-muted">{L('Seçim yoxdur', 'Таңдау жоқ', 'No options')}</p>}
+            {items.map((o, i) => (
               <div key={`${o.value}-${i}`} id={`${uid}-o${i}`} role="option" aria-selected={o.value === current} aria-disabled={o.disabled || undefined}
                 onPointerEnter={() => { if (!o.disabled) setActive(i); }} onClick={() => choose(i)}
                 className={cx('flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[0.95rem]', o.disabled && 'cursor-not-allowed opacity-50', i === active && 'bg-surface-2', o.value === current && 'font-semibold text-brand')}>
