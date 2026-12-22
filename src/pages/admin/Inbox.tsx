@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { useState } from 'react';
 import { Inbox } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -16,7 +17,8 @@ import type { StaffMessage } from '@/types';
 
 /** Əməkdaşa (admin və redaktora) göndərilən mesajlar. Mesaj açılanda avtomatik «Oxundu» olur. */
 export function AdminInbox() {
-  useSeo('Mesajlarım', undefined, { noindex: true });
+  useLang();
+  useSeo(L('Mesajlarım', 'Хабарламаларым', 'My messages'), undefined, { noindex: true });
   const { user } = useAuth();
   const toast = useToast();
   const { data, loading, error, reload, refresh, setData } = useAsync(() => (user ? listInboxMessages(user.uid) : Promise.resolve([] as StaffMessage[])), [user?.uid]);
@@ -49,7 +51,7 @@ export function AdminInbox() {
   const unread = data?.filter((m) => m.status === 'sent').length ?? 0;
   return (
     <>
-      <PageHeader title="Mesajlarım" text={unread ? `${unread} oxunmamış mesajınız var.` : 'Tələbələrin sizə göndərdiyi müraciətlər.'} />
+      <PageHeader title={L("Mesajlarım", "Хабарламаларым", "My messages")} text={unread ? L(`${unread} oxunmamış mesajınız var.`, `Сізде ${unread} оқылмаған хабарлама бар.`, `You have ${unread} unread messages.`) : L("Tələbələrin sizə göndərdiyi müraciətlər.", "Студенттер жіберген өтініштер.", "Messages sent to you by students.")} />
       <NotificationSettings />
       {loading ? <ListSkeleton rows={3} /> : error ? <ErrorState message={error} onRetry={reload} /> :
         data?.length ? (
@@ -61,20 +63,20 @@ export function AdminInbox() {
                   <Card className={cx('flex flex-col gap-3 p-4 sm:flex-row sm:items-center', isNew && 'border-brand/50 bg-brand-soft/40')} data-testid={`inbox-${m.id}`}>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                        {isNew ? <Badge tone="accent">Oxunmamış</Badge> : <Badge tone="success">Oxunub</Badge>}
-                        {!m.senderVerified && <span data-testid={`unverified-${m.id}`}><Badge tone="danger">Təsdiqlənməmiş</Badge></span>}
+                        {isNew ? <Badge tone="accent">{L("Oxunmamış", "Оқылмаған", "Unread")}</Badge> : <Badge tone="success">{L("Oxunub", "Оқылды", "Read")}</Badge>}
+                        {!m.senderVerified && <span data-testid={`unverified-${m.id}`}><Badge tone="danger">{L("Təsdiqlənməmiş", "Расталмаған", "Unverified")}</Badge></span>}
                         <time dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
                       </div>
                       <p className={cx('mt-1 break-words', isNew ? 'font-extrabold' : 'font-semibold')}>{m.subject}</p>
-                      <p className="break-words text-sm text-muted">Kimdən: {m.senderName}{m.senderGroup ? ` · ${m.senderGroup}` : ''}{!m.senderVerified ? ' (qonaq tərəfindən yazılıb, ad və qrup yoxlanılmayıb)' : ''}</p>
+                      <p className="break-words text-sm text-muted">{L("Kimdən:", "Жіберуші:", "From:")} {m.senderName}{m.senderGroup ? ` · ${m.senderGroup}` : ''}{!m.senderVerified ? L(' (qonaq tərəfindən yazılıb, ad və qrup yoxlanılmayıb)', ' (қонақ жазған, аты мен тобы расталмаған)', ' (sent by a guest; name and group are unverified)') : ''}</p>
                     </div>
-                    <Button size="sm" variant={isNew ? 'primary' : 'secondary'} onClick={() => openMessage(m)} aria-label={`Mesajı aç: ${m.subject}`}>Mesajı aç</Button>
+                    <Button size="sm" variant={isNew ? 'primary' : 'secondary'} onClick={() => openMessage(m)} aria-label={`${L("Mesajı aç:", "Хабарламаны ашу:", "Open message:")} ${m.subject}`}>{L("Mesajı aç", "Хабарламаны ашу", "Open message")}</Button>
                   </Card>
                 </li>
               );
             })}
           </ul>
-        ) : <EmptyState icon={<Inbox className="size-7" aria-hidden />} title="Hələ mesaj yoxdur" text="Tələbələr sizə mesaj göndərdikdə burada görünəcək." />}
+        ) : <EmptyState icon={<Inbox className="size-7" aria-hidden />} title={L("Hələ mesaj yoxdur", "Әзірге хабарлама жоқ", "No messages yet")} text={L("Tələbələr sizə mesaj göndərdikdə burada görünəcək.", "Студенттер хабарлама жібергенде, олар осында көрсетіледі.", "Messages from students will appear here.")} />}
       <StaffMessageDialog message={open} perspective="recipient" viewerId={user?.uid} onClose={() => setOpen(null)} />
     </>
   );

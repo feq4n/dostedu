@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { Link } from 'react-router-dom';
 import { BookOpen, CalendarDays, Mail, Megaphone, Users, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -9,7 +10,8 @@ import { Card, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { GuideCard } from '@/components/admin/GuideCard';
 
 export default function AdminOverview() {
-  useSeo('İdarəetmə paneli', undefined, { noindex: true });
+  useLang();
+  useSeo(L('İdarəetmə paneli', 'Басқару панелі', 'Admin dashboard'), undefined, { noindex: true });
   const { role } = useAuth();
   const isAdmin = role === 'admin';
   const { data, loading, error, reload } = useAsync(async () => {
@@ -20,16 +22,16 @@ export default function AdminOverview() {
 
   const now = new Date().toISOString();
   const stats: { label: string; value: number; icon: LucideIcon; to: string; show?: boolean }[] = data ? [
-    { label: 'Elan', value: data.a.length, icon: Megaphone, to: '/admin/announcements' },
-    { label: 'Material', value: data.m.length, icon: BookOpen, to: '/admin/materials' },
-    { label: 'Yaxın tədbir', value: data.e.filter((x) => x.startsAt >= now).length, icon: CalendarDays, to: '/admin/events' },
-    { label: 'İstifadəçi', value: data.u.length, icon: Users, to: '/admin/users', show: isAdmin },
-    { label: 'Oxunmamış mesaj', value: data.unread, icon: Mail, to: '/admin/messages', show: isAdmin },
+    { label: L('Elan', 'Хабарландыру', 'Announcement'), value: data.a.length, icon: Megaphone, to: '/admin/announcements' },
+    { label: L('Material', 'Материал', 'Material'), value: data.m.length, icon: BookOpen, to: '/admin/materials' },
+    { label: L('Yaxın tədbir', 'Алдағы іс-шара', 'Upcoming event'), value: data.e.filter((x) => x.startsAt >= now).length, icon: CalendarDays, to: '/admin/events' },
+    { label: L('İstifadəçi', 'Пайдаланушы', 'User'), value: data.u.length, icon: Users, to: '/admin/users', show: isAdmin },
+    { label: L('Oxunmamış mesaj', 'Оқылмаған хабарлама', 'Unread message'), value: data.unread, icon: Mail, to: '/admin/messages', show: isAdmin },
   ] : [];
 
   return (
     <>
-      <PageHeader title="İdarəetmə paneli" text="Saytın məzmunu və istifadəçilər üzrə ümumi göstəricilər." />
+      <PageHeader title={L("İdarəetmə paneli", "Басқару панелі", "Admin dashboard")} text={L("Saytın məzmunu və istifadəçilər üzrə ümumi göstəricilər.", "Сайт мазмұны мен пайдаланушылар бойынша жалпы көрсеткіштер.", "Overview of site content and users.")} />
       <GuideCard />
       {loading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div> : error ? <ErrorState message={error} onRetry={reload} /> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
