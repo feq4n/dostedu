@@ -56,3 +56,6 @@ export function setLang(l: Lang) {
 }
 
 export const useLang = (): Lang => useSyncExternalStore(subscribe, getLang, getLang);
+
+/** Qısa üçdilli mətn. Komponent dil dəyişəndə yenidən çəkilsin deyə `useLang()` də çağırmalıdır. */
+export const L = (az: string, kk: string, en: string): string => ({ az, kk, en })[current];
