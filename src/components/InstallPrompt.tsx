@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { Bell, CalendarDays, Download, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { useT } from '@/lib/ui18n';
 
 /** Chrome-un `beforeinstallprompt` hadisəsi (hələ standart tipdə yoxdur). */
 interface BeforeInstallPromptEvent extends Event {
@@ -13,9 +14,9 @@ const DISMISS_KEY = 'dostedu-install-dismissed';
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 const SHOW_DELAY_MS = 8000;
 const BENEFITS = [
-  { icon: Zap, text: 'Ana ekrandan bir toxunuşla açılır' },
-  { icon: CalendarDays, text: 'Platforma həmişə əlinizdə' },
-  { icon: Bell, text: 'Elan və bildirişlər tez çatır' },
+  { icon: Zap, key: 'install.benefit1' as const },
+  { icon: CalendarDays, key: 'install.benefit2' as const },
+  { icon: Bell, key: 'install.benefit3' as const },
 ];
 
 const snoozed = () => {
@@ -30,6 +31,7 @@ const isInstalled = () => typeof window !== 'undefined'
  * Quraşdırılıbsa, istifadəçi “İndi yox” deyibsə (14 gün) və ya brauzer bu imkanı vermirsə (Safari, Firefox) heç nə göstərilmir.
  */
 export function InstallPrompt() {
+  const t = useT();
   const [event, setEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [open, setOpen] = useState(false);
   const installRef = useRef<HTMLButtonElement>(null);
@@ -91,25 +93,25 @@ export function InstallPrompt() {
                 transition={reduce ? undefined : { scale: { type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }, rotate: { type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }, y: { duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.6 } }}>
                 <img src="/icon-192.png" alt="" width={64} height={64} className="size-16 rounded-2xl" />
               </m.div>
-              <button type="button" onClick={later} aria-label="Bağla" className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-5" /></button>
+              <button type="button" onClick={later} aria-label={t('install.close')} className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-5" /></button>
             </div>
 
             <div className="px-6 pb-6 pt-5 text-center">
-              <h2 id="install-title" className="text-xl font-extrabold">Tətbiqi quraşdırın</h2>
-              <p id="install-text" className="mt-1.5 text-sm text-muted">DostEdu saytını ana ekranınıza əlavə edin, ayrıca tətbiq kimi işləsin.</p>
+              <h2 id="install-title" className="text-xl font-extrabold">{t('install.title')}</h2>
+              <p id="install-text" className="mt-1.5 text-sm text-muted">{t('install.text')}</p>
 
               <ul className="mt-5 grid gap-2.5 text-left">
-                {BENEFITS.map(({ icon: Icon, text }, i) => (
-                  <m.li key={text} className="flex items-center gap-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm font-medium"
+                {BENEFITS.map(({ icon: Icon, key }, i) => (
+                  <m.li key={key} className="flex items-center gap-3 rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm font-medium"
                     initial={reduce ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.08, duration: 0.3 }}>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Icon className="size-4.5" aria-hidden /></span>{text}
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Icon className="size-4.5" aria-hidden /></span>{t(key)}
                   </m.li>
                 ))}
               </ul>
 
               <div className="mt-6 grid gap-2">
-                <Button ref={installRef} size="lg" className="w-full" onClick={() => void install()}><Download className="size-4" aria-hidden />Quraşdır</Button>
-                <Button variant="ghost" className="w-full" onClick={later}>İndi yox</Button>
+                <Button ref={installRef} size="lg" className="w-full" onClick={() => void install()}><Download className="size-4" aria-hidden />{t('install.action')}</Button>
+                <Button variant="ghost" className="w-full" onClick={later}>{t('install.later')}</Button>
               </div>
             </div>
           </m.div>
