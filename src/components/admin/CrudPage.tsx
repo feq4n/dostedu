@@ -8,6 +8,7 @@ import { Button, Card, CheckField, ConfirmDialog, EmptyState, ErrorBanner, Error
 import { friendlyError } from '@/utils/errors';
 import { matchesQuery, toLocalInput } from '@/utils/format';
 import { PHOTO_ACCEPT } from '@/utils/upload';
+import { getLang, useLang } from '@/lib/lang';
 
 export interface FieldDef {
   name: string;
@@ -33,6 +34,7 @@ export interface FieldDef {
 type Rec = { id: string };
 const get = (r: unknown, k: string): unknown => (r as Record<string, unknown> | null)?.[k];
 const PAGE = 8;
+const L = (az: string, kk: string, en: string) => ({ az, kk, en })[getLang()];
 
 const IMAGE_FIELD: FieldDef = { name: 'image', label: 'Şəkil (istəyə görə)', type: 'file', accept: PHOTO_ACCEPT, hint: 'JPG, PNG və ya WEBP; ən çox 2 MB. Yeni şəkil seçsəniz köhnəsi əvəz olunur.' };
 const REMOVE_IMAGE_FIELD: FieldDef = { name: 'removeImage', label: 'Mövcud şəkli sil', type: 'checkbox' };
@@ -51,6 +53,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
   canDelete?: boolean;
 }) {
   const toast = useToast();
+  useLang();
   const { data, loading, error, reload } = useAsync(() => api.list({ includeDrafts }), []);
   const [q, setQ] = useState('');
   const [f, setF] = useState('');
@@ -91,19 +94,19 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
 
   return (
     <>
-      <PageHeader title={title} text={text} actions={canCreate ? <Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Əlavə et</Button> : undefined} />
+      <PageHeader title={title} text={text} actions={canCreate ? <Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />{L('Əlavə et', 'Қосу', 'Add')}</Button> : undefined} />
       <div className={`mb-4 grid gap-3 ${filter ? 'sm:grid-cols-[1fr_14rem]' : ''}`} role="search">
-        <div className="relative"><TextField label="Axtarış" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="pl-10" /><Search className="pointer-events-none absolute bottom-3 left-3 size-5 text-muted" aria-hidden /></div>
-        {filter && <SelectField label={filter.label} value={f} onChange={(e) => { setF(e.target.value); setPage(1); }}><option value="">Hamısı</option>{filter.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>}
+        <div className="relative"><TextField label={L('Axtarış', 'Іздеу', 'Search')} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="pl-10" /><Search className="pointer-events-none absolute bottom-3 left-3 size-5 text-muted" aria-hidden /></div>
+        {filter && <SelectField label={filter.label} value={f} onChange={(e) => { setF(e.target.value); setPage(1); }}><option value="">{L('Hamısı', 'Барлығы', 'All')}</option>{filter.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>}
       </div>
 
       {loading ? <ListSkeleton rows={4} /> : error ? <ErrorState message={error} onRetry={reload} /> :
-        !rows.length ? <EmptyState title={data?.length ? 'Uyğun nəticə tapılmadı' : `Hələ ${singular.toLowerCase()} yoxdur`} text={data?.length ? 'Axtarışı və ya filtri dəyişin.' : canCreate ? '“Əlavə et” düyməsi ilə ilk qeydi yaradın.' : undefined} /> : (
+        !rows.length ? <EmptyState title={data?.length ? L('Uyğun nəticə tapılmadı', 'Сәйкес нәтиже табылмады', 'No matching results') : `Hələ ${singular.toLowerCase()} yoxdur`} text={data?.length ? L('Axtarışı və ya filtri dəyişin.', 'Іздеуді не сүзгіні өзгертіңіз.', 'Change the search or filter.') : canCreate ? '“Əlavə et” düyməsi ilə ilk qeydi yaradın.' : undefined} /> : (
           <Card className="overflow-hidden">
             <div className="scroll-x">
               <table className="w-full text-left text-sm md:min-w-[40rem] max-md:block">
                 <caption className="sr-only">{title}</caption>
-                <thead className="bg-surface-2 text-muted max-md:hidden"><tr>{columns.map((c) => <th key={c.header} scope="col" className="px-4 py-3 font-semibold">{c.header}</th>)}<th scope="col" className="px-4 py-3 text-right font-semibold">Əməliyyat</th></tr></thead>
+                <thead className="bg-surface-2 text-muted max-md:hidden"><tr>{columns.map((c) => <th key={c.header} scope="col" className="px-4 py-3 font-semibold">{c.header}</th>)}<th scope="col" className="px-4 py-3 text-right font-semibold">{L('Əməliyyat', 'Әрекет', 'Actions')}</th></tr></thead>
                 <tbody className="max-md:block">
                   {slice.map((r) => (
                     <tr key={r.id} className="border-t border-line max-md:block max-md:px-4 max-md:py-3 first:max-md:border-t-0">
@@ -122,7 +125,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
               </table>
             </div>
             <div className="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-muted">
-              <span>{rows.length} nəticə</span>
+              <span>{rows.length} {L('nəticə', 'нәтиже', 'results')}</span>
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="secondary" disabled={cur <= 1} onClick={() => setPage(cur - 1)} aria-label="Əvvəlki səhifə"><ChevronLeft className="size-4" /></Button>
                 <span aria-live="polite">{cur} / {pages}</span>
@@ -180,7 +183,7 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
       <form onSubmit={submit} noValidate className="grid gap-4">
         {fields.filter((fl) => !fl.showIf || fl.showIf(live)).map((fl) => {
           const rules = {
-            required: fl.required ? 'Bu sahə məcburidir' : false,
+            required: fl.required ? L('Bu sahə məcburidir', 'Бұл өріс міндетті', 'This field is required') : false,
             ...(fl.min ? { minLength: { value: fl.min, message: `Ən azı ${fl.min} simvol yazın` } } : {}),
             ...(fl.max ? { maxLength: { value: fl.max, message: `Ən çox ${fl.max} simvol ola bilər` } } : {}),
             ...(fl.type === 'url' ? { validate: (x: unknown) => !x || /^https:\/\/.+\..+/.test(String(x)) || 'Keçid https:// ilə başlamalıdır' } : {}),
@@ -195,7 +198,7 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
         })}
         {isSubmitting && fields.some((fl) => fl.type === 'file' && (live[fl.name] as FileList | undefined)?.length) && <p role="status" className="text-sm font-semibold text-brand">Fayl yüklənir, gözləyin…</p>}
         {err && <ErrorBanner>{err}</ErrorBanner>}
-        <div className="flex justify-end gap-3 pt-2"><Button variant="secondary" onClick={onClose}>Ləğv et</Button><Button type="submit" loading={isSubmitting}>Saxla</Button></div>
+        <div className="flex justify-end gap-3 pt-2"><Button variant="secondary" onClick={onClose}>{L('Ləğv et', 'Бас тарту', 'Cancel')}</Button><Button type="submit" loading={isSubmitting}>{L('Saxla', 'Сақтау', 'Save')}</Button></div>
       </form>
     </Modal>
   );
