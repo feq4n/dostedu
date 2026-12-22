@@ -8,12 +8,14 @@ import { REPLY_MAX, listReplies, markRepliesRead, replyFromRow, sendReply } from
 import { friendlyError } from '@/utils/errors';
 import { formatDateTime } from '@/utils/format';
 import type { StaffMessage, StaffReply } from '@/types';
+import { useT } from '@/lib/ui18n';
 
 /** Öz cavabının vəziyyəti: bir tik = göndərildi, iki tik = qarşı tərəf oxudu. */
 export function ReplyStatus({ readAt }: { readAt?: string }) {
+  const t = useT();
   return readAt
-    ? <span className="inline-flex items-center gap-1 text-success" data-testid="reply-status"><CheckCheck className="size-3.5" aria-hidden />Oxundu</span>
-    : <span className="inline-flex items-center gap-1" data-testid="reply-status"><Check className="size-3.5" aria-hidden />Göndərildi</span>;
+    ? <span className="inline-flex items-center gap-1 text-success" data-testid="reply-status"><CheckCheck className="size-3.5" aria-hidden />{t('thread.read')}</span>
+    : <span className="inline-flex items-center gap-1" data-testid="reply-status"><Check className="size-3.5" aria-hidden />{t('thread.sent')}</span>;
 }
 
 const mergeReply = (list: StaffReply[] | undefined, r: StaffReply) => {
@@ -28,6 +30,7 @@ const mergeReply = (list: StaffReply[] | undefined, r: StaffReply) => {
 /** Mesajın cavab zənciri: yeni cavablar və «Oxundu» vəziyyəti səhifə yenilənmədən görünür. */
 export function StaffThread({ message, viewerId }: { message: StaffMessage; viewerId: string }) {
   const toast = useToast();
+  const t = useT();
   const { data, setData, refresh } = useAsync(() => listReplies(message.id), [message.id]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -68,7 +71,7 @@ export function StaffThread({ message, viewerId }: { message: StaffMessage; view
   };
 
   return (
-    <section aria-label="Cavablar" className="grid gap-3" data-testid="staff-thread">
+    <section aria-label={t('thread.replies')} className="grid gap-3" data-testid="staff-thread">
       {!!data?.length && (
         <ul className="grid gap-2">
           {data.map((r) => {
@@ -76,7 +79,7 @@ export function StaffThread({ message, viewerId }: { message: StaffMessage; view
             return (
               <li key={r.id} className={cx('flex', mine ? 'justify-end' : 'justify-start')} data-testid={`reply-${r.id}`}>
                 <div className={cx('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm', mine ? 'bg-brand-soft' : 'bg-surface-2')}>
-                  {!mine && <p className="text-xs font-semibold text-muted">{r.authorName || 'İstifadəçi'}</p>}
+                  {!mine && <p className="text-xs font-semibold text-muted">{r.authorName || t('thread.user')}</p>}
                   <p className="whitespace-pre-wrap break-words">{r.body}</p>
                   <p className="mt-1 flex flex-wrap items-center justify-end gap-2 text-xs text-muted">
                     <time dateTime={r.createdAt}>{formatDateTime(r.createdAt)}</time>
@@ -91,13 +94,13 @@ export function StaffThread({ message, viewerId }: { message: StaffMessage; view
       <div ref={endRef} />
       {canReply ? (
         <div className="grid gap-2">
-          <TextArea label="Cavabınız" rows={3} value={text} maxLength={REPLY_MAX} disabled={busy} onChange={(e) => setText(e.target.value)}
+          <TextArea label={t('thread.answer')} rows={3} value={text} maxLength={REPLY_MAX} disabled={busy} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); void submit(); } }}
-            hint={`${text.length} / ${REPLY_MAX} · Ctrl+Enter ilə göndər`} />
-          <div className="flex justify-end"><Button onClick={submit} loading={busy} disabled={!text.trim()}>Cavab göndər</Button></div>
+            hint={t('thread.hint', { count: text.length, max: REPLY_MAX })} />
+          <div className="flex justify-end"><Button onClick={submit} loading={busy} disabled={!text.trim()}>{t('thread.send')}</Button></div>
         </div>
       ) : (
-        <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">Bu mesajı hesabsız istifadəçi göndərib, ona cavab vermək mümkün deyil.</p>
+        <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">{t('thread.guest')}</p>
       )}
     </section>
   );
