@@ -4,6 +4,8 @@ import { announcementsApi, eventsApi } from '@/services/content';
 import { listReadKeys, markRead } from '@/services/personal';
 import { isStoredKey, listStoredNotifications, markAllStoredRead, markStoredRead } from '@/services/notifications';
 import { useAsync } from './useAsync';
+import { L, useLang } from '@/lib/lang';
+import { localize } from '@/lib/localize';
 import { useRealtime } from './useRealtime';
 import type { NotificationItem } from '@/types';
 
@@ -13,22 +15,24 @@ import type { NotificationItem } from '@/types';
  */
 export function useNotifications() {
   const { user } = useAuth();
+  const lang = useLang();
   const src = useAsync(async () => {
     if (!user) return { items: [] as NotificationItem[] };
     const [ann, ev, reads, stored] = await Promise.all([
       announcementsApi.list(), eventsApi.list(), listReadKeys(user.uid),
       listStoredNotifications().catch(() => [] as NotificationItem[]),
     ]);
+    const [annText, evText] = [localize(ann), localize(ev)];
     const now = new Date();
     const soon = new Date(now.getTime() + 3 * 864e5).toISOString();
     const monthAgo = new Date(now.getTime() - 30 * 864e5).toISOString();
     const items: NotificationItem[] = [
-      ...ann.filter((a) => a.createdAt >= monthAgo).map((a) => ({ key: `a-${a.id}`, kind: 'announcement' as const, title: a.title, text: a.summary, href: `/announcements/${a.id}`, date: a.createdAt, read: reads.has(`a-${a.id}`) })),
-      ...ev.filter((e) => e.startsAt >= now.toISOString() && e.startsAt <= soon).map((e) => ({ key: `e-${e.id}`, kind: 'event' as const, title: `Tezliklə: ${e.title}`, text: e.location, href: `/events/${e.id}`, date: e.startsAt, read: reads.has(`e-${e.id}`) })),
+      ...annText.filter((a) => a.createdAt >= monthAgo).map((a) => ({ key: `a-${a.id}`, kind: 'announcement' as const, title: a.title, text: a.summary, href: `/announcements/${a.id}`, date: a.createdAt, read: reads.has(`a-${a.id}`) })),
+      ...evText.filter((e) => e.startsAt >= now.toISOString() && e.startsAt <= soon).map((e) => ({ key: `e-${e.id}`, kind: 'event' as const, title: `${L('Tezliklə', 'Жақында', 'Soon')}: ${e.title}`, text: e.location, href: `/events/${e.id}`, date: e.startsAt, read: reads.has(`e-${e.id}`) })),
       ...stored,
     ].sort((a, b) => b.date.localeCompare(a.date));
     return { items };
-  }, [user?.uid]);
+  }, [user?.uid, lang]);
 
   // Yeni elan / tədbir dərhal bildiriş kimi görünür.
   useRealtime({ table: 'announcements', enabled: !!user }, src.refresh, src.refresh);

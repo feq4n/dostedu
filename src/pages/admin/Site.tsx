@@ -19,7 +19,7 @@ const projectFields = (): FieldDef[] => [
 export function AdminProjects() {
   useLang();
   useSeo(L('Layihələr (admin)', 'Жобалар (admin)', 'Projects (admin)'), undefined, { noindex: true });
-  return <CrudPage<ProjectItem> title={L('Layihələr və müsabiqələr', 'Жобалар мен байқаулар', 'Projects and competitions')} text={L('Əlavə edin, redaktə edin və ya silin.', 'Қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete.')} singular={L('Layihə', 'Жоба', 'Project')} api={projectsApi} fields={projectFields()} includeDrafts
+  return <CrudPage<ProjectItem> title={L('Layihələr və müsabiqələr', 'Жобалар мен байқаулар', 'Projects and competitions')} text={L('Əlavə edin, redaktə edin və ya silin.', 'Қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete.')} singular={L('Layihə', 'Жоба', 'Project')} api={projectsApi} translate={['title', 'description', 'deadline', 'result']} fields={projectFields()} includeDrafts
     searchKeys={['title', 'description']}
     columns={[
       { header: L('Başlıq', 'Тақырып', 'Title'), cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
@@ -39,7 +39,7 @@ const meetingFields = (): FieldDef[] => [
 export function AdminMeetings() {
   useLang();
   useSeo(L('Canlı görüşlər (admin)', 'Тікелей кездесулер (admin)', 'Live meetings (admin)'), undefined, { noindex: true });
-  return <CrudPage<MeetingItem> title={L('Canlı görüşlər', 'Тікелей кездесулер', 'Live meetings')} text={L('Onlayn görüş əlavə edin. Link yalnız daxil olmuş istifadəçilərə göstərilir.', 'Онлайн кездесу қосыңыз. Сілтеме тек жүйеге кірген пайдаланушыларға көрсетіледі.', 'Add an online meeting. The link is shown only to signed-in users.')} singular={L('Görüş', 'Кездесу', 'Meeting')} api={meetingsApi} fields={meetingFields()} includeDrafts
+  return <CrudPage<MeetingItem> title={L('Canlı görüşlər', 'Тікелей кездесулер', 'Live meetings')} text={L('Onlayn görüş əlavə edin. Link yalnız daxil olmuş istifadəçilərə göstərilir.', 'Онлайн кездесу қосыңыз. Сілтеме тек жүйеге кірген пайдаланушыларға көрсетіледі.', 'Add an online meeting. The link is shown only to signed-in users.')} singular={L('Görüş', 'Кездесу', 'Meeting')} api={meetingsApi} translate={['title', 'description']} fields={meetingFields()} includeDrafts
     validate={(v) => (!/^https:\/\/\S+$/.test(String(v.url ?? '')) ? L('Link https:// ilə başlamalıdır', 'Сілтеме https:// деп басталуы керек', 'The link must start with https://') : v.endsAt && v.startsAt && String(v.endsAt) <= String(v.startsAt) ? L('Bitmə vaxtı başlamadan sonra olmalıdır', 'Аяқталу уақыты басталудан кейін болуы керек', 'The end time must be after the start time') : null)}
     searchKeys={['title', 'description']}
     columns={[
@@ -59,7 +59,7 @@ const achievementFields = (): FieldDef[] => [
 export function AdminAchievements() {
   useLang();
   useSeo(L('Nailiyyətlər (admin)', 'Жетістіктер (admin)', 'Achievements (admin)'), undefined, { noindex: true });
-  return <CrudPage<Achievement> title={L('Nailiyyətlər', 'Жетістіктер', 'Achievements')} text={L('Müsabiqə nəticələrini əlavə edin. Qalibləri «Qaliblər» bölməsində əlavə edin.', 'Байқау нәтижелерін қосыңыз. Жеңімпаздарды «Жеңімпаздар» бөлімінде қосыңыз.', 'Add competition results. Add winners in the “Winners” section.')} singular={L('Nailiyyət', 'Жетістік', 'Achievement')} api={achievementsApi} fields={achievementFields()} includeDrafts
+  return <CrudPage<Achievement> title={L('Nailiyyətlər', 'Жетістіктер', 'Achievements')} text={L('Müsabiqə nəticələrini əlavə edin. Qalibləri «Qaliblər» bölməsində əlavə edin.', 'Байқау нәтижелерін қосыңыз. Жеңімпаздарды «Жеңімпаздар» бөлімінде қосыңыз.', 'Add competition results. Add winners in the “Winners” section.')} singular={L('Nailiyyət', 'Жетістік', 'Achievement')} api={achievementsApi} translate={['title', 'description']} fields={achievementFields()} includeDrafts
     searchKeys={['title', 'description']}
     columns={[
       { header: L('Başlıq', 'Тақырып', 'Title'), cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
@@ -78,7 +78,7 @@ const cultureFields = (): FieldDef[] => [
 export function AdminCulture() {
   useLang();
   useSeo(L('Mədəniyyət və dostluq (admin)', 'Мәдениет және достық (admin)', 'Culture and friendship (admin)'), undefined, { noindex: true });
-  return <CrudPage<CulturePost> title={L('Mədəniyyət və dostluq', 'Мәдениет және достық', 'Culture and friendship')} text={L('Yazı əlavə edin, redaktə edin və ya silin.', 'Жазба қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete posts.')} singular={L('Yazı', 'Жазба', 'Post')} api={cultureApi} fields={cultureFields()} includeDrafts
+  return <CrudPage<CulturePost> title={L('Mədəniyyət və dostluq', 'Мәдениет және достық', 'Culture and friendship')} text={L('Yazı əlavə edin, redaktə edin və ya silin.', 'Жазба қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete posts.')} singular={L('Yazı', 'Жазба', 'Post')} api={cultureApi} translate={['title', 'body']} fields={cultureFields()} includeDrafts
     searchKeys={['title', 'body']}
     columns={[
       { header: L('Başlıq', 'Тақырып', 'Title'), cell: (r) => <span className="break-words font-semibold">{r.title}</span> },
@@ -96,7 +96,7 @@ const faqFields = (): FieldDef[] => [
 export function AdminFaq() {
   useLang();
   useSeo(L('SSS (admin)', 'Жиі қойылатын сұрақтар (admin)', 'FAQ (admin)'), undefined, { noindex: true });
-  return <CrudPage<FaqItem> title={L('Tez-tez verilən suallar', 'Жиі қойылатын сұрақтар', 'Frequently asked questions')} text={L('Sual-cavab əlavə edin, redaktə edin, sıralayın və ya silin.', 'Сұрақ-жауап қосыңыз, өңдеңіз, реттеңіз немесе жойыңыз.', 'Add, edit, reorder or delete questions and answers.')} singular={L('Sual', 'Сұрақ', 'Question')} api={faqApi} fields={faqFields()} includeDrafts sortKey="sortOrder"
+  return <CrudPage<FaqItem> title={L('Tez-tez verilən suallar', 'Жиі қойылатын сұрақтар', 'Frequently asked questions')} text={L('Sual-cavab əlavə edin, redaktə edin, sıralayın və ya silin.', 'Сұрақ-жауап қосыңыз, өңдеңіз, реттеңіз немесе жойыңыз.', 'Add, edit, reorder or delete questions and answers.')} singular={L('Sual', 'Сұрақ', 'Question')} api={faqApi} translate={['question', 'answer']} fields={faqFields()} includeDrafts sortKey="sortOrder"
     searchKeys={['question', 'answer']}
     validate={(v) => (Number.isInteger(v.sortOrder) ? null : L('Sıra nömrəsi tam ədəd olmalıdır', 'Реттік нөмірі бүтін сан болуы керек', 'The order number must be a whole number'))}
     columns={[
@@ -125,7 +125,7 @@ const footerFields = (): FieldDef[] => [
 export function AdminFooter() {
   useLang();
   useSeo(L('Footer (admin)', 'Футер (admin)', 'Footer (admin)'), undefined, { noindex: true });
-  return <CrudPage<FooterLink> title={L('Footer keçidləri', 'Футер сілтемелері', 'Footer links')} text={L('Saytın alt hissəsindəki naviqasiya keçidləri. Developer qeydi kodda sabitdir.', 'Сайттың төменгі бөлігіндегі навигация сілтемелері. Әзірлеуші жазуы кодта тұрақты.', 'Navigation links at the bottom of the site. The developer credit is fixed in code.')} singular={L('Keçid', 'Сілтеме', 'Link')} api={footerAdminApi} fields={footerFields()} includeDrafts sortKey="sortOrder"
+  return <CrudPage<FooterLink> title={L('Footer keçidləri', 'Футер сілтемелері', 'Footer links')} text={L('Saytın alt hissəsindəki naviqasiya keçidləri. Developer qeydi kodda sabitdir.', 'Сайттың төменгі бөлігіндегі навигация сілтемелері. Әзірлеуші жазуы кодта тұрақты.', 'Navigation links at the bottom of the site. The developer credit is fixed in code.')} singular={L('Keçid', 'Сілтеме', 'Link')} api={footerAdminApi} translate={['label']} fields={footerFields()} includeDrafts sortKey="sortOrder"
     searchKeys={['label', 'url']}
     validate={(v) => {
       if (!isSafeFooterUrl(String(v.url ?? ''))) return L('Keçid /yol (daxili) və ya https:// ilə başlamalıdır', 'Сілтеме /жол (ішкі) немесе https:// деп басталуы керек', 'The link must start with /path (internal) or https://');

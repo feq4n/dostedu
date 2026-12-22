@@ -1,4 +1,4 @@
-import { useAsync } from '@/hooks/useAsync';
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { projectsApi } from '@/services/content';
 import { useAuth } from '@/context/AuthContext';
@@ -9,7 +9,7 @@ import { useT } from '@/lib/ui18n';
 export default function Projects() {
   const u = useT();
   useSeo(u('proj.title'), u('proj.text'));
-  const { data, loading, error, reload } = useAsync(() => projectsApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => projectsApi.list(), []);
   const { user } = useAuth();
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">

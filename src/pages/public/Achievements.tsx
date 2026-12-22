@@ -1,4 +1,5 @@
-import { useAsync } from '@/hooks/useAsync';
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
+import { withTranslations } from '@/services/translations';
 import { useSeo } from '@/hooks/useSeo';
 import { supabase } from '@/lib/supabase';
 import { colleges } from '@/utils/labels';
@@ -13,13 +14,13 @@ async function load(): Promise<Row[]> {
   const [list, images] = await Promise.all([supabase.rpc('public_achievements'), supabase.rpc('public_achievement_images')]);
   if (list.error) throw new Error(tr('ach.loadFail'));
   const paths = new Map(((images.data ?? []) as { id: string; image_path: string }[]).map((i) => [i.id, i.image_path]));
-  return (list.data as Row[]).map((row) => ({ ...row, image_path: paths.get(row.id) }));
+  return withTranslations((list.data as Row[]).map((row) => ({ ...row, image_path: paths.get(row.id) })));
 }
 
 export default function Achievements() {
   const u = useT();
   useSeo(u('ach.title'), u('ach.text'));
-  const { data, loading, error, reload } = useAsync(load, []);
+  const { data, loading, error, reload } = useLocalizedAsync(load, []);
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <PageHeader title={u('ach.title')} text={u('ach.text')} />

@@ -1,3 +1,4 @@
+import { localize } from '@/lib/localize';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
@@ -38,7 +39,7 @@ const PAGE = 8;
 const imageField = (): FieldDef => ({ name: 'image', label: L('Şəkil (istəyə görə)', 'Сурет (міндетті емес)', 'Image (optional)'), type: 'file', accept: PHOTO_ACCEPT, hint: L('JPG, PNG və ya WEBP; ən çox 2 MB. Yeni şəkil seçsəniz köhnəsi əvəz olunur.', 'JPG, PNG немесе WEBP; ең көбі 2 МБ. Жаңа сурет ескісін ауыстырады.', 'JPG, PNG or WEBP; up to 2 MB. A new image replaces the old one.') });
 const removeImageField = (): FieldDef => ({ name: 'removeImage', label: L('Mövcud şəkli sil', 'Қазіргі суретті жою', 'Remove current image'), type: 'checkbox' });
 
-export function CrudPage<T extends Rec>({ title, text, singular, api, fields, columns, searchKeys, filter, validate, includeDrafts, canCreate = true, canDelete = true, sortKey }: {
+export function CrudPage<T extends Rec>({ title, text, singular, api, fields, columns, searchKeys, filter, validate, includeDrafts, canCreate = true, canDelete = true, sortKey, translate = [] }: {
   title: string; text: string; singular: string; api: Resource<T> & { images?: boolean }; fields: FieldDef[];
   columns: { header: string; cell: (r: T) => ReactNode; className?: string }[];
   searchKeys: string[];
@@ -50,6 +51,8 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
   /** false olduqda “Əlavə et” düyməsi gizlədilir. */
   canCreate?: boolean;
   canDelete?: boolean;
+  /** KZ və EN tərcüməsi yazıla bilən sahələrin adları (`i18n` sütunu). */
+  translate?: string[];
 }) {
   const toast = useToast();
   useLang();
@@ -89,7 +92,11 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
     catch (e) { toast.error(friendlyError(e)); } finally { setDelBusy(false); }
   };
 
-  const formFields = !api.images ? fields : [...fields, imageField(), ...(editing && editing !== 'new' && get(editing, 'imagePath') ? [removeImageField()] : [])];
+  const translationFields = (['kk', 'en'] as const).flatMap((lng) => fields.filter((fl) => translate.includes(fl.name)).map((fl): FieldDef => ({
+    name: `tr:${lng}:${fl.name}`, label: `${fl.label} (${lng === 'kk' ? 'KZ' : 'EN'})`, type: fl.type, max: fl.max,
+  })));
+  const allFields = [...fields, ...translationFields];
+  const formFields = !api.images ? allFields : [...allFields, imageField(), ...(editing && editing !== 'new' && get(editing, 'imagePath') ? [removeImageField()] : [])];
 
   return (
     <>
@@ -109,7 +116,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
                 <tbody className="max-md:block">
                   {slice.map((r) => (
                     <tr key={r.id} className="border-t border-line max-md:block max-md:px-4 max-md:py-3 first:max-md:border-t-0">
-                      {columns.map((c, ci) => <td key={c.header} data-label={ci === 0 ? undefined : c.header} className={`px-4 py-3 align-top ${c.className ?? ''} max-md:px-0 max-md:py-1 ${ci === 0 ? 'max-md:block max-md:text-base max-md:font-semibold' : 'max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted max-md:before:content-[attr(data-label)]'}`}>{c.cell(r)}</td>)}
+                      {columns.map((c, ci) => <td key={c.header} data-label={ci === 0 ? undefined : c.header} className={`px-4 py-3 align-top ${c.className ?? ''} max-md:px-0 max-md:py-1 ${ci === 0 ? 'max-md:block max-md:text-base max-md:font-semibold' : 'max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted max-md:before:content-[attr(data-label)]'}`}>{c.cell(localize(r))}</td>)}
                       <td className="px-4 py-3 max-md:block max-md:px-0 max-md:pb-0 max-md:pt-2"><div className="flex justify-end gap-1">
                         {sortKey && !q && !f && <>
                           <Button size="sm" variant="ghost" disabled={moving || ordered[0]?.id === r.id} onClick={() => move(r.id, -1)} aria-label={`${L('Yuxarı', 'Жоғары', 'Move up')}: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowUp className="size-4" /></Button>
@@ -151,7 +158,8 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
   onClose: () => void; onSave: (v: Record<string, unknown>) => Promise<void>;
 }) {
   const defaults = useMemo(() => Object.fromEntries(fields.filter((fl) => fl.type !== 'file').map((fl) => {
-    const raw = record ? get(record, fl.name) : fl.default;
+    const [, lng, key] = fl.name.startsWith('tr:') ? fl.name.split(':') : [];
+    const raw = lng ? get(get(get(record, 'i18n'), lng), key) : record ? get(record, fl.name) : fl.default;
     if (fl.type === 'datetime') return [fl.name, toLocalInput(raw as string | undefined)];
     if (fl.type === 'checkbox') return [fl.name, Boolean(raw)];
     return [fl.name, raw ?? ''];
@@ -172,6 +180,13 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
       else if (typeof v === 'string') v = v.trim();
       out[fl.name] = v === '' ? (fl.blank ? '' : record && fl.nullable ? null : undefined) : v;
     }
+    const i18n: Record<string, Record<string, unknown>> = {};
+    for (const name of Object.keys(out).filter((k) => k.startsWith('tr:'))) {
+      const [, lng, key] = name.split(':');
+      if (out[name]) (i18n[lng] ??= {})[key] = out[name];
+      delete out[name];
+    }
+    if (fields.some((fl) => fl.name.startsWith('tr:'))) out.i18n = i18n;
     const bad = validate?.(out, record);
     if (bad) return setErr(bad);
     try { await onSave(out); } catch (e) { setErr(friendlyError(e)); }

@@ -1,3 +1,4 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck } from 'lucide-react';
@@ -23,7 +24,7 @@ export function Events() {
   const t = useText();
   const u = useT();
   useSeo(u('ev.title'), u('ev.seo'));
-  const { data, loading, error, reload, refresh } = useAsync(() => eventsApi.list(), []);
+  const { data, loading, error, reload, refresh } = useLocalizedAsync(() => eventsApi.list(), []);
   useRealtime({ table: 'events' }, refresh, refresh);
   const [cat, setCat] = useState<'' | EventCategory>('');
   const [showPast, setShowPast] = useState(false);
@@ -58,7 +59,7 @@ export function EventDetail() {
   const cats = useCategoryMaps();
   const u = useT();
   const { id = '' } = useParams();
-  const { data, loading, error, reload } = useAsync(() => eventsApi.get(id), [id]);
+  const { data, loading, error, reload } = useLocalizedAsync(() => eventsApi.get(id), [id]);
   const { user, profile } = useAuth();
   const toast = useToast();
   const reg = useAsync(() => (user && data ? isRegistered(id, user.uid) : Promise.resolve(false)), [id, user?.uid, data?.id]);

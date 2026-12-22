@@ -48,7 +48,7 @@ export function AdminTeam() {
       },
     }));
   }, [users, lang]);
-  return <CrudPage<TeamMember> title={L('Əməkdaşlar', 'Қызметкерлер', 'Staff')} text={L('Koordinatorları, müəllimləri və əməkdaşları əlavə edin, redaktə edin, sıralayın, gizlədin və ya silin.', 'Үйлестірушілерді, оқытушыларды және қызметкерлерді қосыңыз, өңдеңіз, реттеңіз, жасырыңыз немесе жойыңыз.', 'Add, edit, reorder, hide or delete coordinators, teachers and staff.')} singular={L('Əməkdaş', 'Қызметкер', 'Staff member')} api={teamAdminApi} fields={fields} includeDrafts sortKey="sortOrder"
+  return <CrudPage<TeamMember> title={L('Əməkdaşlar', 'Қызметкерлер', 'Staff')} text={L('Koordinatorları, müəllimləri və əməkdaşları əlavə edin, redaktə edin, sıralayın, gizlədin və ya silin.', 'Үйлестірушілерді, оқытушыларды және қызметкерлерді қосыңыз, өңдеңіз, реттеңіз, жасырыңыз немесе жойыңыз.', 'Add, edit, reorder, hide or delete coordinators, teachers and staff.')} singular={L('Əməkdaş', 'Қызметкер', 'Staff member')} api={teamAdminApi} translate={['jobTitle', 'bio']} fields={fields} includeDrafts sortKey="sortOrder"
     searchKeys={['fullName', 'jobTitle']}
     validate={(v) => {
       if (urlKeys.some((k) => v[k] && !isSafeHttpsUrl(String(v[k])))) return L('Keçidlər düzgün https:// ünvanı olmalıdır', 'Сілтемелер дұрыс https:// мекенжайы болуы керек', 'Links must be valid https:// addresses');

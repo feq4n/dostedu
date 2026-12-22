@@ -1,4 +1,4 @@
-import { useAsync } from '@/hooks/useAsync';
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { teamApi } from '@/services/content';
 import { TeamCard } from '@/components/TeamCard';
@@ -9,7 +9,7 @@ import { useT } from '@/lib/ui18n';
 export default function Team() {
   const t = useT();
   useSeo(t('team.title'), t('team.seo'));
-  const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => teamApi.list(), []);
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <PageHeader title={t('team.title')} text={t('team.text')} />

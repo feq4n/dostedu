@@ -1,5 +1,5 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useState } from 'react';
-import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { cultureApi } from '@/services/content';
 import { colleges } from '@/utils/labels';
@@ -16,7 +16,7 @@ export default function Culture() {
     ['traditions', u('culture.traditions')],
     ['student_life', u('culture.studentLife')],
   ];
-  const { data, loading, error, reload } = useAsync(() => cultureApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => cultureApi.list(), []);
   const [cat, setCat] = useState('');
   const shown = (data ?? []).filter((p) => !cat || p.category === cat);
   return (
