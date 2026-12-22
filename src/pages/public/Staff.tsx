@@ -1,6 +1,6 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { useText } from '@/services/siteConfig';
 import { teamApi } from '@/services/content';
@@ -15,7 +15,7 @@ export default function Staff() {
   const t = useText();
   const u = useT();
   useSeo(t('page.staff.title'), u('staff.seo'));
-  const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => teamApi.list(), []);
   const { user } = useAuth();
   const [target, setTarget] = useState<MessageTarget | null>(null);
 
