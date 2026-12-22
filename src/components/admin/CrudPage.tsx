@@ -8,7 +8,7 @@ import { Button, Card, CheckField, ConfirmDialog, EmptyState, ErrorBanner, Error
 import { friendlyError } from '@/utils/errors';
 import { matchesQuery, toLocalInput } from '@/utils/format';
 import { PHOTO_ACCEPT } from '@/utils/upload';
-import { getLang, useLang } from '@/lib/lang';
+import { L, useLang } from '@/lib/lang';
 
 export interface FieldDef {
   name: string;
@@ -34,10 +34,9 @@ export interface FieldDef {
 type Rec = { id: string };
 const get = (r: unknown, k: string): unknown => (r as Record<string, unknown> | null)?.[k];
 const PAGE = 8;
-const L = (az: string, kk: string, en: string) => ({ az, kk, en })[getLang()];
 
-const IMAGE_FIELD: FieldDef = { name: 'image', label: 'Şəkil (istəyə görə)', type: 'file', accept: PHOTO_ACCEPT, hint: 'JPG, PNG və ya WEBP; ən çox 2 MB. Yeni şəkil seçsəniz köhnəsi əvəz olunur.' };
-const REMOVE_IMAGE_FIELD: FieldDef = { name: 'removeImage', label: 'Mövcud şəkli sil', type: 'checkbox' };
+const imageField = (): FieldDef => ({ name: 'image', label: L('Şəkil (istəyə görə)', 'Сурет (міндетті емес)', 'Image (optional)'), type: 'file', accept: PHOTO_ACCEPT, hint: L('JPG, PNG və ya WEBP; ən çox 2 MB. Yeni şəkil seçsəniz köhnəsi əvəz olunur.', 'JPG, PNG немесе WEBP; ең көбі 2 МБ. Жаңа сурет ескісін ауыстырады.', 'JPG, PNG or WEBP; up to 2 MB. A new image replaces the old one.') });
+const removeImageField = (): FieldDef => ({ name: 'removeImage', label: L('Mövcud şəkli sil', 'Қазіргі суретті жою', 'Remove current image'), type: 'checkbox' });
 
 export function CrudPage<T extends Rec>({ title, text, singular, api, fields, columns, searchKeys, filter, validate, includeDrafts, canCreate = true, canDelete = true, sortKey }: {
   title: string; text: string; singular: string; api: Resource<T> & { images?: boolean }; fields: FieldDef[];
@@ -86,11 +85,11 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
   const confirmDelete = async () => {
     if (!deleting) return;
     setDelBusy(true);
-    try { await api.remove(deleting.id); toast.success(`${singular} silindi`); setDeleting(null); reload(); }
+    try { await api.remove(deleting.id); toast.success(`${singular} ${L('silindi', 'жойылды', 'deleted')}`); setDeleting(null); reload(); }
     catch (e) { toast.error(friendlyError(e)); } finally { setDelBusy(false); }
   };
 
-  const formFields = !api.images ? fields : [...fields, IMAGE_FIELD, ...(editing && editing !== 'new' && get(editing, 'imagePath') ? [REMOVE_IMAGE_FIELD] : [])];
+  const formFields = !api.images ? fields : [...fields, imageField(), ...(editing && editing !== 'new' && get(editing, 'imagePath') ? [removeImageField()] : [])];
 
   return (
     <>
@@ -101,7 +100,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
       </div>
 
       {loading ? <ListSkeleton rows={4} /> : error ? <ErrorState message={error} onRetry={reload} /> :
-        !rows.length ? <EmptyState title={data?.length ? L('Uyğun nəticə tapılmadı', 'Сәйкес нәтиже табылмады', 'No matching results') : `Hələ ${singular.toLowerCase()} yoxdur`} text={data?.length ? L('Axtarışı və ya filtri dəyişin.', 'Іздеуді не сүзгіні өзгертіңіз.', 'Change the search or filter.') : canCreate ? '“Əlavə et” düyməsi ilə ilk qeydi yaradın.' : undefined} /> : (
+        !rows.length ? <EmptyState title={data?.length ? L('Uyğun nəticə tapılmadı', 'Сәйкес нәтиже табылмады', 'No matching results') : L('Hələ qeyd yoxdur', 'Әзірге жазба жоқ', 'No records yet')} text={data?.length ? L('Axtarışı və ya filtri dəyişin.', 'Іздеуді не сүзгіні өзгертіңіз.', 'Change the search or filter.') : canCreate ? L('“Əlavə et” düyməsi ilə ilk qeydi yaradın.', '«Қосу» батырмасымен алғашқы жазбаны жасаңыз.', 'Create the first record with the “Add” button.') : undefined} /> : (
           <Card className="overflow-hidden">
             <div className="scroll-x">
               <table className="w-full text-left text-sm md:min-w-[40rem] max-md:block">
@@ -113,11 +112,11 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
                       {columns.map((c, ci) => <td key={c.header} data-label={ci === 0 ? undefined : c.header} className={`px-4 py-3 align-top ${c.className ?? ''} max-md:px-0 max-md:py-1 ${ci === 0 ? 'max-md:block max-md:text-base max-md:font-semibold' : 'max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted max-md:before:content-[attr(data-label)]'}`}>{c.cell(r)}</td>)}
                       <td className="px-4 py-3 max-md:block max-md:px-0 max-md:pb-0 max-md:pt-2"><div className="flex justify-end gap-1">
                         {sortKey && !q && !f && <>
-                          <Button size="sm" variant="ghost" disabled={moving || ordered[0]?.id === r.id} onClick={() => move(r.id, -1)} aria-label={`Yuxarı: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowUp className="size-4" /></Button>
-                          <Button size="sm" variant="ghost" disabled={moving || ordered[ordered.length - 1]?.id === r.id} onClick={() => move(r.id, 1)} aria-label={`Aşağı: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowDown className="size-4" /></Button>
+                          <Button size="sm" variant="ghost" disabled={moving || ordered[0]?.id === r.id} onClick={() => move(r.id, -1)} aria-label={`${L('Yuxarı', 'Жоғары', 'Move up')}: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowUp className="size-4" /></Button>
+                          <Button size="sm" variant="ghost" disabled={moving || ordered[ordered.length - 1]?.id === r.id} onClick={() => move(r.id, 1)} aria-label={`${L('Aşağı', 'Төмен', 'Move down')}: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowDown className="size-4" /></Button>
                         </>}
-                        <Button size="sm" variant="ghost" onClick={() => setEditing(r)} aria-label={`Redaktə et: ${String(get(r, 'title') ?? get(r, 'subject') ?? get(r, 'name') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><Pencil className="size-4" /></Button>
-                        {canDelete && <Button size="sm" variant="ghost" className="text-danger" onClick={() => setDeleting(r)} aria-label={`Sil: ${String(get(r, 'title') ?? get(r, 'subject') ?? get(r, 'name') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><Trash2 className="size-4" /></Button>}
+                        <Button size="sm" variant="ghost" onClick={() => setEditing(r)} aria-label={`${L('Redaktə et', 'Өңдеу', 'Edit')}: ${String(get(r, 'title') ?? get(r, 'subject') ?? get(r, 'name') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><Pencil className="size-4" /></Button>
+                        {canDelete && <Button size="sm" variant="ghost" className="text-danger" onClick={() => setDeleting(r)} aria-label={`${L('Sil', 'Жою', 'Delete')}: ${String(get(r, 'title') ?? get(r, 'subject') ?? get(r, 'name') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><Trash2 className="size-4" /></Button>}
                       </div></td>
                     </tr>
                   ))}
@@ -127,9 +126,9 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
             <div className="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-muted">
               <span>{rows.length} {L('nəticə', 'нәтиже', 'results')}</span>
               <div className="flex items-center gap-2">
-                <Button size="sm" variant="secondary" disabled={cur <= 1} onClick={() => setPage(cur - 1)} aria-label="Əvvəlki səhifə"><ChevronLeft className="size-4" /></Button>
+                <Button size="sm" variant="secondary" disabled={cur <= 1} onClick={() => setPage(cur - 1)} aria-label={L('Əvvəlki səhifə', 'Алдыңғы бет', 'Previous page')}><ChevronLeft className="size-4" /></Button>
                 <span aria-live="polite">{cur} / {pages}</span>
-                <Button size="sm" variant="secondary" disabled={cur >= pages} onClick={() => setPage(cur + 1)} aria-label="Növbəti səhifə"><ChevronRight className="size-4" /></Button>
+                <Button size="sm" variant="secondary" disabled={cur >= pages} onClick={() => setPage(cur + 1)} aria-label={L('Növbəti səhifə', 'Келесі бет', 'Next page')}><ChevronRight className="size-4" /></Button>
               </div>
             </div>
           </Card>
@@ -139,10 +138,10 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
         onClose={() => setEditing(null)}
         onSave={async (v) => {
           if (editing === 'new') await api.create(v as Omit<T, 'id'>); else await api.update(editing.id, v as Partial<Omit<T, 'id'>>);
-          toast.success(editing === 'new' ? `${singular} əlavə olundu` : `${singular} yeniləndi`);
+          toast.success(editing === 'new' ? `${singular} ${L('əlavə olundu', 'қосылды', 'added')}` : `${singular} ${L('yeniləndi', 'жаңартылды', 'updated')}`);
           setEditing(null); reload();
         }} />}
-      <ConfirmDialog open={!!deleting} title={`${singular} silinsin?`} text={`“${String(get(deleting, 'title') ?? get(deleting, 'subject') ?? get(deleting, 'name') ?? get(deleting, 'question') ?? get(deleting, 'label') ?? get(deleting, 'fullName') ?? '')}” həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.`} loading={delBusy} onConfirm={confirmDelete} onClose={() => setDeleting(null)} />
+      <ConfirmDialog open={!!deleting} title={`${singular}: ${L('silinsin?', 'жойылсын ба?', 'delete?')}`} text={`“${String(get(deleting, 'title') ?? get(deleting, 'subject') ?? get(deleting, 'name') ?? get(deleting, 'question') ?? get(deleting, 'label') ?? get(deleting, 'fullName') ?? '')}” ${L('həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.', 'біржола жойылады. Бұл әрекетті қайтару мүмкін емес.', 'will be permanently deleted. This cannot be undone.')}`} loading={delBusy} onConfirm={confirmDelete} onClose={() => setDeleting(null)} confirmLabel={L('Sil', 'Жою', 'Delete')} />
     </>
   );
 }
@@ -179,15 +178,15 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
   });
 
   return (
-    <Modal open onClose={onClose} title={record ? `${singular}: redaktə` : `${singular}: yeni`} wide>
+    <Modal open onClose={onClose} title={record ? `${singular}: ${L('redaktə', 'өңдеу', 'edit')}` : `${singular}: ${L('yeni', 'жаңа', 'new')}`} wide>
       <form onSubmit={submit} noValidate className="grid gap-4">
         {fields.filter((fl) => !fl.showIf || fl.showIf(live)).map((fl) => {
           const rules = {
             required: fl.required ? L('Bu sahə məcburidir', 'Бұл өріс міндетті', 'This field is required') : false,
-            ...(fl.min ? { minLength: { value: fl.min, message: `Ən azı ${fl.min} simvol yazın` } } : {}),
-            ...(fl.max ? { maxLength: { value: fl.max, message: `Ən çox ${fl.max} simvol ola bilər` } } : {}),
-            ...(fl.type === 'url' ? { validate: (x: unknown) => !x || /^https:\/\/.+\..+/.test(String(x)) || 'Keçid https:// ilə başlamalıdır' } : {}),
-            ...(fl.type === 'time' ? { validate: (x: unknown) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x)) || 'Saatı SS:DD formatında yazın (məs. 09:00)' } : {}),
+            ...(fl.min ? { minLength: { value: fl.min, message: L(`Ən azı ${fl.min} simvol yazın`, `Кемінде ${fl.min} таңба жазыңыз`, `Enter at least ${fl.min} characters`) } } : {}),
+            ...(fl.max ? { maxLength: { value: fl.max, message: L(`Ən çox ${fl.max} simvol ola bilər`, `Ең көбі ${fl.max} таңба болуы мүмкін`, `Use at most ${fl.max} characters`) } } : {}),
+            ...(fl.type === 'url' ? { validate: (x: unknown) => !x || /^https:\/\/.+\..+/.test(String(x)) || L('Keçid https:// ilə başlamalıdır', 'Сілтеме https:// деп басталуы керек', 'The link must start with https://') } : {}),
+            ...(fl.type === 'time' ? { validate: (x: unknown) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x)) || L('Saatı SS:DD formatında yazın (məs. 09:00)', 'Уақытты СС:ММ түрінде жазыңыз (мыс. 09:00)', 'Use HH:MM format (e.g. 09:00)') } : {}),
           };
           const e = errors[fl.name]?.message as string | undefined;
           if (fl.type === 'file') return <TextField key={fl.name} label={fl.label} hint={fl.hint} error={e} type="file" accept={fl.accept} {...register(fl.name)} />;
@@ -196,7 +195,7 @@ function RecordForm<T extends Rec>({ singular, record, fields, validate, onClose
           if (fl.type === 'select') return <SelectField key={fl.name} label={fl.label} error={e} {...register(fl.name, rules)}>{(typeof fl.options === 'function' ? fl.options(live) : fl.options)?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>;
           return <TextField key={fl.name} label={fl.label} hint={fl.hint} error={e} type={fl.type === 'datetime' ? 'datetime-local' : fl.type === 'url' ? 'url' : 'text'} placeholder={fl.type === 'time' ? '09:00' : undefined} {...register(fl.name, rules)} />;
         })}
-        {isSubmitting && fields.some((fl) => fl.type === 'file' && (live[fl.name] as FileList | undefined)?.length) && <p role="status" className="text-sm font-semibold text-brand">Fayl yüklənir, gözləyin…</p>}
+        {isSubmitting && fields.some((fl) => fl.type === 'file' && (live[fl.name] as FileList | undefined)?.length) && <p role="status" className="text-sm font-semibold text-brand">{L('Fayl yüklənir, gözləyin…', 'Файл жүктелуде, күтіңіз…', 'Uploading file, please wait…')}</p>}
         {err && <ErrorBanner>{err}</ErrorBanner>}
         <div className="flex justify-end gap-3 pt-2"><Button variant="secondary" onClick={onClose}>{L('Ləğv et', 'Бас тарту', 'Cancel')}</Button><Button type="submit" loading={isSubmitting}>{L('Saxla', 'Сақтау', 'Save')}</Button></div>
       </form>

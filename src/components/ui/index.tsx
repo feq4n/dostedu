@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
@@ -176,7 +177,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? undefined : { y: 30, opacity: 0 }} transition={{ duration: 0.22 }}>
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 id={titleId} className="text-xl font-bold">{title}</h2>
-              <button onClick={onClose} aria-label="Bağla" className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"><X className="size-5" /></button>
+              <button onClick={onClose} aria-label={L('Bağla', 'Жабу', 'Close')} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"><X className="size-5" /></button>
             </div>
             {children}
           </m.div>
@@ -186,14 +187,14 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   );
 }
 
-export function ConfirmDialog({ open, title, text, confirmLabel = 'Sil', loading, onConfirm, onClose, children, confirmDisabled }: { confirmDisabled?: boolean; open: boolean; title: string; text: string; confirmLabel?: string; loading?: boolean; onConfirm: () => void; onClose: () => void; children?: ReactNode }) {
+export function ConfirmDialog({ open, title, text, confirmLabel, loading, onConfirm, onClose, children, confirmDisabled }: { confirmDisabled?: boolean; open: boolean; title: string; text: string; confirmLabel?: string; loading?: boolean; onConfirm: () => void; onClose: () => void; children?: ReactNode }) {
   return (
     <Modal open={open} onClose={onClose} title={title}>
       <p className="text-muted">{text}</p>
       {children}
       <div className="mt-6 flex justify-end gap-3">
-        <Button variant="secondary" onClick={onClose}>Ləğv et</Button>
-        <Button variant="danger" onClick={onConfirm} loading={loading} disabled={confirmDisabled}>{confirmLabel}</Button>
+        <Button variant="secondary" onClick={onClose}>{L('Ləğv et', 'Бас тарту', 'Cancel')}</Button>
+        <Button variant="danger" onClick={onConfirm} loading={loading} disabled={confirmDisabled}>{confirmLabel ?? L('Sil', 'Жою', 'Delete')}</Button>
       </div>
     </Modal>
   );
