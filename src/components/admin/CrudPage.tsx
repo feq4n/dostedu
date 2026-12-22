@@ -107,7 +107,7 @@ export function CrudPage<T extends Rec>({ title, text, singular, api, fields, co
                 <tbody className="max-md:block">
                   {slice.map((r) => (
                     <tr key={r.id} className="border-t border-line max-md:block max-md:px-4 max-md:py-3 first:max-md:border-t-0">
-                      {columns.map((c, ci) => <td key={c.header} data-label={ci === 0 ? undefined : c.header} className={`px-4 py-3 align-top ${c.className ?? ''} max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:px-0 max-md:py-1 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted max-md:before:content-[attr(data-label)] ${ci === 0 ? 'max-md:block max-md:text-base max-md:font-semibold' : ''}`}>{c.cell(r)}</td>)}
+                      {columns.map((c, ci) => <td key={c.header} data-label={ci === 0 ? undefined : c.header} className={`px-4 py-3 align-top ${c.className ?? ''} max-md:px-0 max-md:py-1 ${ci === 0 ? 'max-md:block max-md:text-base max-md:font-semibold' : 'max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted max-md:before:content-[attr(data-label)]'}`}>{c.cell(r)}</td>)}
                       <td className="px-4 py-3 max-md:block max-md:px-0 max-md:pb-0 max-md:pt-2"><div className="flex justify-end gap-1">
                         {sortKey && !q && !f && <>
                           <Button size="sm" variant="ghost" disabled={moving || ordered[0]?.id === r.id} onClick={() => move(r.id, -1)} aria-label={`Yuxarı: ${String(get(r, 'title') ?? get(r, 'question') ?? get(r, 'label') ?? get(r, 'fullName') ?? '')}`}><ArrowUp className="size-4" /></Button>
