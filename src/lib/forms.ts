@@ -4,6 +4,7 @@
  * həqiqi yoxlama serverdə (trigger + submit_form) aparılır, buradakı yoxlama yalnız tez və aydın geri bildiriş üçündür.
  */
 import { tr } from '@/lib/ui18n';
+import { L } from '@/lib/lang';
 
 export type FieldType = 'text' | 'textarea' | 'number' | 'email' | 'date' | 'radio' | 'select' | 'checkbox' | 'scale';
 export type FormStatus = 'draft' | 'published' | 'closed';
@@ -20,20 +21,20 @@ export interface FormField {
 }
 
 
-export const FIELD_TYPES: { type: FieldType; label: string }[] = [
-  { type: 'text', label: 'Qısa mətn' },
-  { type: 'textarea', label: 'Uzun mətn' },
-  { type: 'number', label: 'Ədəd' },
-  { type: 'email', label: 'E-poçt' },
-  { type: 'date', label: 'Tarix' },
-  { type: 'radio', label: 'Bir seçim (düymələr)' },
-  { type: 'select', label: 'Bir seçim (siyahı)' },
-  { type: 'checkbox', label: 'Çox seçim' },
-  { type: 'scale', label: 'Qiymət (1–5)' },
+export const getFieldTypes = (): { type: FieldType; label: string }[] => [
+  { type: 'text', label: L('Qısa mətn', 'Қысқа мәтін', 'Short text') },
+  { type: 'textarea', label: L('Uzun mətn', 'Ұзын мәтін', 'Long text') },
+  { type: 'number', label: L('Ədəd', 'Сан', 'Number') },
+  { type: 'email', label: L('E-poçt', 'Эл. пошта', 'Email') },
+  { type: 'date', label: L('Tarix', 'Күн', 'Date') },
+  { type: 'radio', label: L('Bir seçim (düymələr)', 'Бір таңдау (батырмалар)', 'Single choice (buttons)') },
+  { type: 'select', label: L('Bir seçim (siyahı)', 'Бір таңдау (тізім)', 'Single choice (list)') },
+  { type: 'checkbox', label: L('Çox seçim', 'Бірнеше таңдау', 'Multiple choice') },
+  { type: 'scale', label: L('Qiymət (1–5)', 'Бағалау (1–5)', 'Rating (1–5)') },
 ];
-export const fieldTypeLabel = (t: FieldType) => FIELD_TYPES.find((x) => x.type === t)?.label ?? t;
+export const fieldTypeLabel = (t: FieldType) => getFieldTypes().find((x) => x.type === t)?.label ?? t;
 
-export const STATUS_LABELS: Record<FormStatus, string> = { draft: 'Qaralama', published: 'Dərc olunub', closed: 'Bağlanbıb' };
+export const getStatusLabels = (): Record<FormStatus, string> => ({ draft: L('Qaralama', 'Жоба', 'Draft'), published: L('Dərc olunub', 'Жарияланды', 'Published'), closed: L('Bağlanıb', 'Жабылды', 'Closed') });
 
 export const CHOICE_TYPES: FieldType[] = ['radio', 'select', 'checkbox'];
 export const isChoice = (t: FieldType) => CHOICE_TYPES.includes(t);
@@ -76,25 +77,25 @@ export interface FormDraft {
 /** Form təyininə yoxlanması (admin paneli, yalnız Azərbaycan dilində). Xəta varsa mesaj, yoxdursa null. */
 export function validateDefinition(d: FormDraft): string | null {
   const title = d.title.trim();
-  if (title.length < LIMITS.title[0] || title.length > LIMITS.title[1]) return `Başlıq ${LIMITS.title[0]}–${LIMITS.title[1]} simvol olmalıdır.`;
-  if (d.description.trim().length > LIMITS.description) return `Təsvir ən çox ${LIMITS.description} simvol ola bilər.`;
-  if (d.fields.length > LIMITS.fields) return `Bir formda ən çox ${LIMITS.fields} sual ola bilər.`;
-  if (d.status === 'published' && d.fields.length === 0) return 'Dərc etmək üçün ən azı bir sual əlavə edin.';
+  if (title.length < LIMITS.title[0] || title.length > LIMITS.title[1]) return L(`Başlıq ${LIMITS.title[0]}–${LIMITS.title[1]} simvol olmalıdır.`, `Тақырып ${LIMITS.title[0]}–${LIMITS.title[1]} таңбадан тұруы керек.`, `Title must be ${LIMITS.title[0]}–${LIMITS.title[1]} characters.`);
+  if (d.description.trim().length > LIMITS.description) return L(`Təsvir ən çox ${LIMITS.description} simvol ola bilər.`, `Сипаттама ${LIMITS.description} таңбадан аспауы керек.`, `Description must be no more than ${LIMITS.description} characters.`);
+  if (d.fields.length > LIMITS.fields) return L(`Bir formda ən çox ${LIMITS.fields} sual ola bilər.`, `Бір формада ең көбі ${LIMITS.fields} сұрақ болуы мүмкін.`, `A form can contain at most ${LIMITS.fields} questions.`);
+  if (d.status === 'published' && d.fields.length === 0) return L('Dərc etmək üçün ən azı bir sual əlavə edin.', 'Жариялау үшін кемінде бір сұрақ қосыңыз.', 'Add at least one question before publishing.');
   const ids = new Set<string>();
   for (const [i, raw] of d.fields.entries()) {
     const f = cleanField(raw);
-    const where = `Sual ${i + 1}`;
-    if (!FIELD_ID_RE.test(f.id) || ids.has(f.id)) return `${where}: daxili açar yanlışdır.`;
+    const where = L(`Sual ${i + 1}`, `${i + 1}-сұрақ`, `Question ${i + 1}`);
+    if (!FIELD_ID_RE.test(f.id) || ids.has(f.id)) return L(`${where}: daxili açar yanlışdır.`, `${where}: ішкі идентификатор қате.`, `${where}: internal key is invalid.`);
     ids.add(f.id);
-    if (!f.label) return `${where}: sual mətni boş ola bilməz.`;
-    if (f.label.length > LIMITS.label) return `${where}: sual mətni ən çox ${LIMITS.label} simvol ola bilər.`;
-    if ((f.help?.length ?? 0) > LIMITS.help) return `${where}: izah ən çox ${LIMITS.help} simvol ola bilər.`;
+    if (!f.label) return L(`${where}: sual mətni boş ola bilməz.`, `${where}: сұрақ мәтіні бос болмауы керек.`, `${where}: question text cannot be empty.`);
+    if (f.label.length > LIMITS.label) return L(`${where}: sual mətni ən çox ${LIMITS.label} simvol ola bilər.`, `${where}: сұрақ мәтіні ${LIMITS.label} таңбадан аспауы керек.`, `${where}: question text must be at most ${LIMITS.label} characters.`);
+    if ((f.help?.length ?? 0) > LIMITS.help) return L(`${where}: izah ən çox ${LIMITS.help} simvol ola bilər.`, `${where}: түсіндірме ${LIMITS.help} таңбадан аспауы керек.`, `${where}: help text must be at most ${LIMITS.help} characters.`);
     if (isChoice(f.type)) {
       const o = f.options ?? [];
-      if (o.length < 2) return `${where}: ən azı 2 variant yazın (hər sətirdə bir variant).`;
-      if (o.length > LIMITS.options) return `${where}: ən çox ${LIMITS.options} variant ola bilər.`;
-      if (o.some((x) => x.length > LIMITS.option)) return `${where}: variant ən çox ${LIMITS.option} simvol ola bilər.`;
-      if (new Set(o).size !== o.length) return `${where}: variantlar təkrarlanmamalıdır.`;
+      if (o.length < 2) return L(`${where}: ən azı 2 variant yazın (hər sətirdə bir variant).`, `${where}: кемінде 2 нұсқа енгізіңіз (әр жолға бір нұсқа).`, `${where}: enter at least 2 options (one per line).`);
+      if (o.length > LIMITS.options) return L(`${where}: ən çox ${LIMITS.options} variant ola bilər.`, `${where}: ең көбі ${LIMITS.options} нұсқа болуы мүмкін.`, `${where}: there can be at most ${LIMITS.options} options.`);
+      if (o.some((x) => x.length > LIMITS.option)) return L(`${where}: variant ən çox ${LIMITS.option} simvol ola bilər.`, `${where}: нұсқа ${LIMITS.option} таңбадан аспауы керек.`, `${where}: each option must be at most ${LIMITS.option} characters.`);
+      if (new Set(o).size !== o.length) return L(`${where}: variantlar təkrarlanmamalıdır.`, `${where}: нұсқалар қайталанбауы керек.`, `${where}: options must not be duplicated.`);
     }
   }
   return null;
@@ -205,7 +206,7 @@ const stamp = (iso: string) => {
 
 /** Cavab verən: qeydiyyatlı istifadəçi (ad/e-poçt profildən) və ya anonim (qonaq və ya köhnə cavab). */
 export type RespondentKind = 'student' | 'anonymous';
-export const RESPONDENT_LABELS: Record<RespondentKind, string> = { student: 'Qeydiyyatlı', anonymous: 'Anonim' };
+export const respondentLabel = (kind: RespondentKind): string => kind === 'student' ? L('Qeydiyyatlı', 'Тіркелген', 'Registered') : L('Anonim', 'Аноним', 'Anonymous');
 
 export interface ResponseRow {
   id: string; submittedAt: string; answers: Record<string, unknown>;
@@ -217,7 +218,7 @@ export function responsesToCsv(fields: FormField[], rows: ResponseRow[]): string
   const head = ['№', 'Tarix', 'Ad soyad', 'E-poçt', 'Növ', ...fields.map((f) => f.label)];
   const body = rows.map((r, i) => [
     String(i + 1), stamp(r.submittedAt),
-    csvCell(r.respondentName ?? ''), csvCell(r.respondentEmail ?? ''), csvCell(RESPONDENT_LABELS[r.respondentKind ?? 'anonymous']),
+    csvCell(r.respondentName ?? ''), csvCell(r.respondentEmail ?? ''), csvCell(respondentLabel(r.respondentKind ?? 'anonymous')),
     ...fields.map((f) => {
       const t = answerText(r.answers[f.id]);
       // Ədəd/qiymət sahələri yalnız rəqəm ola bilər (mənfi ədəd "-5" düstur sayılmasın)
