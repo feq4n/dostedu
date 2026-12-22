@@ -1,7 +1,7 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Search, Star } from 'lucide-react';
-import { useAsync } from '@/hooks/useAsync';
 import { useRealtime } from '@/hooks/useRealtime';
 import { useSeo } from '@/hooks/useSeo';
 import { useCategoryMaps } from '@/hooks/useCategoryMaps';
@@ -19,7 +19,7 @@ export function Announcements() {
   const t = useText();
   const u = useT();
   useSeo(u('ann.title'), u('ann.seo'));
-  const { data, loading, error, reload, refresh } = useAsync(() => announcementsApi.list(), []);
+  const { data, loading, error, reload, refresh } = useLocalizedAsync(() => announcementsApi.list(), []);
   useRealtime({ table: 'announcements' }, refresh, refresh);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<'' | AnnouncementCategory>('');
@@ -56,7 +56,7 @@ export function AnnouncementDetail() {
   const cats = useCategoryMaps();
   const u = useT();
   const { id = '' } = useParams();
-  const { data, loading, error, reload } = useAsync(() => announcementsApi.get(id), [id]);
+  const { data, loading, error, reload } = useLocalizedAsync(() => announcementsApi.get(id), [id]);
   useSeo(data?.title ?? u('ann.single'), data?.summary);
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">

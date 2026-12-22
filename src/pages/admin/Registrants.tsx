@@ -1,3 +1,4 @@
+import { localize } from '@/lib/localize';
 import { useState } from 'react';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
@@ -56,7 +57,7 @@ export default function Registrants() {
   useSeo(`${tx('İştirakçı siyahıları')} (admin)`, undefined, { noindex: true });
   const [target, setTarget] = useState('');
   const options = useAsync(async () => {
-    const [events, projects] = await Promise.all([eventsApi.list(), projectsApi.list()]);
+    const [events, projects] = localize(await Promise.all([eventsApi.list(), projectsApi.list()]));
     return [
       ...events.map((e) => ({ value: `event:${e.id}`, label: `${tx('Tədbir')} — ${e.title}` })),
       ...projects.filter((p) => p.kind === 'competition').map((p) => ({ value: `project:${p.id}`, label: `${tx('Müsabiqə')} — ${p.title}` })),

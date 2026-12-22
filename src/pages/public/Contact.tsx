@@ -1,7 +1,7 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useMemo } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { useSeo } from '@/hooks/useSeo';
-import { useAsync } from '@/hooks/useAsync';
 import { useContactInfo } from '@/services/site';
 import { useText } from '@/services/siteConfig';
 import { teamApi } from '@/services/content';
@@ -15,7 +15,7 @@ export default function Contact() {
   const t = useText();
   const u = useT();
   useSeo(t('page.contact.title'), u('contact.seo'));
-  const { data, loading, error, reload } = useAsync(() => teamApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => teamApi.list(), []);
   const recipients = useMemo<MessageTarget[]>(
     () => (data ?? []).filter((m) => m.active && m.profileId).map((m) => ({ profileId: String(m.profileId), name: m.fullName, jobTitle: m.jobTitle })),
     [data],

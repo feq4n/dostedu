@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useAsync } from '@/hooks/useAsync';
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
+import { withTranslations } from '@/services/translations';
 import { useSeo } from '@/hooks/useSeo';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -22,14 +23,14 @@ async function load(): Promise<Meeting[]> {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc('list_meetings');
   if (error) throw new Error(tr('meet.loadFail'));
-  return data as Meeting[];
+  return withTranslations(data as Meeting[]);
 }
 
 export default function Meetings() {
   const u = useT();
   useSeo(u('meet.title'), u('meet.seo'));
   const { user } = useAuth();
-  const { data, loading, error, reload } = useAsync(load, [user?.uid]);
+  const { data, loading, error, reload } = useLocalizedAsync(load, [user?.uid]);
   const now = Date.now();
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">

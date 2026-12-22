@@ -1,7 +1,7 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, ExternalLink, Search } from 'lucide-react';
-import { useAsync } from '@/hooks/useAsync';
 import { useSaved } from '@/hooks/useSaved';
 import { useSeo } from '@/hooks/useSeo';
 import { useText } from '@/services/siteConfig';
@@ -20,7 +20,7 @@ export function Materials() {
   const u = useT();
   const lang = useLang();
   useSeo(u('mat.title'), u('mat.seo'));
-  const { data, loading, error, reload } = useAsync(() => materialsApi.list(), []);
+  const { data, loading, error, reload } = useLocalizedAsync(() => materialsApi.list(), []);
   const saved = useSaved();
   const [q, setQ] = useState('');
   const [subject, setSubject] = useState('');
@@ -51,7 +51,7 @@ export function Materials() {
 export function MaterialDetail() {
   const { id = '' } = useParams();
   const u = useT();
-  const { data, loading, error, reload } = useAsync(() => materialsApi.get(id), [id]);
+  const { data, loading, error, reload } = useLocalizedAsync(() => materialsApi.get(id), [id]);
   const saved = useSaved();
   useSeo(data?.title ?? u('mat.single'), data?.description);
   const action = data ? materialAction(data) : null;

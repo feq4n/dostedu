@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, GraduationCap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
+import { useLang } from '@/lib/lang';
+import { localize } from '@/lib/localize';
 import { useSeo } from '@/hooks/useSeo';
 import { useNotifications } from '@/hooks/useNotifications';
 import { announcementsApi, eventsApi, materialsApi, projectsApi } from '@/services/content';
@@ -21,18 +23,19 @@ const SECTIONS: Record<string, { title: string; links: [string, string][] }> = {
 
 export default function Overview() {
   const t = useText();
+  const lang = useLang();
   useSeo(t('ov.seo'), undefined, { noindex: true });
   const { profile, user } = useAuth();
   const n = useNotifications();
   const data = useAsync(async () => {
-    const [a, e, m, f, p] = await Promise.all([announcementsApi.list(), eventsApi.list(), materialsApi.list(), formsApi.myResponses().catch(() => []), projectsApi.list().catch(() => [])]);
+    const [a, e, m, f, p] = localize(await Promise.all([announcementsApi.list(), eventsApi.list(), materialsApi.list(), formsApi.myResponses().catch(() => []), projectsApi.list().catch(() => [])]));
     const upcoming = e.filter((x) => x.startsAt >= new Date().toISOString());
     const rec = [
       ...recommend(profile?.interests, upcoming).map((x) => ({ key: `e${x.id}`, label: x.title, kind: 'ov.kind.event', to: `/events/${x.id}` })),
       ...recommend(profile?.interests, p).map((x) => ({ key: `p${x.id}`, label: x.title, kind: x.kind === 'competition' ? 'ov.kind.competition' : 'ov.kind.project', to: '/projects' })),
     ];
     return { a: a.slice(0, 3), e: upcoming.slice(0, 2), m: m.slice(0, 3), f: f.slice(0, 3), rec };
-  }, [profile?.interests]);
+  }, [profile?.interests, lang]);
 
   return (
     <>

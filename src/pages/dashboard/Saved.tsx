@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Bookmark } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useAsync } from '@/hooks/useAsync';
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import { useText } from '@/services/siteConfig';
 import { useSeo } from '@/hooks/useSeo';
 import { useToast } from '@/components/Toast';
@@ -16,7 +16,7 @@ export default function Saved() {
   useSeo(t('saved.seo'), undefined, { noindex: true });
   const { user } = useAuth();
   const toast = useToast();
-  const { data, loading, error, reload, setData } = useAsync(async () => {
+  const { data, loading, error, reload, setData } = useLocalizedAsync(async () => {
     if (!user) return [];
     const [ids, all] = await Promise.all([listSavedIds(user.uid), materialsApi.list()]);
     return all.filter((m) => ids.includes(m.id));

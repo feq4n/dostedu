@@ -1,3 +1,4 @@
+import { useLocalized } from '@/lib/localize';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandLogo, Logo } from '@/components/Logo';
@@ -19,7 +20,7 @@ const STOCK_LINKS: Record<string, { az: string; key: string }> = {
 
 export function SiteFooter() {
   const s = useSiteSettings();
-  const links = useFooterLinks();
+  const links = useLocalized(useFooterLinks());
   const c = useContactInfo();
   const hasContact = Boolean(c.email || c.phone || c.address);
   const t = useText();
