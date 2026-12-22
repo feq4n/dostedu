@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { L, useLang } from '@/lib/lang';
 import { History, RotateCcw } from 'lucide-react';
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, ErrorState, ListSkeleton } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
@@ -13,6 +14,7 @@ import { Panel } from './shared';
 
 /** Hər saxlamadan əvvəlki versiya burada qalır (son 30). Bir klikləmə ilə həmin versiyaya qayıdılır; hazırkı vəziyyət də tarixçəyə düşür. */
 export function HistoryTab({ dirty, restore }: { dirty: boolean; restore: (v: ConfigVersion, keys?: ConfigKey[]) => Promise<void> }) {
+  useLang();
   const { data, loading, error, reload } = useAsync(() => (isConfigured ? listConfigHistory() : Promise.resolve([])), []);
   const [target, setTarget] = useState<ConfigVersion | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -29,34 +31,34 @@ export function HistoryTab({ dirty, restore }: { dirty: boolean; restore: (v: Co
   };
 
   return (
-    <Panel title="Dəyişiklik tarixçəsi" text="Hər “Yadda saxla”dan əvvəlki versiya saxlanılır (ən son 30). Səhv olanda həmin versiyaya bir kliklə qayıdın: bu həm də “Sıfırla”dan sonra köhnə vəziyyəti qaytarır.">
-      {dirty && <p role="status" className="rounded-xl border border-warn-line bg-warn-soft p-3 text-sm font-semibold text-warn">Saxlanılmamış dəyişikliklər var. Geri qayıtmaq üçün əvvəl onları saxlayın və ya “Ləğv et” edin.</p>}
+    <Panel title={L("Dəyişiklik tarixçəsi", "Өзгерістер тарихы", "Change history")} text={L("Hər “Yadda saxla”dan əvvəlki versiya saxlanılır (ən son 30). Səhv olanda həmin versiyaya bir kliklə qayıdın: bu həm də “Sıfırla”dan sonra köhnə vəziyyəti qaytarır.", "Әр “Сақтау” әрекетінің алдындағы нұсқа сақталады (соңғы 30 нұсқа). Қате болса, бір рет басып сол нұсқаға оралыңыз; бұл “Қалпына келтіру” әрекетінен кейін де бұрынғы күйді қайтаруға мүмкіндік береді.", "The previous version is saved before each Save (up to the latest 30). If something goes wrong, restore it with one click, including after using Reset.")}>
+      {dirty && <p role="status" className="rounded-xl border border-warn-line bg-warn-soft p-3 text-sm font-semibold text-warn">{L("Saxlanılmamış dəyişikliklər var. Geri qayıtmaq üçün əvvəl onları saxlayın və ya “Ləğv et” edin.", "Сақталмаған өзгерістер бар. Қайту үшін алдымен оларды сақтаңыз немесе “Болдырмау” пәрменін таңдаңыз.", "You have unsaved changes. Save them or discard them before restoring a version.")}</p>}
       {err && <ErrorBanner>{err}</ErrorBanner>}
       {loading ? <ListSkeleton rows={4} /> : error ? <ErrorState message={error} onRetry={reload} /> : !data?.length ? (
-        <EmptyState title="Tarixçə boşdur" text="İlk dəfə saxladıqdan sonra köhnə versiya burada görünəcək." />
+        <EmptyState title={L("Tarixçə boşdur", "Тарих бос", "History is empty")} text={L("İlk dəfə saxladıqdan sonra köhnə versiya burada görünəcək.", "Алғаш рет сақтағаннан кейін алдыңғы нұсқа осында көрсетіледі.", "Previous versions will appear here after your first save.")} />
       ) : (
         <ul className="grid gap-2">
           {data.map((v, i) => (
             <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2/50 p-3">
               <History className="size-4 shrink-0 text-muted" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{formatDateTime(v.createdAt)}{i === 0 && <Badge className="ml-2" tone="brand">Ən son</Badge>}</p>
+                <p className="text-sm font-semibold">{formatDateTime(v.createdAt)}{i === 0 && <Badge className="ml-2" tone="brand">{L("Ən son", "Ең соңғы", "Latest")}</Badge>}</p>
                 <p className="text-xs text-muted">{v.author}</p>
                 {v.note && <p className="text-sm text-muted">{v.note}</p>}
                 <p className="mt-1 flex flex-wrap gap-1.5">{v.changedKeys.map((k) => <Badge key={k}>{CONFIG_KEY_LABELS[k]}</Badge>)}</p>
                 <button type="button" className="mt-2 text-sm font-semibold text-brand underline-offset-2 hover:underline" aria-expanded={open === v.id} onClick={() => setOpen(open === v.id ? null : v.id)}>
-                  {open === v.id ? 'Gizlət' : 'Nələr dəyişib'}
+                  {open === v.id ? L('Gizlət', 'Жасыру', 'Hide') : L('Nələr dəyişib', 'Не өзгерді', 'What changed')}
                 </button>
                 {open === v.id && <div className="mt-2"><LoadedDiff deps={[v.id]} load={() => diffForVersion(v.id, data[i - 1]?.id ?? null)} /></div>}
               </div>
-              <Button variant="secondary" size="sm" disabled={dirty} onClick={() => { setKeys([]); setTotal(0); setTarget(v); }} aria-label={`${formatDateTime(v.createdAt)} tarixli versiyaya qayıt`}><RotateCcw className="size-4" aria-hidden />Bu versiyaya qayıt</Button>
+              <Button variant="secondary" size="sm" disabled={dirty} onClick={() => { setKeys([]); setTotal(0); setTarget(v); }} aria-label={L(`${formatDateTime(v.createdAt)} tarixli versiyaya qayıt`, `${formatDateTime(v.createdAt)} күнгі нұсқаға оралу`, `Restore version from ${formatDateTime(v.createdAt)}`)}><RotateCcw className="size-4" aria-hidden />{L("Bu versiyaya qayıt", "Осы нұсқаға қайту", "Restore this version")}</Button>
             </li>
           ))}
         </ul>
       )}
-      <p className="text-xs text-muted">Hər versiya saxlamadan əvvəlki vəziyyəti göstərir: yəni “14:05” sətri saat 14:05-də edilən dəyişikliklərdən əvvəlki saytı qaytarır.</p>
-      <ConfirmDialog open={!!target} title="Bu versiyaya qayıdılsın?" text={`${target ? formatDateTime(target.createdAt) : ''} tarixindən əvvəlki tənzimləmələr saytda dərhal tətbiq olunacaq. Hazırkı vəziyyət tarixçədə qalır, istəsəniz yenə geri qayıda bilərsiniz.`}
-        confirmLabel={total && keys.length !== total ? "Seçilənləri qaytar" : "Qayıt"} confirmDisabled={total === 0 || keys.length === 0} loading={busy} onClose={() => { setTarget(null); setKeys([]); setTotal(0); }} onConfirm={() => void doRestore()}>
+      <p className="text-xs text-muted">{L("Hər versiya saxlamadan əvvəlki vəziyyəti göstərir: yəni “14:05” sətri saat 14:05-də edilən dəyişikliklərdən əvvəlki saytı qaytarır.", "Әр нұсқа сақтау алдындағы күйді көрсетеді: мысалы, “14:05” жазбасы сағат 14:05-те жасалған өзгерістерге дейінгі сайтты қалпына келтіреді.", "Each version shows the state before a save. For example, the “14:05” entry restores the site as it was before changes made at 14:05.")}</p>
+      <ConfirmDialog open={!!target} title={L("Bu versiyaya qayıdılsın?", "Осы нұсқаға оралсын ба?", "Restore this version?")} text={L(`${target ? formatDateTime(target.createdAt) : ''} tarixindən əvvəlki tənzimləmələr saytda dərhal tətbiq olunacaq. Hazırkı vəziyyət tarixçədə qalır, istəsəniz yenə geri qayıda bilərsiniz.`, `${target ? formatDateTime(target.createdAt) : ''} күніне дейінгі баптаулар сайтқа бірден қолданылады. Қазіргі күй тарихта сақталады, қажет болса оған қайта орала аласыз.`, `Settings from before ${target ? formatDateTime(target.createdAt) : ''} will be applied to the site immediately. The current state remains in history and can be restored later.`)}
+        confirmLabel={total && keys.length !== total ? L("Seçilənləri qaytar", "Таңдалғандарын қалпына келтіру", "Restore selected") : L("Qayıt", "Қайту", "Restore")} confirmDisabled={total === 0 || keys.length === 0} loading={busy} onClose={() => { setTarget(null); setKeys([]); setTotal(0); }} onConfirm={() => void doRestore()}>
         {target && <RestoreChooser deps={[target.id]} load={() => diffRestore(target.id)} selected={keys} onSelect={(k, n) => { setKeys(k); setTotal(n); }} />}
       </ConfirmDialog>
     </Panel>
