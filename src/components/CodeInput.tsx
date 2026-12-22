@@ -1,15 +1,17 @@
 import { useId, useState } from 'react';
 import { cx } from '@/components/ui';
+import { useT } from '@/lib/ui18n';
 
 export const CODE_LENGTH = 6;
 
 /** 6 ayrıca xana kimi görünür, amma altında tək şəffaf input var: yapışdırma, avtodoldurma (SMS/e-poçt kodu) və klaviatura adi qaydada işləyir. */
-export function CodeInput({ value, onChange, disabled, label = 'Təsdiq kodu' }: { value: string; onChange: (v: string) => void; disabled?: boolean; label?: string }) {
+export function CodeInput({ value, onChange, disabled, label }: { value: string; onChange: (v: string) => void; disabled?: boolean; label?: string }) {
+  const t = useT();
   const id = useId();
   const [focused, setFocused] = useState(false);
   return (
     <div className="grid gap-2.5">
-      <label htmlFor={id} className="text-sm font-semibold">{label}</label>
+      <label htmlFor={id} className="text-sm font-semibold">{label ?? t('code.label')}</label>
       <div className="relative">
         <div className="flex justify-center gap-2 sm:gap-3" aria-hidden>
           {Array.from({ length: CODE_LENGTH }, (_, i) => {
@@ -30,7 +32,7 @@ export function CodeInput({ value, onChange, disabled, label = 'Təsdiq kodu' }:
           inputMode="numeric" autoComplete="one-time-code" maxLength={CODE_LENGTH} autoFocus disabled={disabled}
           className="absolute inset-0 size-full cursor-text opacity-0 disabled:cursor-not-allowed" />
       </div>
-      <p className="text-center text-xs text-muted">E-poçtunuza gələn 6 rəqəmli kodu yazın və ya yapışdırın.</p>
+      <p className="text-center text-xs text-muted">{t('code.help')}</p>
     </div>
   );
 }
