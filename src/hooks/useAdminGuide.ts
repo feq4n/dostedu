@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { computeProgress, guideSteps, guideStorageKey, parseRead } from '@/lib/adminGuide';
+import { useLang } from '@/lib/lang';
 
 const fallback = new Map<string, string>();
 const listeners = new Set<() => void>();
@@ -37,10 +38,11 @@ function subscribe(cb: () => void) {
 
 export function useAdminGuide() {
   const { user, role } = useAuth();
+  const lang = useLang();
   const key = guideStorageKey(user?.uid ?? '');
   const raw = useSyncExternalStore(subscribe, () => readRaw(key), () => '');
   const read = useMemo(() => parseRead(raw), [raw]);
-  const steps = useMemo(() => guideSteps(role), [role]);
+  const steps = useMemo(() => guideSteps(role), [role, lang]);
   const progress = useMemo(() => computeProgress(steps, read), [steps, read]);
 
   const setRead = useCallback((id: string, value: boolean) => {

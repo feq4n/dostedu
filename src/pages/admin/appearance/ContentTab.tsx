@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { RotateCcw } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import {
@@ -23,18 +24,19 @@ function CategoryRows<K extends string>({ title, keys, value, defaults, onChange
           </li>
         ))}
       </ul>
-      <div><Button variant="ghost" onClick={() => onChange(defaults)}><RotateCcw className="size-4" aria-hidden />Standart</Button></div>
+      <div><Button variant="ghost" onClick={() => onChange(defaults)}><RotateCcw className="size-4" aria-hidden />{L("Standart", "Әдепкі", "Default")}</Button></div>
     </Panel>
   );
 }
 
 export function ContentTab({ draft, update }: TabProps) {
+  useLang();
   const cats = draft.categories;
   const setCats = (p: Partial<CategoriesConfig>) => update((d) => ({ ...d, categories: { ...d.categories, ...p } }));
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <CategoryRows title="Elan kateqoriyaları" keys={ANNOUNCEMENT_CAT_KEYS} value={cats.announcements} defaults={DEFAULT_CATEGORIES.announcements} onChange={(v) => setCats({ announcements: v })} />
-      <CategoryRows title="Tədbir kateqoriyaları" keys={EVENT_CAT_KEYS} value={cats.events} defaults={DEFAULT_CATEGORIES.events} onChange={(v) => setCats({ events: v })} />
+      <CategoryRows title={L("Elan kateqoriyaları", "Хабарландыру санаттары", "Announcement categories")} keys={ANNOUNCEMENT_CAT_KEYS} value={cats.announcements} defaults={DEFAULT_CATEGORIES.announcements} onChange={(v) => setCats({ announcements: v })} />
+      <CategoryRows title={L("Tədbir kateqoriyaları", "Іс-шара санаттары", "Event categories")} keys={EVENT_CAT_KEYS} value={cats.events} defaults={DEFAULT_CATEGORIES.events} onChange={(v) => setCats({ events: v })} />
     </div>
   );
 }

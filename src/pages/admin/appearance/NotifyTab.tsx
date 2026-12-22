@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { RotateCcw } from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
 import { fillTemplate, TEMPLATE_GROUPS, TEMPLATE_MAX, TEMPLATES, unknownPlaceholders } from '@/lib/siteConfig';
@@ -8,6 +9,7 @@ const SAMPLE: Record<string, string> = {
 };
 
 export function NotifyTab({ draft, update }: TabProps) {
+  useLang();
   const set = (key: string, v: string) => update((d) => {
     const templates = { ...d.templates };
     if (v) templates[key] = v; else delete templates[key];
@@ -16,9 +18,7 @@ export function NotifyTab({ draft, update }: TabProps) {
   return (
     <div className="grid gap-6">
       <p className="rounded-xl border border-line bg-surface-2/60 p-4 text-sm text-muted">
-        Bu mətnlər həm push bildirişdə, həm də e-poçt bildirişinin başlığında və mətnində göstərilir. Yeri gələn məlumat <code className="rounded bg-surface px-1">{'{sender}'}</code> kimi yer tutucu ilə yazılır.
-        Boş sahə standart mətni saxlayır. Dəyişiklik yalnız <strong>yeni</strong> bildirişlərə təsir edir. Başlıq 160, mətn 500 simvola kəsilir.
-        Server tərəfi üçün <code className="rounded bg-surface px-1">20261129000002_site_customization_v2.sql</code> miqrasiyası bazada tətbiq olunmalıdır.
+        {L("Bu mətnlər həm push bildirişdə, həm də e-poçt bildirişinin başlığında və mətnində göstərilir. Yeri gələn məlumat {sender} kimi yer tutucu ilə yazılır. Boş sahə standart mətni saxlayır. Dəyişiklik yalnız yeni bildirişlərə təsir edir. Başlıq 160, mətn 500 simvola kəsilir. Server tərəfi üçün 20261129000002_site_customization_v2.sql miqrasiyası bazada tətbiq olunmalıdır.", "Бұл мәтіндер push-хабарландыруда және электрондық пошта хабарландыруының тақырыбы мен мәтінінде көрсетіледі. Динамикалық ақпарат {sender} сияқты орынбасар арқылы беріледі. Бос өріс әдепкі мәтінді сақтайды. Өзгеріс тек жаңа хабарландыруларға әсер етеді. Тақырып 160, мәтін 500 таңбамен шектеледі. Сервер жағында 20261129000002_site_customization_v2.sql миграциясы дерекқорға қолданылуы керек.", "These templates appear in push notifications and in email notification subjects and bodies. Dynamic values use placeholders such as {sender}. Blank fields keep the default text. Changes affect new notifications only. Subjects are limited to 160 characters and bodies to 500. Apply the 20261129000002_site_customization_v2.sql migration to the database for server-side support.")}
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
         {TEMPLATE_GROUPS.map((g) => {
@@ -31,9 +31,9 @@ export function NotifyTab({ draft, update }: TabProps) {
                 return (
                   <div key={t.key} className="grid gap-1.5">
                     <TextField label={t.label} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
-                      hint={`Yer tutucular: ${t.vars.map((x) => `{${x}}`).join(' ')}`} error={bad.length ? `Naməlum yer tutucu: {${bad[0]}}` : undefined} />
-                    <p className="text-xs text-muted">Nümunə: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE)}</span></p>
-                    {v && <div><Button variant="ghost" size="sm" onClick={() => set(t.key, '')}><RotateCcw className="size-4" aria-hidden />Standart</Button></div>}
+                      hint={`${L("Yer tutucular", "Орынбасарлар", "Placeholders")}: ${t.vars.map((x) => `{${x}}`).join(' ')}`} error={bad.length ? `${L("Naməlum yer tutucu", "Белгісіз орынбасар", "Unknown placeholder")}: {${bad[0]}}` : undefined} />
+                    <p className="text-xs text-muted">{L("Nümunə", "Мысал", "Example")}: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE)}</span></p>
+                    {v && <div><Button variant="ghost" size="sm" onClick={() => set(t.key, '')}><RotateCcw className="size-4" aria-hidden />{L("Standart", "Әдепкі", "Default")}</Button></div>}
                   </div>
                 );
               })}
