@@ -98,12 +98,12 @@ export default function Home() {
     <section key="hero" style={look.style} className={`relative overflow-hidden border-b border-line ${onCustom ? '' : 'bg-gradient-to-b from-brand-soft/60 to-bg'}`}>
       {look.overlay && <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: look.overlay }} />}
       {!onCustom && <div aria-hidden className="hero-pattern pointer-events-none absolute inset-0" />}
-      <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 sm:gap-x-8 sm:px-6 sm:py-16`}>
+      <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 md:grid-rows-[1fr_auto_auto_auto_auto_1fr] sm:gap-x-8 sm:px-6 sm:py-16`}>
         <div className="rise contents">
-          <h1 className={`col-start-1 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
-          <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end" />
-          <p className={`col-span-2 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
-          <div className="col-span-2 mt-6 flex flex-wrap gap-3">
+          <h1 className={`col-start-1 md:row-start-2 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
+          <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end md:row-start-1 md:row-span-6" />
+          <p className={`col-span-2 md:col-span-1 md:col-start-1 md:row-start-3 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
+          <div className="col-span-2 md:col-span-1 md:col-start-1 md:row-start-4 mt-6 flex flex-wrap gap-3">
             {user ? (
               <ButtonLink to="/dashboard" size="lg">{t('home.hero.cabinet')}</ButtonLink>
             ) : (
@@ -114,7 +114,7 @@ export default function Home() {
             )}
           </div>
           {stats.length > 0 && (
-            <dl className={`col-span-2 mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t pt-5 ${onCustom ? (look.light ? 'border-white/30' : 'border-black/20') : 'border-line'}`}>
+            <dl className={`col-span-2 md:col-span-1 md:col-start-1 md:row-start-5 mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t pt-5 ${onCustom ? (look.light ? 'border-white/30' : 'border-black/20') : 'border-line'}`}>
               {stats.map((x) => (
                 <div key={x.label} className="flex flex-col-reverse">
                   <dt className={`mt-1 text-sm ${soft}`}>{x.label}</dt>
