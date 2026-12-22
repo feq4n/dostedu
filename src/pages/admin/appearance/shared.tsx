@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { L } from '@/lib/lang';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { normalizeHex } from '@/lib/color';
@@ -26,9 +27,9 @@ const iconBtn = 'grid size-9 place-items-center rounded-lg border border-line bg
 export function RowActions({ onUp, onDown, onRemove, first, last, name }: { onUp?: () => void; onDown?: () => void; onRemove?: () => void; first?: boolean; last?: boolean; name: string }) {
   return (
     <div className="flex shrink-0 items-center gap-1">
-      {onUp && <button type="button" className={iconBtn} onClick={onUp} disabled={first} aria-label={`${name}: yuxarı`}><ArrowUp className="size-4" aria-hidden /></button>}
-      {onDown && <button type="button" className={iconBtn} onClick={onDown} disabled={last} aria-label={`${name}: aşağı`}><ArrowDown className="size-4" aria-hidden /></button>}
-      {onRemove && <button type="button" className={`${iconBtn} hover:text-danger`} onClick={onRemove} aria-label={`${name}: sil`}><Trash2 className="size-4" aria-hidden /></button>}
+      {onUp && <button type="button" className={iconBtn} onClick={onUp} disabled={first} aria-label={`${name}: ${L("yuxarı", "жоғары", "move up")}`}><ArrowUp className="size-4" aria-hidden /></button>}
+      {onDown && <button type="button" className={iconBtn} onClick={onDown} disabled={last} aria-label={`${name}: ${L("aşağı", "төмен", "move down")}`}><ArrowDown className="size-4" aria-hidden /></button>}
+      {onRemove && <button type="button" className={`${iconBtn} hover:text-danger`} onClick={onRemove} aria-label={`${name}: ${L("sil", "жою", "remove")}`}><Trash2 className="size-4" aria-hidden /></button>}
     </div>
   );
 }
