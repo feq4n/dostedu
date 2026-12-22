@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ChevronDown, RotateCcw } from 'lucide-react';
@@ -7,7 +8,8 @@ import { useAdminGuide } from '@/hooks/useAdminGuide';
 import { useSeo } from '@/hooks/useSeo';
 
 export default function AdminGuide() {
-  useSeo('Admin bələdçisi', undefined, { noindex: true });
+  useLang();
+  useSeo(L('Admin bələdçisi', 'Әкімші нұсқаулығы', 'Admin guide'), undefined, { noindex: true });
   const { steps, read, progress, markRead, unmarkRead, reset } = useAdminGuide();
   const [open, setOpen] = useState<string | null>(null);
   const firstUnread = steps.find((s) => !read.has(s.id))?.id ?? null;
@@ -24,16 +26,16 @@ export default function AdminGuide() {
   return (
     <>
       <PageHeader
-        title="Admin bələdçisi"
-        text="Panelin bütün bölmələrinin qısa izahı. Hər bölməni oxuyub “Oxudum” düyməsini basın. Hamısı oxunduqdan sonra bələdçi ana ekrandan yığılır, amma menyuda qalır."
-        actions={progress.done > 0 && <Button variant="ghost" size="sm" onClick={reset}><RotateCcw className="size-4" aria-hidden />Yenidən başla</Button>}
+        title={L("Admin bələdçisi", "Әкімші нұсқаулығы", "Admin guide")}
+        text={L("Panelin bütün bölmələrinin qısa izahı. Hər bölməni oxuyub “Oxudum” düyməsini basın. Hamısı oxunduqdan sonra bələdçi ana ekrandan yığılır, amma menyuda qalır.", "Панельдің барлық бөлімдерінің қысқаша түсіндірмесі. Әр бөлімді оқып, “Оқыдым” түймесін басыңыз. Барлығы оқылған соң нұсқаулық басты беттен жасырылады, бірақ мәзірде қалады.", "A short explanation of every panel section. Read each section and select “I have read it”. Once completed, the guide is hidden from the dashboard but remains in the menu.")}
+        actions={progress.done > 0 && <Button variant="ghost" size="sm" onClick={reset}><RotateCcw className="size-4" aria-hidden />{L("Yenidən başla", "Қайта бастау", "Start again")}</Button>}
       />
 
       <Card className="mb-6 p-5">
         <GuideProgressBar progress={progress} />
         {progress.complete && (
           <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-success" role="status">
-            <CheckCircle2 className="size-5" aria-hidden />Hamısı oxunub. Bələdçi artıq ana ekranda göstərilmir, bu səhifəyə menyudan istənilən vaxt qayıda bilərsiniz.
+            <CheckCircle2 className="size-5" aria-hidden />{L("Hamısı oxunub. Bələdçi artıq ana ekranda göstərilmir, bu səhifəyə menyudan istənilən vaxt qayıda bilərsiniz.", "Барлығы оқылды. Нұсқаулық басты бетте көрсетілмейді, оған мәзірден кез келген уақытта орала аласыз.", "All sections have been read. The guide is no longer shown on the dashboard, but you can return here from the menu at any time.")}
           </p>
         )}
       </Card>
@@ -55,7 +57,7 @@ export default function AdminGuide() {
                     <span className="block font-bold">{s.title}</span>
                     <span className="block text-sm text-muted">{s.summary}</span>
                   </span>
-                  {isRead && <Badge tone="success">Oxunub</Badge>}
+                  {isRead && <Badge tone="success">{L("Oxunub", "Оқылды", "Read")}</Badge>}
                   <ChevronDown className={cx('size-5 shrink-0 text-muted transition', isOpen && 'rotate-180')} aria-hidden />
                 </button>
                 {isOpen && (
@@ -67,9 +69,9 @@ export default function AdminGuide() {
                     </ul>
                     <div className="flex flex-wrap items-center gap-2">
                       {isRead
-                        ? <Button size="sm" variant="secondary" onClick={() => unmarkRead(s.id)}>Oxunmamış et</Button>
-                        : <Button size="sm" onClick={() => finish(s.id)}><CheckCircle2 className="size-4" aria-hidden />Oxudum</Button>}
-                      {s.to && <Link to={s.to} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand transition hover:bg-brand-soft">Bölməyə keç<ArrowRight className="size-4" aria-hidden /></Link>}
+                        ? <Button size="sm" variant="secondary" onClick={() => unmarkRead(s.id)}>{L("Oxunmamış et", "Оқылмаған деп белгілеу", "Mark unread")}</Button>
+                        : <Button size="sm" onClick={() => finish(s.id)}><CheckCircle2 className="size-4" aria-hidden />{L("Oxudum", "Оқыдым", "I have read it")}</Button>}
+                      {s.to && <Link to={s.to} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand transition hover:bg-brand-soft">{L("Bölməyə keç", "Бөлімге өту", "Open section")}<ArrowRight className="size-4" aria-hidden /></Link>}
                     </div>
                   </div>
                 )}
