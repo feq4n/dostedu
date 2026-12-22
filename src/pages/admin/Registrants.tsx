@@ -30,6 +30,7 @@ const TR: Record<string, [string, string]> = {
   'Müəllim': ['Оқытушы', 'Teacher'],
   'Əməkdaş': ['Қызметкер', 'Staff'],
   'Koordinator': ['Үйлестіруші', 'Coordinator'],
+  'Admin': ['Әкімші', 'Admin'],
   'Bukenov kolleci': ['Бөкенов колледжі', 'Bukenov College'],
 };
 const tx = (s: string) => { const l = getLang(); return l === 'az' ? s : TR[s]?.[l === 'kk' ? 0 : 1] ?? s; };
@@ -38,6 +39,8 @@ interface Row { name: string; email: string; college: string; role: string }
 interface Group { value: string; label: string; rows: Row[] }
 const COLLEGES: Record<string, string> = { az: 'ADPK', kz: 'Bukenov kolleci' };
 const ROLES: Record<string, string> = { student: 'Tələbə', teacher: 'Müəllim', staff: 'Əməkdaş', editor: 'Koordinator', admin: 'Admin' };
+const collegeLabel = (value: string | null) => value ? tx(COLLEGES[value] ?? value) : '—';
+const roleLabel = (value: string | null) => value ? tx(ROLES[value] ?? value) : '—';
 const cell = (v: string) => `"${v.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
 
 async function loadRows(target: string): Promise<Row[]> {
@@ -46,11 +49,11 @@ async function loadRows(target: string): Promise<Row[]> {
   if (kind === 'event') {
     const { data, error } = await supabase.rpc('event_registrants', { p_event: id });
     if (error) throw new Error(tx('Siyahını yükləmək alınmadı'));
-    return (data as { name: string; email: string; college: string | null; role: string | null }[]).map((r) => ({ name: r.name, email: r.email, college: tx(COLLEGES[r.college ?? ''] ?? ''), role: tx(ROLES[r.role ?? ''] ?? '') }));
+    return (data as { name: string; email: string; college: string | null; role: string | null }[]).map((r) => ({ name: r.name, email: r.email, college: collegeLabel(r.college), role: roleLabel(r.role) }));
   }
   const { data, error } = await supabase.rpc('project_team', { p_project: id });
   if (error) throw new Error(tx('Siyahını yükləmək alınmadı'));
-  return (data as { first_name: string; last_name: string; college: string | null; role: string }[]).map((r) => ({ name: `${r.first_name} ${r.last_name}`, email: '', college: tx(COLLEGES[r.college ?? ''] ?? ''), role: tx(ROLES[r.role] ?? '') }));
+  return (data as { first_name: string; last_name: string; college: string | null; role: string }[]).map((r) => ({ name: `${r.first_name} ${r.last_name}`, email: '', college: collegeLabel(r.college), role: roleLabel(r.role) }));
 }
 
 /** Ortaq saveBlob: Android/PWA-da faylı dərhal ləğv etmədən endirir (URL gec azad olunur) */
