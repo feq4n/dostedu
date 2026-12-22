@@ -27,7 +27,7 @@ export function CollegeFields({ value, errors, disabled, hideRole, onChange }: {
         {Object.entries(colleges).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
       </SelectField>
       {!hideRole && (
-        <SelectField label={t('college.role')} value={value.role} disabled={disabled} error={errors?.role} onChange={(e) => onChange({ ...value, role: e.target.value })}>
+        <SelectField label={t('profile.role')} value={value.role} disabled={disabled} error={errors?.role} onChange={(e) => onChange({ ...value, role: e.target.value })}>
           {selfRoles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
         </SelectField>
       )}
