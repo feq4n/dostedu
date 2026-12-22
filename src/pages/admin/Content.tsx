@@ -25,7 +25,7 @@ export function AdminAnnouncements() {
     { name: 'important', label: L('Vacib elan kimi fərqləndir', 'Маңызды хабарландыру ретінде белгілеу', 'Mark as important'), type: 'checkbox' },
     { name: 'published', label: L('Dərc olunub (saytda görünür)', 'Жарияланған (сайтта көрінеді)', 'Published (visible on the site)'), type: 'checkbox', default: true },
   ];
-  return <CrudPage<Announcement> title={L('Elanlar', 'Хабарландырулар', 'Announcements')} text={L('Elan əlavə edin, redaktə edin və ya silin.', 'Хабарландыру қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete announcements.')} singular={L('Elan', 'Хабарландыру', 'Announcement')} api={announcementsApi} fields={fields} includeDrafts
+  return <CrudPage<Announcement> title={L('Elanlar', 'Хабарландырулар', 'Announcements')} text={L('Elan əlavə edin, redaktə edin və ya silin.', 'Хабарландыру қосыңыз, өңдеңіз немесе жойыңыз.', 'Add, edit or delete announcements.')} singular={L('Elan', 'Хабарландыру', 'Announcement')} api={announcementsApi} translate={['title', 'summary', 'body']} fields={fields} includeDrafts
     searchKeys={['title', 'summary']} filter={{ label: L('Kateqoriya', 'Санат', 'Category'), key: 'category', options: opts(cats.announcements) }}
     columns={[
       { header: L('Başlıq', 'Тақырып', 'Title'), cell: (r) => <span className="flex items-center gap-1.5 font-semibold">{r.important && <Star className="size-4 text-accent" aria-label={L('Vacib', 'Маңызды', 'Important')} />}{r.title}</span> },
@@ -47,7 +47,7 @@ export function AdminMaterials() {
     { name: 'fileType', label: L('Növ (yalnız keçid üçün)', 'Түрі (тек сілтеме үшін)', 'Type (links only)'), type: 'select', options: opts(materialTypes), default: 'link' },
     { name: 'description', label: L('Təsvir', 'Сипаттама', 'Description'), type: 'textarea', max: 1500, blank: true },
   ];
-  return <CrudPage<Material> title={L('Tədris materialları', 'Оқу материалдары', 'Study materials')} text={L('Faylı birbaşa yükləyin (PDF, Word, PowerPoint, Excel, TXT, ZIP) və ya xarici keçid əlavə edin.', 'Файлды тікелей жүктеңіз (PDF, Word, PowerPoint, Excel, TXT, ZIP) немесе сыртқы сілтеме қосыңыз.', 'Upload a file (PDF, Word, PowerPoint, Excel, TXT, ZIP) or add an external link.')} singular={L('Material', 'Материал', 'Material')} api={materialsAdminApi} fields={fields}
+  return <CrudPage<Material> title={L('Tədris materialları', 'Оқу материалдары', 'Study materials')} text={L('Faylı birbaşa yükləyin (PDF, Word, PowerPoint, Excel, TXT, ZIP) və ya xarici keçid əlavə edin.', 'Файлды тікелей жүктеңіз (PDF, Word, PowerPoint, Excel, TXT, ZIP) немесе сыртқы сілтеме қосыңыз.', 'Upload a file (PDF, Word, PowerPoint, Excel, TXT, ZIP) or add an external link.')} singular={L('Material', 'Материал', 'Material')} api={materialsAdminApi} translate={['title', 'subject', 'description']} fields={fields}
     searchKeys={['title', 'subject', 'author', 'fileName']} filter={{ label: L('Növ', 'Түрі', 'Type'), key: 'fileType', options: opts(materialTypes) }}
     validate={(v, rec) => {
       const hasFile = v.file instanceof File;
@@ -79,7 +79,7 @@ export function AdminEvents() {
     { name: 'endsAt', label: L('Bitmə vaxtı (könüllü)', 'Аяқталу уақыты (міндетті емес)', 'End time (optional)'), type: 'datetime' },
     { name: 'registrationOpen', label: L('İştirak üçün qeydiyyat açıqdır', 'Қатысуға тіркеу ашық', 'Registration is open'), type: 'checkbox' },
   ];
-  return <CrudPage<EventItem> title={L('Tədbirlər', 'Іс-шаралар', 'Events')} text={L('Tədbir yaradın və ya redaktə edin.', 'Іс-шара құрыңыз немесе өңдеңіз.', 'Create or edit events.')} singular={L('Tədbir', 'Іс-шара', 'Event')} api={eventsApi} fields={fields}
+  return <CrudPage<EventItem> title={L('Tədbirlər', 'Іс-шаралар', 'Events')} text={L('Tədbir yaradın və ya redaktə edin.', 'Іс-шара құрыңыз немесе өңдеңіз.', 'Create or edit events.')} singular={L('Tədbir', 'Іс-шара', 'Event')} api={eventsApi} translate={['title', 'description', 'location']} fields={fields}
     searchKeys={['title', 'location']} filter={{ label: L('Kateqoriya', 'Санат', 'Category'), key: 'category', options: opts(cats.events) }}
     validate={(v) => (v.endsAt && v.startsAt && String(v.endsAt) < String(v.startsAt) ? L('Bitmə vaxtı başlama vaxtından əvvəl ola bilməz', 'Аяқталу уақыты басталудан ерте болмауы керек', 'The end time cannot be before the start time') : null)}
     columns={[

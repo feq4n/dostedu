@@ -1,7 +1,7 @@
+import { useLocalizedAsync } from '@/hooks/useLocalizedAsync';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
 import { announcementsApi, eventsApi, isSampleMode, materialsApi } from '@/services/content';
 import { useAuth } from '@/context/AuthContext';
@@ -78,9 +78,9 @@ export default function Home() {
   const site = useSiteSettings();
   const home = useHomeConfig();
   const { registration } = useFeatures();
-  const ann = useAsync(() => announcementsApi.list(), []);
-  const ev = useAsync(() => eventsApi.list(), []);
-  const mat = useAsync(() => materialsApi.list(), []);
+  const ann = useLocalizedAsync(() => announcementsApi.list(), []);
+  const ev = useLocalizedAsync(() => eventsApi.list(), []);
+  const mat = useLocalizedAsync(() => materialsApi.list(), []);
   const now = new Date().toISOString();
   const upcoming = (ev.data ?? []).filter((e) => e.startsAt >= now).slice(0, home.counts.events);
   const stats = home.showStats ? [
