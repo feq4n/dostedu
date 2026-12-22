@@ -22,7 +22,13 @@ const demoPhotos: Record<string, string> = {
   '/demo/cover-4.svg': photo(4778661),
 };
 
-export const coverUrl = (path: string | null | undefined) => (path?.startsWith('/demo/') ? (demoPhotos[path] ?? path) : publicFileUrl('content-images', path));
+// /demo/px-<id>.jpg -> həmin nömrəli Pexels fotosu (hər yazıya ayrıca şəkil).
+const demoById = (path: string) => {
+  const m = /^\/demo\/px-(\d+)\.jpg$/.exec(path);
+  return m ? photo(Number(m[1])) : path;
+};
+
+export const coverUrl = (path: string | null | undefined) => (path?.startsWith('/demo/') ? (demoPhotos[path] ?? demoById(path)) : publicFileUrl('content-images', path));
 
 const discard = async (path: string | null | undefined) => {
   if (path && !path.startsWith('/')) await removeStoredFile('content-images', path);
