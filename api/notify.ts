@@ -147,7 +147,7 @@ function mailCooldownMs(status: number, errName: string): number {
 }
 
 const LOGO_URL = `${SITE_URL}/email-logo.png`;
-const ORG_NAME = 'Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qarağanda kolleci';
+const ORG_NAME = 'Azərbaycan Dövlət Pedaqoji Kolleci və J.K. Bukenov adına Qaraqanda kolleci';
 const DEPT_NAME = 'DostEdu komandası';
 const BRAND = '#087a50';
 
