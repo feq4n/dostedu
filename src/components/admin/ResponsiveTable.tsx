@@ -44,8 +44,8 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, actions, actionsLabe
           <tbody>
             {rows.map((r) => (
               <tr key={rowKey(r)} className="border-t border-line">
-                {/* Cədvəldə `break-all` sütunu bir hərf eninə qədər sıxırdı (e-poçt alt-alta düzülürdü); yer çatmasa cədvəl sürüşür. */}
-                {columns.map((c) => <td key={c.key} className={cx('px-3 py-2 [&.break-all]:break-normal', c.primary && 'font-semibold', c.className)}>{c.cell(r)}</td>)}
+                {/* Cədvəldə `break-all` sütunu bir hərf eninə qədər sıxırdı (e-poçt, fayl adı alt-alta düzülürdü); ona görə minimum en verilir. */}
+                {columns.map((c) => <td key={c.key} className={cx('px-3 py-2 [&.break-all]:break-normal [&_.break-all]:inline-block [&_.break-all]:min-w-44', c.primary && 'font-semibold', c.className)}>{c.cell(r)}</td>)}
                 {actions && <td className="px-3 py-2 text-right"><div className="flex justify-end gap-1.5">{actions(r)}</div></td>}
               </tr>
             ))}
