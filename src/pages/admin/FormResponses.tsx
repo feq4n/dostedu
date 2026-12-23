@@ -21,7 +21,7 @@ const responseColumns = (fields: FormField[]): Column<ResponseRow>[] => [
     cell: (r) => (r.respondentName || r.respondentEmail ? (
       <>
         <span className="block font-semibold">{r.respondentName ?? '—'}</span>
-        {r.respondentEmail && <span className="block break-all text-xs text-muted">{r.respondentEmail}</span>}
+        {r.respondentEmail && <span className="block break-all text-xs text-muted md:min-w-44">{r.respondentEmail}</span>}
         <span className="mt-0.5 block text-xs text-muted">{respondentLabel(r.respondentKind ?? 'anonymous')}</span>
       </>
     ) : <span className="text-muted">{respondentLabel('anonymous')}</span>),
