@@ -45,6 +45,19 @@ const subscribe = (fn: () => void) => {
   };
 };
 
+// Keep the active language in sync across tabs and installed PWA windows.
+// The browser does not fire `storage` in the tab that performed the write.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== LANG_STORAGE_KEY && event.key !== null) return;
+    const next = isLang(event.newValue) ? event.newValue : 'az';
+    if (next === current) return;
+    current = next;
+    applyToDocument(next);
+    listeners.forEach((fn) => fn());
+  });
+}
+
 export const getLang = (): Lang => current;
 
 export function setLang(l: Lang) {

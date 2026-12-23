@@ -86,7 +86,7 @@ export function HomeTab({ draft, update }: TabProps) {
                   <select aria-label={L(`Keçid ${i + 1}: ikon`, `Сілтеме ${i + 1}: белгіше`, `Link ${i + 1}: icon`)} value={q.icon} onChange={(e) => patchQuick(i, { icon: e.target.value as IconName })} className={selectCls}>
                     {ICON_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
-                  <RowActions name={q.title || `Keçid ${i + 1}`} first={i === 0} last={i === h.quickLinks.length - 1}
+                  <RowActions name={q.title || L(`Keçid ${i + 1}`, `Сілтеме ${i + 1}`, `Link ${i + 1}`)} first={i === 0} last={i === h.quickLinks.length - 1}
                     onUp={() => setQuick((l) => moveItem(l, i, -1))} onDown={() => setQuick((l) => moveItem(l, i, 1))} onRemove={() => setQuick((l) => l.filter((_, j) => j !== i))} />
                 </li>
               );

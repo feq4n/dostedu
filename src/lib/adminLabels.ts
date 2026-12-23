@@ -103,6 +103,8 @@ const LABELS: Record<string, [kk: string, en: string]> = {
   "Uğur": ["Сәтті", "Success"],
   "Uğur: fon": ["Сәтті: фон", "Success: background"],
   "Sistem şrifti (sürətli, yükləmə yoxdur)": ["Жүйелік қаріп (жылдам, жүктеусіз)", "System font (fast, no download)"],
+  "Playfair Display (serif)": ["Playfair Display (serif)", "Playfair Display (serif)"],
+  "Lora (serif)": ["Lora (serif)", "Lora (serif)"],
   "Düzbucaq (az yumrulaşma)": ["Тікбұрышты (аз дөңгелектеу)", "Square (slight rounding)"],
   "Standart": ["Стандартты", "Standard"],
   "Yumşaq": ["Жұмсақ", "Soft"],
