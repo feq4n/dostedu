@@ -1,0 +1,628 @@
+From c6dbfa9d0d40ecd037a721bea630112dbc7d8fdc Mon Sep 17 00:00:00 2001
+From: Feqan Gerayli <feqangerayli@gmail.com>
+Date: Wed, 23 Dec 2026 07:29:25 +0000
+Subject: [PATCH] i18n: translate admin labels and remaining UI strings (az,
+ kk, en)
+
+---
+ src/components/admin/DiffList.tsx          |   2 +-
+ src/lib/adminLabels.ts                     | 164 +++++++++++++++++++++
+ src/lib/configDiff.ts                      |   9 +-
+ src/lib/forms.ts                           |   2 +-
+ src/lib/siteConfig.ts                      |  41 +++---
+ src/pages/admin/appearance/BrandTab.tsx    |   2 +-
+ src/pages/admin/appearance/ColorsTab.tsx   |  11 +-
+ src/pages/admin/appearance/ContentTab.tsx  |   3 +-
+ src/pages/admin/appearance/FeaturesTab.tsx |   4 +-
+ src/pages/admin/appearance/HomeTab.tsx     |   5 +-
+ src/pages/admin/appearance/LookTab.tsx     |  15 +-
+ src/pages/admin/appearance/NavTab.tsx      |   8 +-
+ src/pages/admin/appearance/NotifyTab.tsx   |   5 +-
+ src/pages/admin/appearance/SeoTab.tsx      |   3 +-
+ src/pages/admin/appearance/TextsTab.tsx    |   7 +-
+ src/pages/public/Home.tsx                  |   4 +-
+ 16 files changed, 229 insertions(+), 56 deletions(-)
+ create mode 100644 src/lib/adminLabels.ts
+
+diff --git a/src/components/admin/DiffList.tsx b/src/components/admin/DiffList.tsx
+index 19577ea..3ee172d 100644
+--- a/src/components/admin/DiffList.tsx
++++ b/src/components/admin/DiffList.tsx
+@@ -33,7 +33,7 @@ export function DiffList({ items }: { items: DiffItem[] }) {
+           </p>
+         </li>
+       ))}
+-      {items.length > MAX_SHOWN && <li className="text-xs text-muted">… və daha {items.length - MAX_SHOWN} dəyişiklik</li>}
++      {items.length > MAX_SHOWN && <li className="text-xs text-muted">{L(`… və daha ${items.length - MAX_SHOWN} dəyişiklik`, `… және тағы ${items.length - MAX_SHOWN} өзгеріс`, `… and ${items.length - MAX_SHOWN} more changes`)}</li>}
+     </ul>
+   );
+ }
+diff --git a/src/lib/adminLabels.ts b/src/lib/adminLabels.ts
+new file mode 100644
+index 0000000..4550d71
+--- /dev/null
++++ b/src/lib/adminLabels.ts
+@@ -0,0 +1,164 @@
++import { getLang } from '@/lib/lang';
++
++/** Admin reyestrlərindəki etiketlərin tərcüməsi; açar Azərbaycanca mətndir, tapılmayanda olduğu kimi qalır. */
++const LABELS: Record<string, [kk: string, en: string]> = {
++  "Ana səhifə": ["Басты бет", "Home page"],
++  "Qeydiyyat düyməsi": ["Тіркелу түймесі", "Register button"],
++  "Giriş düyməsi": ["Кіру түймесі", "Sign-in button"],
++  "Kabinet düyməsi (daxil olmuş istifadəçi)": ["Кабинет түймесі (жүйеге кірген пайдаланушы)", "Dashboard button (signed-in user)"],
++  "Statistika: material": ["Статистика: материал", "Statistics: material"],
++  "Statistika: yaxın tədbir": ["Статистика: алдағы іс-шара", "Statistics: upcoming event"],
++  "Bölmə başlığı: kolleclər": ["Бөлім тақырыбы: колледждер", "Section title: colleges"],
++  "Bölmə başlığı: elanlar": ["Бөлім тақырыбы: хабарландырулар", "Section title: announcements"],
++  "Bölmə başlığı: materiallar": ["Бөлім тақырыбы: материалдар", "Section title: materials"],
++  "Bölmə başlığı: tədbirlər": ["Бөлім тақырыбы: іс-шаралар", "Section title: events"],
++  "Bölmə keçidi (“Hamısı”)": ["Бөлім сілтемесі («Барлығы»)", "Section link (“All”)"],
++  "Elan yoxdur: başlıq": ["Хабарландыру жоқ: тақырып", "No announcements: title"],
++  "Elan yoxdur: mətn": ["Хабарландыру жоқ: мәтін", "No announcements: text"],
++  "Material yoxdur: başlıq": ["Материал жоқ: тақырып", "No materials: title"],
++  "Tədbir yoxdur: başlıq": ["Іс-шара жоқ: тақырып", "No events: title"],
++  "Tədbir yoxdur: mətn": ["Іс-шара жоқ: мәтін", "No events: text"],
++  "Səhifə başlıqları": ["Бет тақырыптары", "Page headings"],
++  "Elanlar: başlıq": ["Хабарландырулар: тақырып", "Announcements: title"],
++  "Elanlar: alt mətn": ["Хабарландырулар: қосымша мәтін", "Announcements: subtitle"],
++  "Materiallar: başlıq": ["Материалдар: тақырып", "Materials: title"],
++  "Materiallar: alt mətn": ["Материалдар: қосымша мәтін", "Materials: subtitle"],
++  "Tədbirlər: başlıq": ["Іс-шаралар: тақырып", "Events: title"],
++  "Tədbirlər: alt mətn": ["Іс-шаралар: қосымша мәтін", "Events: subtitle"],
++  "Haqqımızda: başlıq": ["Біз туралы: тақырып", "About: title"],
++  "Haqqımızda: alt mətn": ["Біз туралы: қосымша мәтін", "About: subtitle"],
++  "Əməkdaşlar: başlıq": ["Қызметкерлер: тақырып", "Staff: title"],
++  "Əməkdaşlar: alt mətn": ["Қызметкерлер: қосымша мәтін", "Staff: subtitle"],
++  "Əlaqə: başlıq": ["Байланыс: тақырып", "Contact: title"],
++  "Əlaqə: alt mətn": ["Байланыс: қосымша мәтін", "Contact: subtitle"],
++  "Əlaqə: mesaj bölməsinin başlığı": ["Байланыс: хабарлама бөлімінің тақырыбы", "Contact: message section title"],
++  "Əlaqə: mesaj bölməsinin izahı": ["Байланыс: хабарлама бөлімінің сипаттамасы", "Contact: message section description"],
++  "Yuxarı panel və footer": ["Жоғарғы панель және футер", "Header and footer"],
++  "“Əsas məzmuna keç” keçidi": ["«Негізгі мазмұнға өту» сілтемесі", "“Skip to main content” link"],
++  "Başlıqdakı “Kabinet” düyməsi": ["Жоғарғы панельдегі «Кабинет» түймесі", "Header “Dashboard” button"],
++  "Başlıqdakı “Daxil ol” düyməsi": ["Жоғарғы панельдегі «Кіру» түймесі", "Header “Sign in” button"],
++  "Footer: keçidlər bölməsinin başlığı": ["Футер: сілтемелер бөлімінің тақырыбы", "Footer: links section title"],
++  "Footer: əlaqə bölməsinin başlığı": ["Футер: байланыс бөлімінің тақырыбы", "Footer: contact section title"],
++  "Giriş və qeydiyyat": ["Кіру және тіркелу", "Sign-in and registration"],
++  "Giriş səhifəsi: başlıq": ["Кіру беті: тақырып", "Sign-in page: title"],
++  "Giriş səhifəsi: alt mətn": ["Кіру беті: қосымша мәтін", "Sign-in page: subtitle"],
++  "Giriş səhifəsi: “hesabınız yoxdur”": ["Кіру беті: «тіркелгіңіз жоқ»", "Sign-in page: “no account yet”"],
++  "Giriş səhifəsi: qeydiyyat keçidi": ["Кіру беті: тіркелу сілтемесі", "Sign-in page: registration link"],
++  "Qeydiyyat səhifəsi: başlıq": ["Тіркелу беті: тақырып", "Registration page: title"],
++  "Qeydiyyat səhifəsi: alt mətn": ["Тіркелу беті: қосымша мәтін", "Registration page: subtitle"],
++  "Qeydiyyat bağlı olduqda göstərilən mətn": ["Тіркелу жабық кезде көрсетілетін мәтін", "Text shown when registration is closed"],
++  "Kabinet və admin paneli": ["Кабинет және әкімші панелі", "Dashboard and admin panel"],
++  "Kabinetin başlığı": ["Кабинет тақырыбы", "Dashboard title"],
++  "Kabinet menyusu: icmal": ["Кабинет мәзірі: шолу", "Dashboard menu: overview"],
++  "Kabinet menyusu: formlar": ["Кабинет мәзірі: формалар", "Dashboard menu: forms"],
++  "Kabinet menyusu: göndərdiyim mesajlar": ["Кабинет мәзірі: жіберілген хабарламалар", "Dashboard menu: sent messages"],
++  "Kabinet menyusu: saxlanılanlar": ["Кабинет мәзірі: сақталғандар", "Dashboard menu: saved"],
++  "Kabinet menyusu: bildirişlər": ["Кабинет мәзірі: хабарламалар", "Dashboard menu: notifications"],
++  "Kabinet menyusu: profil": ["Кабинет мәзірі: профиль", "Dashboard menu: profile"],
++  "Kabinet menyusu: idarəetmə paneli keçidi": ["Кабинет мәзірі: басқару панеліне сілтеме", "Dashboard menu: admin panel link"],
++  "Admin panelinin başlığı": ["Әкімші панелінің тақырыбы", "Admin panel title"],
++  "Admin menyusu: statistika": ["Әкімші мәзірі: статистика", "Admin menu: statistics"],
++  "Admin menyusu: elanlar": ["Әкімші мәзірі: хабарландырулар", "Admin menu: announcements"],
++  "Admin menyusu: materiallar": ["Әкімші мәзірі: материалдар", "Admin menu: materials"],
++  "Admin menyusu: tədbirlər": ["Әкімші мәзірі: іс-шаралар", "Admin menu: events"],
++  "Admin menyusu: mesajlarım": ["Әкімші мәзірі: хабарламаларым", "Admin menu: my messages"],
++  "Admin menyusu: formlar": ["Әкімші мәзірі: формалар", "Admin menu: forms"],
++  "Admin menyusu: əməkdaşlar": ["Әкімші мәзірі: қызметкерлер", "Admin menu: staff"],
++  "Admin menyusu: SSS": ["Әкімші мәзірі: жиі қойылатын сұрақтар", "Admin menu: FAQ"],
++  "Admin menyusu: footer": ["Әкімші мәзірі: футер", "Admin menu: footer"],
++  "Admin menyusu: görünüş": ["Әкімші мәзірі: сыртқы көрініс", "Admin menu: appearance"],
++  "Admin menyusu: hərəkət jurnalı": ["Әкімші мәзірі: әрекеттер журналы", "Admin menu: activity log"],
++  "Admin menyusu: əlavə səhifələr": ["Әкімші мәзірі: қосымша беттер", "Admin menu: extra pages"],
++  "Admin menyusu: istifadəçilər": ["Әкімші мәзірі: пайдаланушылар", "Admin menu: users"],
++  "Admin menyusu: mesajlar": ["Әкімші мәзірі: хабарламалар", "Admin menu: messages"],
++  "Admin menyusu: bələdçi": ["Әкімші мәзірі: нұсқаулық", "Admin menu: guide"],
++  "Alt panel: “Menyu” düyməsi": ["Төменгі панель: «Мәзір» түймесі", "Bottom bar: “Menu” button"],
++  "Yuxarı panel: ictimai sayta qayıt": ["Жоғарғы панель: ашық сайтқа оралу", "Top bar: back to public site"],
++  "Səhifə fonu": ["Бет фоны", "Page background"],
++  "Fon və mətn": ["Фон және мәтін", "Background and text"],
++  "Kart / panel fonu": ["Карта / панель фоны", "Card / panel background"],
++  "İkinci səth (hover, cədvəl başlığı)": ["Екінші қабат (hover, кесте тақырыбы)", "Secondary surface (hover, table header)"],
++  "Əsas mətn": ["Негізгі мәтін", "Main text"],
++  "İkinci dərəcəli mətn": ["Қосымша мәтін", "Secondary text"],
++  "Ayırıcı xətlər": ["Бөлгіш сызықтар", "Divider lines"],
++  "Sahə (input) fonu": ["Өріс (input) фоны", "Input background"],
++  "Sahə (input) haşiyəsi": ["Өріс (input) жиегі", "Input border"],
++  "Sahə izahı (placeholder)": ["Өріс кеңесі (placeholder)", "Input placeholder"],
++  "Əsas rəng (düymələr, keçidlər)": ["Негізгі түс (түймелер, сілтемелер)", "Primary color (buttons, links)"],
++  "Əsas rəng": ["Негізгі түс", "Primary color"],
++  "Əsas rəng: tünd (hover)": ["Негізгі түс: қою (hover)", "Primary color: dark (hover)"],
++  "Əsas rəngin üstündə mətn": ["Негізгі түс үстіндегі мәтін", "Text on primary color"],
++  "Əsas rəng: açıq fon": ["Негізгі түс: ашық фон", "Primary color: light background"],
++  "Vurğu rəngi": ["Екпін түсі", "Accent color"],
++  "Vurğu": ["Екпін", "Accent"],
++  "Vurğu: açıq fon": ["Екпін: ашық фон", "Accent: light background"],
++  "Vurğu: mətn": ["Екпін: мәтін", "Accent: text"],
++  "Xəbərdarlıq (vacib elan)": ["Ескерту (маңызды хабарландыру)", "Warning (important announcement)"],
++  "Statuslar": ["Күйлер", "Statuses"],
++  "Xəbərdarlıq: fon": ["Ескерту: фон", "Warning: background"],
++  "Xəbərdarlıq: haşiyə": ["Ескерту: жиек", "Warning: border"],
++  "Xəta / silmə": ["Қате / жою", "Error / delete"],
++  "Xəta: fon": ["Қате: фон", "Error: background"],
++  "Xəta düyməsinin mətni": ["Қате түймесінің мәтіні", "Error button text"],
++  "Uğur": ["Сәтті", "Success"],
++  "Uğur: fon": ["Сәтті: фон", "Success: background"],
++  "Sistem şrifti (sürətli, yükləmə yoxdur)": ["Жүйелік қаріп (жылдам, жүктеусіз)", "System font (fast, no download)"],
++  "Düzbucaq (az yumrulaşma)": ["Тікбұрышты (аз дөңгелектеу)", "Square (slight rounding)"],
++  "Standart": ["Стандартты", "Standard"],
++  "Yumşaq": ["Жұмсақ", "Soft"],
++  "Çox yumrulaşmış": ["Өте дөңгеленген", "Very rounded"],
++  "Kölgəsiz (yastı)": ["Көлеңкесіз (жазық)", "No shadow (flat)"],
++  "Yüngül": ["Жеңіл", "Light"],
++  "Güclü": ["Күшті", "Strong"],
++  "Cihazın seçiminə uyğun": ["Құрылғы таңдауына сәйкес", "Follow device setting"],
++  "Həmişə açıq (ilk ziyarətdə)": ["Әрқашан ашық (алғашқы кіргенде)", "Always light (first visit)"],
++  "Həmişə tünd (ilk ziyarətdə)": ["Әрқашан қараңғы (алғашқы кіргенде)", "Always dark (first visit)"],
++  "Giriş bölməsi (başlıq, düymələr)": ["Кіріспе бөлімі (тақырып, түймелер)", "Hero section (title, buttons)"],
++  "Sürətli keçidlər": ["Жылдам сілтемелер", "Quick links"],
++  "Kolleclər": ["Колледждер", "Colleges"],
++  "Son elanlar": ["Соңғы хабарландырулар", "Latest announcements"],
++  "Son materiallar": ["Соңғы материалдар", "Latest materials"],
++  "Yaxın tədbirlər": ["Алдағы іс-шаралар", "Upcoming events"],
++  "Elanlar": ["Хабарландырулар", "Announcements"],
++  "Materiallar": ["Материалдар", "Materials"],
++  "Layihələr": ["Жобалар", "Projects"],
++  "Mədəniyyət və dostluq": ["Мәдениет және достық", "Culture and friendship"],
++  "Nailiyyətlər": ["Жетістіктер", "Achievements"],
++  "Canlı görüşlər": ["Тікелей кездесулер", "Live meetings"],
++  "Tədbirlər": ["Іс-шаралар", "Events"],
++  "Haqqımızda": ["Біз туралы", "About"],
++  "Əməkdaşlar": ["Қызметкерлер", "Staff"],
++  "Əlaqə": ["Байланыс", "Contact"],
++  "Neytral": ["Бейтарап", "Neutral"],
++  "Xəbərdarlıq (sarı)": ["Ескерту (сары)", "Warning (yellow)"],
++  "Qırmızı": ["Қызыл", "Red"],
++  "Yaşıl": ["Жасыл", "Green"],
++  "Yeni mesaj (əməkdaşa)": ["Жаңа хабарлама (қызметкерге)", "New message (to staff)"],
++  "Başlıq": ["Тақырып", "Title"],
++  "Mətn": ["Мәтін", "Text"],
++  "Təsdiqlənməmiş qonaq mesajı (əməkdaşa)": ["Расталмаған қонақ хабарламасы (қызметкерге)", "Unverified guest message (to staff)"],
++  "Mesaj oxundu (tələbəyə)": ["Хабарлама оқылды (студентке)", "Message read (to student)"],
++  "Yeni cavab": ["Жаңа жауап", "New reply"],
++  "Yeni form açıldı (tələbələrə)": ["Жаңа форма ашылды (студенттерге)", "New form opened (to students)"],
++  "Standart (yaşıl)": ["Стандартты (жасыл)", "Standard (green)"],
++  "Mavi": ["Көк", "Blue"],
++  "Okean": ["Мұхит", "Ocean"],
++  "Bənövşəyi": ["Күлгін", "Violet"],
++  "Narıncı": ["Қызғылт сары", "Orange"],
++  "Çəhrayı": ["Қызғылт", "Pink"],
++  "Qara-ağ": ["Ақ-қара", "Black and white"],
++  "Əsas mətn / səhifə fonu": ["Негізгі мәтін / бет фоны", "Main text / page background"],
++  "İkinci dərəcəli mətn / səhifə fonu": ["Қосымша мәтін / бет фоны", "Secondary text / page background"],
++  "İkinci dərəcəli mətn / kart": ["Қосымша мәтін / карта", "Secondary text / card"],
++  "Düymə mətni / əsas rəng": ["Түйме мәтіні / негізгі түс", "Button text / primary color"],
++  "Keçid mətni (əsas rəng) / səhifə fonu": ["Сілтеме мәтіні (негізгі түс) / бет фоны", "Link text (primary color) / page background"],
++  "Silmə düyməsi mətni / xəta rəngi": ["Жою түймесінің мәтіні / қате түсі", "Delete button text / error color"],
++  "Xəbərdarlıq mətni / fonu": ["Ескерту мәтіні / фоны", "Warning text / background"],
++  "Vurğu mətni / fonu": ["Екпін мәтіні / фоны", "Accent text / background"],
++  "Sahə izahı / sahə fonu": ["Өріс кеңесі / өріс фоны", "Placeholder / input background"],
++};
++
++export function tl(s: string): string {
++  const lang = getLang();
++  return lang === 'az' ? s : (LABELS[s]?.[lang === 'kk' ? 0 : 1] ?? s);
++}
+diff --git a/src/lib/configDiff.ts b/src/lib/configDiff.ts
+index 7560d33..d1449af 100644
+--- a/src/lib/configDiff.ts
++++ b/src/lib/configDiff.ts
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L } from '@/lib/lang';
+ import { TEXT_BY_KEY } from '@/config/texts';
+ import { CONFIG_KEYS, HOME_SECTION_LABELS, SOCIAL_PLATFORMS, TEMPLATE_BY_KEY, TOKENS, configToRows, type ConfigKey, type SiteConfig } from '@/lib/siteConfig';
+@@ -49,11 +50,11 @@ function leafLabel(key: ConfigKey, path: string[]): string {
+   const dotted = rest.join('.');
+   switch (key) {
+     case 'theme': {
+-      if (rest[0] === 'light' || rest[0] === 'dark') return `Rəng (${rest[0] === 'light' ? 'açıq' : 'tünd'} rejim): ${TOKEN_LABEL.get(rest[1]) ?? rest[1]}`;
++      if (rest[0] === 'light' || rest[0] === 'dark') return `${rest[0] === 'light' ? L('Rəng (açıq rejim)', 'Түс (ашық режим)', 'Color (light mode)') : L('Rəng (tünd rejim)', 'Түс (қараңғы режим)', 'Color (dark mode)')}: ${tl(TOKEN_LABEL.get(rest[1]) ?? rest[1])}`;
+       return THEME_LABELS[dotted] ?? dotted;
+     }
+-    case 'texts': return L(`Mətn: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`, `Мәтін: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`, `Text: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`);
+-    case 'templates': { const t = TEMPLATE_BY_KEY.get(rest[0]); return t ? L(`Bildiriş şablonu: ${t.group} / ${t.label}`, `Хабарландыру үлгісі: ${t.group} / ${t.label}`, `Notification template: ${t.group} / ${t.label}`) : L(`Bildiriş şablonu: ${rest[0]}`, `Хабарландыру үлгісі: ${rest[0]}`, `Notification template: ${rest[0]}`); }
++    case 'texts': return L(`Mətn: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`, `Мәтін: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`, `Text: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`);
++    case 'templates': { const t = TEMPLATE_BY_KEY.get(rest[0]); return t ? L(`Bildiriş şablonu: ${tl(t.group)} / ${tl(t.label)}`, `Хабарландыру үлгісі: ${tl(t.group)} / ${tl(t.label)}`, `Notification template: ${tl(t.group)} / ${tl(t.label)}`) : L(`Bildiriş şablonu: ${rest[0]}`, `Хабарландыру үлгісі: ${rest[0]}`, `Notification template: ${rest[0]}`); }
+     case 'features':
+       if (rest[0] === 'banner') return BANNER_LABELS[rest[1]] ?? dotted;
+       if (rest[0] === 'maintenance') return MAINT_LABELS[rest[1]] ?? dotted;
+@@ -63,7 +64,7 @@ function leafLabel(key: ConfigKey, path: string[]): string {
+     case 'auth': return AUTH_LABELS[dotted] ?? dotted;
+     case 'ai': return AI_LABELS[dotted] ?? dotted;
+     case 'seo': return rest[0] === 'pages' ? `SEO (${rest[1]}): ${rest[2]}` : SEO_LABELS[dotted] ?? dotted;
+-    case 'categories': return `Kateqoriya (${rest[0] === 'announcements' ? 'elan' : 'tədbir'}) ${rest[1]}: ${rest[2] === 'tone' ? L('rəng', 'түс', 'color') : L('ad', 'атауы', 'name')}`;
++    case 'categories': return `${rest[0] === 'announcements' ? L('Kateqoriya (elan)', 'Санат (хабарландыру)', 'Category (announcement)') : L('Kateqoriya (tədbir)', 'Санат (іс-шара)', 'Category (event)')} ${rest[1]}: ${rest[2] === 'tone' ? L('rəng', 'түс', 'color') : L('ad', 'атауы', 'name')}`;
+     default: return dotted || CONFIG_KEY_LABELS_FALLBACK[key];
+   }
+ }
+diff --git a/src/lib/forms.ts b/src/lib/forms.ts
+index 408ef9c..0dc219b 100644
+--- a/src/lib/forms.ts
++++ b/src/lib/forms.ts
+@@ -215,7 +215,7 @@ export interface ResponseRow {
+ 
+ /** UTF-8 BOM + `;` ayırıcı: Azərbaycan lokalında Excel-də düzgün açılır. */
+ export function responsesToCsv(fields: FormField[], rows: ResponseRow[]): string {
+-  const head = ['№', 'Tarix', 'Ad soyad', 'E-poçt', 'Növ', ...fields.map((f) => f.label)];
++  const head = ['№', L('Tarix', 'Күні', 'Date'), L('Ad soyad', 'Аты-жөні', 'Full name'), L('E-poçt', 'Эл. пошта', 'Email'), L('Növ', 'Түрі', 'Type'), ...fields.map((f) => f.label)];
+   const body = rows.map((r, i) => [
+     String(i + 1), stamp(r.submittedAt),
+     csvCell(r.respondentName ?? ''), csvCell(r.respondentEmail ?? ''), csvCell(respondentLabel(r.respondentKind ?? 'anonymous')),
+diff --git a/src/lib/siteConfig.ts b/src/lib/siteConfig.ts
+index 52b1952..dbb2d2c 100644
+--- a/src/lib/siteConfig.ts
++++ b/src/lib/siteConfig.ts
+@@ -1,4 +1,5 @@
+ import { L } from '@/lib/lang';
++import { tl } from '@/lib/adminLabels';
+ import { isHex, normalizeHex } from '@/lib/color';
+ import { TEXT_BY_KEY } from '@/config/texts';
+ import type { AnnouncementCategory, EventCategory } from '@/types';
+@@ -685,39 +686,39 @@ export function changedKeys(a: SiteConfig, b: SiteConfig): ConfigKey[] {
+ export function validateDraft(c: SiteConfig): string[] {
+   const errs: string[] = [];
+   c.nav.forEach((n, i) => {
+-    if (!n.label.trim()) errs.push(`Menyu, ${i + 1}-ci element: mətn boşdur`);
+-    else if (!isSafeUrl(n.to.trim())) errs.push(`Menyu “${n.label}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
++    if (!n.label.trim()) errs.push(L(`Menyu, ${i + 1}-ci element: mətn boşdur`, `Мәзір, ${i + 1}-элемент: мәтін бос`, `Menu item ${i + 1}: label is empty`));
++    else if (!isSafeUrl(n.to.trim())) errs.push(L(`Menyu “${n.label}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `Мәзір «${n.label}»: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `Menu “${n.label}”: link must start with /path (internal) or https://`));
+   });
+   c.home.quickLinks.forEach((q, i) => {
+-    if (!q.title.trim()) errs.push(`Sürətli keçid ${i + 1}: başlıq boşdur`);
+-    else if (!isSafeUrl(q.to.trim())) errs.push(`Sürətli keçid “${q.title}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
++    if (!q.title.trim()) errs.push(L(`Sürətli keçid ${i + 1}: başlıq boşdur`, `Жылдам сілтеме ${i + 1}: тақырып бос`, `Quick link ${i + 1}: title is empty`));
++    else if (!isSafeUrl(q.to.trim())) errs.push(L(`Sürətli keçid “${q.title}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `Жылдам сілтеме «${q.title}»: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `Quick link “${q.title}”: link must start with /path (internal) or https://`));
+   });
+   const b = c.features.banner;
+-  if (b.enabled && !b.text.trim()) errs.push('Elan zolağı aktivdir, lakin mətni boşdur');
+-  if (b.url.trim() && !isSafeUrl(b.url.trim())) errs.push('Elan zolağının keçidi /yol (daxili) və ya https:// ilə başlamalıdır');
++  if (b.enabled && !b.text.trim()) errs.push(L('Elan zolağı aktivdir, lakin mətni boşdur', 'Хабарландыру жолағы қосулы, бірақ мәтіні бос', 'The announcement banner is enabled but has no text'));
++  if (b.url.trim() && !isSafeUrl(b.url.trim())) errs.push(L('Elan zolağının keçidi /yol (daxili) və ya https:// ilə başlamalıdır', 'Хабарландыру жолағының сілтемесі /жол (ішкі) немесе https:// арқылы басталуы керек', 'The banner link must start with /path (internal) or https://'));
+   c.features.bannerQueue.forEach((q, i) => {
+-    const n = `Zolaq növbəsi, ${i + 1}-ci zolaq`;
+-    if (q.enabled && !q.text.trim()) errs.push(`${n}: aktivdir, lakin mətni boşdur`);
+-    if (q.url.trim() && !isSafeUrl(q.url.trim())) errs.push(`${n}: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
+-    if (q.startsAt && q.endsAt && Date.parse(q.endsAt) <= Date.parse(q.startsAt)) errs.push(`${n}: bitmə vaxtı başlama vaxtından sonra olmalıdır`);
++    const n = L(`Zolaq növbəsi, ${i + 1}-ci zolaq`, `Жолақ кезегі, ${i + 1}-жолақ`, `Banner queue, banner ${i + 1}`);
++    if (q.enabled && !q.text.trim()) errs.push(L(`${n}: aktivdir, lakin mətni boşdur`, `${n}: қосулы, бірақ мәтіні бос`, `${n}: enabled but has no text`));
++    if (q.url.trim() && !isSafeUrl(q.url.trim())) errs.push(L(`${n}: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `${n}: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `${n}: link must start with /path (internal) or https://`));
++    if (q.startsAt && q.endsAt && Date.parse(q.endsAt) <= Date.parse(q.startsAt)) errs.push(L(`${n}: bitmə vaxtı başlama vaxtından sonra olmalıdır`, `${n}: аяқталу уақыты басталу уақытынан кейін болуы керек`, `${n}: end time must be after start time`));
+   });
+-  for (const [name, u] of [['Loqo', c.branding.logoUrl], ['Favicon', c.branding.faviconUrl]] as const) {
+-    if (u.trim() && !/^https:\/\/[^\s\\"'<>]+$/.test(u.trim())) errs.push(`${name}: ünvan https:// ilə başlamalıdır`);
++  for (const [name, u] of [[L('Loqo', 'Логотип', 'Logo'), c.branding.logoUrl], ['Favicon', c.branding.faviconUrl]] as const) {
++    if (u.trim() && !/^https:\/\/[^\s\\"'<>]+$/.test(u.trim())) errs.push(L(`${name}: ünvan https:// ilə başlamalıdır`, `${name}: мекенжай https:// арқылы басталуы керек`, `${name}: URL must start with https://`));
+   }
+-  c.branding.social.forEach((s) => { if (!/^https:\/\/[^\s\\]+$/.test(s.url.trim())) errs.push(`${SOCIAL_PLATFORMS[s.platform]}: keçid https:// ilə başlamalıdır`); });
+-  if (c.features.maintenance.enabled && !c.features.maintenance.message.trim()) errs.push('Texniki iş rejimi aktivdir, lakin mətni boşdur');
+-  if (b.startsAt && b.endsAt && Date.parse(b.endsAt) <= Date.parse(b.startsAt)) errs.push('Elan zolağı: bitmə vaxtı başlama vaxtından sonra olmalıdır');
+-  if (c.home.hero.mode === 'image' && !c.home.hero.imageUrl.trim()) errs.push('Ana səhifə fonu “Şəkil” seçilib, lakin şəkil yüklənməyib');
++  c.branding.social.forEach((s) => { if (!/^https:\/\/[^\s\\]+$/.test(s.url.trim())) errs.push(L(`${SOCIAL_PLATFORMS[s.platform]}: keçid https:// ilə başlamalıdır`, `${SOCIAL_PLATFORMS[s.platform]}: сілтеме https:// арқылы басталуы керек`, `${SOCIAL_PLATFORMS[s.platform]}: link must start with https://`)); });
++  if (c.features.maintenance.enabled && !c.features.maintenance.message.trim()) errs.push(L('Texniki iş rejimi aktivdir, lakin mətni boşdur', 'Техникалық қызмет режимі қосулы, бірақ мәтіні бос', 'Maintenance mode is enabled but has no text'));
++  if (b.startsAt && b.endsAt && Date.parse(b.endsAt) <= Date.parse(b.startsAt)) errs.push(L('Elan zolağı: bitmə vaxtı başlama vaxtından sonra olmalıdır', 'Хабарландыру жолағы: аяқталу уақыты басталу уақытынан кейін болуы керек', 'Announcement banner: end time must be after start time'));
++  if (c.home.hero.mode === 'image' && !c.home.hero.imageUrl.trim()) errs.push(L('Ana səhifə fonu “Şəkil” seçilib, lakin şəkil yüklənməyib', 'Басты бет фонына «Сурет» таңдалған, бірақ сурет жүктелмеген', '“Image” is selected for the home background but no image is uploaded'));
+   for (const id of SEO_PAGE_IDS) {
+     const img = c.seo.pages[id]?.image;
+-    if (img && !/^https:\/\//.test(img)) errs.push('SEO: paylaşım şəkli https:// ilə başlamalıdır');
++    if (img && !/^https:\/\//.test(img)) errs.push(L('SEO: paylaşım şəkli https:// ilə başlamalıdır', 'SEO: бөлісу суреті https:// арқылы басталуы керек', 'SEO: share image must start with https://'));
+   }
+-  for (const d of c.auth.allowedDomains) if (!DOMAIN_RE.test(d)) errs.push(`Qeydiyyat: “${d}” düzgün domen deyil`);
++  for (const d of c.auth.allowedDomains) if (!DOMAIN_RE.test(d)) errs.push(L(`Qeydiyyat: “${d}” düzgün domen deyil`, `Тіркелу: «${d}» жарамды домен емес`, `Registration: “${d}” is not a valid domain`));
+   for (const [k, v] of Object.entries(c.templates)) {
+     const bad = unknownPlaceholders(v, TEMPLATE_BY_KEY.get(k)?.vars ?? []);
+-    if (bad.length) errs.push(`Bildiriş şablonu “${TEMPLATE_BY_KEY.get(k)?.group} / ${TEMPLATE_BY_KEY.get(k)?.label}”: naməlum yer tutucu {${bad[0]}}`);
++    if (bad.length) errs.push(L(`Bildiriş şablonu “${TEMPLATE_BY_KEY.get(k)?.group} / ${TEMPLATE_BY_KEY.get(k)?.label}”: naməlum yer tutucu {${bad[0]}}`, `Хабарландыру үлгісі «${tl(TEMPLATE_BY_KEY.get(k)?.group ?? '')} / ${tl(TEMPLATE_BY_KEY.get(k)?.label ?? '')}»: белгісіз орынбасар {${bad[0]}}`, `Notification template “${tl(TEMPLATE_BY_KEY.get(k)?.group ?? '')} / ${tl(TEMPLATE_BY_KEY.get(k)?.label ?? '')}”: unknown placeholder {${bad[0]}}`));
+   }
+   const open = (c.css.match(/\{/g) ?? []).length, close = (c.css.match(/\}/g) ?? []).length;
+-  if (open !== close) errs.push('Xüsusi CSS-də { və } sayı bərabər deyil');
++  if (open !== close) errs.push(L('Xüsusi CSS-də { və } sayı bərabər deyil', 'Арнайы CSS-те { және } саны тең емес', 'The number of { and } in custom CSS does not match'));
+   return errs;
+ }
+diff --git a/src/pages/admin/appearance/BrandTab.tsx b/src/pages/admin/appearance/BrandTab.tsx
+index 6500cda..a22b066 100644
+--- a/src/pages/admin/appearance/BrandTab.tsx
++++ b/src/pages/admin/appearance/BrandTab.tsx
+@@ -56,7 +56,7 @@ export function BrandTab({ draft, update }: TabProps) {
+       </Panel>
+       <Panel title={L("Qurum", "Мекеме", "Institution")}>
+         <TextField label={L("Qurumun adı", "Мекеме атауы", "Institution name")} maxLength={120} placeholder={DEFAULT_ORG_NAME} value={b.orgName} onChange={(e) => set({ orgName: e.target.value })} hint={L("Ana səhifə, footer və giriş səhifələrində göstərilir. Boş = standart.", "Басты бетте, төменгі бөлікте және кіру бетінде көрсетіледі. Бос болса = әдепкі мән.", "Shown on the home page, footer, and login page. Blank = default.")} />
+-        <TextField label={L("Yuxarı zolağın mətni", "Жоғарғы жолақ мәтіні", "Top strip text")} maxLength={160} placeholder={`${b.orgName || DEFAULT_ORG_NAME} · DostEdu platforması`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
++        <TextField label={L("Yuxarı zolağın mətni", "Жоғарғы жолақ мәтіні", "Top strip text")} maxLength={160} placeholder={`${b.orgName || DEFAULT_ORG_NAME} · ${L('DostEdu platforması', 'DostEdu платформасы', 'DostEdu platform')}`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
+       </Panel>
+       <div className="lg:col-span-2">
+         <Panel title={L("Sosial şəbəkələr", "Әлеуметтік желілер", "Social networks")} text={L("Footer-də, Əlaqə səhifəsində və texniki iş səhifəsində göstərilir. Keçid https:// ilə başlamalıdır (məs. https://instagram.com/adpk, https://t.me/kanal). Ən çox 8.", "Төменгі бөлікте, Байланыс бетінде және техникалық қызмет бетінде көрсетіледі. Сілтеме https:// арқылы басталуы керек. Ең көбі 8.", "Shown in the footer, Contact page, and maintenance page. Links must start with https://. Maximum 8.")}>
+diff --git a/src/pages/admin/appearance/ColorsTab.tsx b/src/pages/admin/appearance/ColorsTab.tsx
+index f5ce0ef..90de5fa 100644
+--- a/src/pages/admin/appearance/ColorsTab.tsx
++++ b/src/pages/admin/appearance/ColorsTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { useEffect, useState } from 'react';
+ import { L, useLang } from '@/lib/lang';
+ import { AlertTriangle, Check, RotateCcw, Wand2 } from 'lucide-react';
+@@ -14,7 +15,7 @@ function ColorRow({ label, value, overridden, onChange, onReset }: { label: stri
+   useEffect(() => setText(value), [value]);
+   return (
+     <div className="flex items-center gap-2.5">
+-      <input type="color" aria-label={`${label}: rəng seçimi`} value={normalizeHex(value)} onChange={(e) => onChange(normalizeHex(e.target.value))}
++      <input type="color" aria-label={L(`${label}: rəng seçimi`, `${label}: түс таңдау`, `${label}: color picker`)} value={normalizeHex(value)} onChange={(e) => onChange(normalizeHex(e.target.value))}
+         className="size-10 shrink-0 cursor-pointer rounded-lg border border-field-line bg-field p-0.5" />
+       <div className="min-w-0 flex-1">
+         <p className="truncate text-sm font-semibold">{label}</p>
+@@ -85,7 +86,7 @@ export function ColorsTab({ draft, update }: TabProps) {
+             {PRESETS.map((p) => (
+               <button key={p.id} type="button" onClick={() => applyPalette(p.brand)}
+                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold transition hover:bg-surface-2">
+-                <span aria-hidden className="size-4 rounded-full border border-line" style={{ background: p.brand ?? DEFAULT_LIGHT.brand }} />{p.label}
++                <span aria-hidden className="size-4 rounded-full border border-line" style={{ background: p.brand ?? DEFAULT_LIGHT.brand }} />{tl(p.label)}
+               </button>
+             ))}
+           </div>
+@@ -117,10 +118,10 @@ export function ColorsTab({ draft, update }: TabProps) {
+             onChange={(e) => update((d) => ({ ...d, theme: { ...d.theme, applyToPanel: e.target.checked } }))} />
+           {TOKEN_GROUPS.map((g) => (
+             <fieldset key={g} className="grid gap-3 border-t border-line pt-4">
+-              <legend className="eyebrow float-left mb-1 w-full">{g}</legend>
++              <legend className="eyebrow float-left mb-1 w-full">{tl(g)}</legend>
+               <div className="grid gap-3 sm:grid-cols-2">
+                 {TOKENS.filter((x) => x.group === g).map((x) => (
+-                  <ColorRow key={`${mode}-${x.key}`} label={x.label} value={eff[x.key]} overridden={Boolean(overrides[x.key])}
++                  <ColorRow key={`${mode}-${x.key}`} label={tl(x.label)} value={eff[x.key]} overridden={Boolean(overrides[x.key])}
+                     onChange={(v) => setToken(x.key, v)} onReset={() => resetToken(x.key)} />
+                 ))}
+               </div>
+@@ -140,7 +141,7 @@ export function ColorsTab({ draft, update }: TabProps) {
+               return (
+                 <li key={c.label} className="flex items-start gap-2">
+                   {ok ? <Check className="mt-0.5 size-4 shrink-0 text-success" aria-label={L("Yaxşı", "Жақсы", "Good")} /> : <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-label={L("Zəif", "Әлсіз", "Weak")} />}
+-                  <span className="min-w-0 flex-1">{c.label}</span>
++                  <span className="min-w-0 flex-1">{tl(c.label)}</span>
+                   <span className={`tabular font-mono text-xs ${ok ? 'text-muted' : 'font-bold text-warn'}`}>{c.ratio.toFixed(1)}</span>
+                 </li>
+               );
+diff --git a/src/pages/admin/appearance/ContentTab.tsx b/src/pages/admin/appearance/ContentTab.tsx
+index 69f7adf..a9442b2 100644
+--- a/src/pages/admin/appearance/ContentTab.tsx
++++ b/src/pages/admin/appearance/ContentTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L, useLang } from '@/lib/lang';
+ import { RotateCcw } from 'lucide-react';
+ import { Badge, Button } from '@/components/ui';
+@@ -19,7 +20,7 @@ function CategoryRows<K extends string>({ title, keys, value, defaults, onChange
+           <li key={k} className="grid gap-2 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-[1fr_11rem_auto] sm:items-center">
+             <input aria-label={`${defaults[k].label}: ad`} value={value[k].label} maxLength={30} onChange={(e) => patch(k, { label: e.target.value })} className={selectCls} />
+             <select aria-label={L(`${defaults[k].label}: rəng`, `${defaults[k].label}: түсі`, `${defaults[k].label}: color`)} value={value[k].tone} onChange={(e) => patch(k, { tone: e.target.value as CatTone })} className={selectCls}>
+-              {CAT_TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
++              {CAT_TONES.map((t) => <option key={t.value} value={t.value}>{tl(t.label)}</option>)}
+             </select>
+             <Badge tone={value[k].tone}>{value[k].label.trim() || defaults[k].label}</Badge>
+           </li>
+diff --git a/src/pages/admin/appearance/FeaturesTab.tsx b/src/pages/admin/appearance/FeaturesTab.tsx
+index 9f112ff..6df21b7 100644
+--- a/src/pages/admin/appearance/FeaturesTab.tsx
++++ b/src/pages/admin/appearance/FeaturesTab.tsx
+@@ -36,7 +36,7 @@ export function FeaturesTab({ draft, update }: TabProps) {
+       <Panel title={L("Elan zolağı", "Хабарландыру жолағы", "Announcement banner")} text={L("Bütün ictimai səhifələrin yuxarısında görünən zolaq (məs. texniki iş, qəbul tarixi).", "Барлық ашық беттердің жоғарғы жағында көрінетін жолақ (мысалы, техникалық жұмыс немесе қабылдау күні).", "A banner shown at the top of all public pages, for example for maintenance or admission dates.")}>
+         <CheckField label={L("Zolaq aktiv olsun", "Жолақ белсенді болсын", "Enable banner")} checked={f.banner.enabled} onChange={(e) => setBanner({ enabled: e.target.checked })} />
+         <TextField label={L("Mətn", "Мәтін", "Text")} maxLength={300} value={f.banner.text} onChange={(e) => setBanner({ text: e.target.value })} />
+-        <TextField label={L("Keçid (ixtiyari)", "Сілтеме (міндетті емес)", "Link (optional)")} maxLength={300} placeholder="/events və ya https://…" value={f.banner.url} onChange={(e) => setBanner({ url: e.target.value })}
++        <TextField label={L("Keçid (ixtiyari)", "Сілтеме (міндетті емес)", "Link (optional)")} maxLength={300} placeholder={L('/events və ya https://…', '/events немесе https://…', '/events or https://…')} value={f.banner.url} onChange={(e) => setBanner({ url: e.target.value })}
+           error={f.banner.url.trim() && !isSafeUrl(f.banner.url.trim()) ? L("/ və ya https:// ilə başlamalıdır", "/ немесе https:// арқылы басталуы керек", "Must start with / or https://") : undefined} />
+         <SelectField label={L("Rəng", "Түс", "Color")} value={f.banner.tone} onChange={(e) => setBanner({ tone: e.target.value as BannerTone })}>
+           <option value="brand">{L("Əsas rəng", "Негізгі түс", "Brand color")}</option><option value="warn">{L("Xəbərdarlıq", "Ескерту", "Warning")}</option><option value="danger">{L("Təcili (qırmızı)", "Шұғыл (қызыл)", "Urgent (red)")}</option>
+@@ -71,7 +71,7 @@ export function FeaturesTab({ draft, update }: TabProps) {
+                   </div>
+                   <TextField label={`${nm}: ${L("mətn", "мәтін", "text")}`} maxLength={300} value={q.text} onChange={(e) => patchQ(i, { text: e.target.value })} />
+                   <div className="grid gap-3 sm:grid-cols-2">
+-                    <TextField label={`${nm}: ${L("keçid (ixtiyari)", "сілтеме (міндетті емес)", "link (optional)")}`} maxLength={300} placeholder="/events və ya https://…" value={q.url} onChange={(e) => patchQ(i, { url: e.target.value })}
++                    <TextField label={`${nm}: ${L("keçid (ixtiyari)", "сілтеме (міндетті емес)", "link (optional)")}`} maxLength={300} placeholder={L('/events və ya https://…', '/events немесе https://…', '/events or https://…')} value={q.url} onChange={(e) => patchQ(i, { url: e.target.value })}
+                       error={q.url.trim() && !isSafeUrl(q.url.trim()) ? L("/ və ya https:// ilə başlamalıdır", "/ немесе https:// арқылы басталуы керек", "Must start with / or https://") : undefined} />
+                     <SelectField label={`${nm}: ${L("rəng", "түс", "color")}`} value={q.tone} onChange={(e) => patchQ(i, { tone: e.target.value as BannerTone })}>
+                       <option value="brand">{L("Əsas rəng", "Негізгі түс", "Brand color")}</option><option value="warn">{L("Xəbərdarlıq", "Ескерту", "Warning")}</option><option value="danger">{L("Təcili (qırmızı)", "Шұғыл (қызыл)", "Urgent (red)")}</option>
+diff --git a/src/pages/admin/appearance/HomeTab.tsx b/src/pages/admin/appearance/HomeTab.tsx
+index 345ec5d..e69d4f0 100644
+--- a/src/pages/admin/appearance/HomeTab.tsx
++++ b/src/pages/admin/appearance/HomeTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L, useLang } from '@/lib/lang';
+ import { Plus, RotateCcw } from 'lucide-react';
+ import { Button, CheckField, SelectField, TextField } from '@/components/ui';
+@@ -21,9 +22,9 @@ export function HomeTab({ draft, update }: TabProps) {
+         <ul className="grid gap-2">
+           {h.sections.map((s, i) => (
+             <li key={s.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 p-3">
+-              <span className="min-w-0 flex-1 text-sm font-semibold">{HOME_SECTION_LABELS[s.id]}</span>
++              <span className="min-w-0 flex-1 text-sm font-semibold">{tl(HOME_SECTION_LABELS[s.id])}</span>
+               <CheckField label={L("Göstər", "Көрсету", "Show")} checked={s.visible} onChange={(e) => set({ sections: h.sections.map((x, j) => (j === i ? { ...x, visible: e.target.checked } : x)) })} />
+-              <RowActions name={HOME_SECTION_LABELS[s.id]} first={i === 0} last={i === h.sections.length - 1}
++              <RowActions name={tl(HOME_SECTION_LABELS[s.id])} first={i === 0} last={i === h.sections.length - 1}
+                 onUp={() => set({ sections: moveItem(h.sections, i, -1) })} onDown={() => set({ sections: moveItem(h.sections, i, 1) })} />
+             </li>
+           ))}
+diff --git a/src/pages/admin/appearance/LookTab.tsx b/src/pages/admin/appearance/LookTab.tsx
+index 84053a6..3e4fe16 100644
+--- a/src/pages/admin/appearance/LookTab.tsx
++++ b/src/pages/admin/appearance/LookTab.tsx
+@@ -1,9 +1,10 @@
++import { tl } from '@/lib/adminLabels';
+ import { CheckField, SelectField } from '@/components/ui';
+ import { L, useLang } from '@/lib/lang';
+ import { DEFAULT_CONTAINER, FONTS, MODE_OPTIONS, RADIUS_OPTIONS, SHADOW_OPTIONS, type ModeKey, type RadiusKey, type ShadowKey, type ThemeConfig } from '@/lib/siteConfig';
+ import { Panel, type TabProps } from './shared';
+ 
+-const fontOptions = Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>);
++const fontOptions = () => Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{tl(f.label)}</option>);
+ 
+ export function LookTab({ draft, update }: TabProps) {
+   useLang();
+@@ -12,12 +13,12 @@ export function LookTab({ draft, update }: TabProps) {
+   const set = (patch: Partial<ThemeConfig>) => update((d) => ({ ...d, theme: { ...d.theme, ...patch } }));
+   return (
+     <div className="grid gap-6 lg:grid-cols-2">
+-      <Panel title={L("Şriftlər", "Қаріптер", "Typography")} text="Şriftlər Google Fonts-dan yüklənir (Azərbaycan hərfləri dəstəklənir). Sistem şrifti ən sürətlidir.">
++      <Panel title={L("Şriftlər", "Қаріптер", "Typography")} text={L('Şriftlər Google Fonts-dan yüklənir (Azərbaycan hərfləri dəstəklənir). Sistem şrifti ən sürətlidir.', 'Қаріптер Google Fonts-тан жүктеледі (әзербайжан әріптері қолдау табады). Жүйелік қаріп ең жылдам.', 'Fonts load from Google Fonts (Azerbaijani letters are supported). The system font is the fastest.')}>
+         <SelectField label={L("Əsas mətn şrifti", "Негізгі мәтін қарпі", "Body font")} value={t.fontSans} onChange={(e) => set({ fontSans: e.target.value })}>
+-          <option value="">{L("Standart (Manrope)", "Әдепкі (Manrope)", "Default (Manrope)")}</option>{fontOptions}
++          <option value="">{L("Standart (Manrope)", "Әдепкі (Manrope)", "Default (Manrope)")}</option>{fontOptions()}
+         </SelectField>
+         <SelectField label={L("Başlıq şrifti", "Тақырып қарпі", "Heading font")} value={t.fontDisplay} onChange={(e) => set({ fontDisplay: e.target.value })}>
+-          <option value="">{L("Standart (Bricolage Grotesque)", "Әдепкі (Bricolage Grotesque)", "Default (Bricolage Grotesque)")}</option>{fontOptions}
++          <option value="">{L("Standart (Bricolage Grotesque)", "Әдепкі (Bricolage Grotesque)", "Default (Bricolage Grotesque)")}</option>{fontOptions()}
+         </SelectField>
+         <div className="grid gap-1.5">
+           <label htmlFor="font-scale" className="text-sm font-semibold">{L("Şrift ölçüsü", "Қаріп өлшемі", "Font size")}: {t.fontScale}%</label>
+@@ -28,10 +29,10 @@ export function LookTab({ draft, update }: TabProps) {
+ 
+       <Panel title={L("Forma və düzülüş", "Пішін және орналасу", "Shape and layout")}>
+         <SelectField label={L("Künclərin yumrulaşması", "Бұрыштардың дөңгелектенуі", "Corner rounding")} value={t.radius} onChange={(e) => set({ radius: e.target.value as RadiusKey })}>
+-          {RADIUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
++          {RADIUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
+         </SelectField>
+         <SelectField label={L("Kölgələr", "Көлеңкелер", "Shadows")} value={t.shadow} onChange={(e) => set({ shadow: e.target.value as ShadowKey })}>
+-          {SHADOW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
++          {SHADOW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
+         </SelectField>
+         <div className="grid gap-1.5">
+           <label htmlFor="container-w" className="text-sm font-semibold">{L(`Geniş səhifələrin eni: ${t.containerWidth}px`, `Кең беттердің ені: ${t.containerWidth}px`, `Wide page width: ${t.containerWidth}px`)}</label>
+@@ -44,7 +45,7 @@ export function LookTab({ draft, update }: TabProps) {
+ 
+       <Panel title={L("Tema rejimi", "Тақырып режимі", "Theme mode")}>
+         <SelectField label={L("İlk ziyarətdə tema", "Алғашқы кіргендегі тақырып", "Theme on first visit")} value={t.defaultMode} onChange={(e) => set({ defaultMode: e.target.value as ModeKey })} hint={L("İstifadəçi özü açıq/tünd seçibsə onun seçimi qalır.", "Пайдаланушы ашық немесе күңгірт тақырыпты өзі таңдаса, сол таңдау сақталады.", "If the user has chosen light or dark mode, their choice is kept.")}>
+-          {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
++          {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
+         </SelectField>
+       </Panel>
+     </div>
+diff --git a/src/pages/admin/appearance/NavTab.tsx b/src/pages/admin/appearance/NavTab.tsx
+index 2801002..84ef689 100644
+--- a/src/pages/admin/appearance/NavTab.tsx
++++ b/src/pages/admin/appearance/NavTab.tsx
+@@ -28,13 +28,13 @@ export function NavTab({ draft, update }: TabProps) {
+           const badUrl = !isSafeUrl(n.to.trim());
+           return (
+             <li key={n.id} className="grid gap-3 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center">
+-              <input aria-label={`Menyu ${i + 1}: mətn`} value={n.label} maxLength={40} placeholder={L("Mətn", "Мәтін", "Label")} onChange={(e) => patch(i, { label: e.target.value })} className={selectCls} />
++              <input aria-label={L(`Menyu ${i + 1}: mətn`, `Мәзір ${i + 1}: мәтін`, `Menu ${i + 1}: label`)} value={n.label} maxLength={40} placeholder={L("Mətn", "Мәтін", "Label")} onChange={(e) => patch(i, { label: e.target.value })} className={selectCls} />
+               <div>
+-                <input aria-label={`Menyu ${i + 1}: keçid`} list="nav-targets" value={n.to} maxLength={300} placeholder="/ünvan və ya https://…" onChange={(e) => patch(i, { to: e.target.value })} className={`${selectCls} ${badUrl ? 'border-danger' : ''}`} />
+-                {badUrl && <p role="alert" className="mt-1 text-xs font-semibold text-danger">/ və ya https:// ilə başlamalıdır</p>}
++                <input aria-label={L(`Menyu ${i + 1}: keçid`, `Мәзір ${i + 1}: сілтеме`, `Menu ${i + 1}: link`)} list="nav-targets" value={n.to} maxLength={300} placeholder={L('/ünvan və ya https://…', '/мекенжай немесе https://…', '/path or https://…')} onChange={(e) => patch(i, { to: e.target.value })} className={`${selectCls} ${badUrl ? 'border-danger' : ''}`} />
++                {badUrl && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{L('/ və ya https:// ilə başlamalıdır', '/ немесе https:// арқылы басталуы керек', 'Must start with / or https://')}</p>}
+               </div>
+               <CheckField label={L("Göstər", "Көрсету", "Show")} checked={n.visible} onChange={(e) => patch(i, { visible: e.target.checked })} />
+-              <RowActions name={n.label || `Menyu ${i + 1}`} first={i === 0} last={i === items.length - 1}
++              <RowActions name={n.label || L(`Menyu ${i + 1}`, `Мәзір ${i + 1}`, `Menu ${i + 1}`)} first={i === 0} last={i === items.length - 1}
+                 onUp={() => set((l) => moveItem(l, i, -1))} onDown={() => set((l) => moveItem(l, i, 1))} onRemove={() => set((l) => l.filter((_, j) => j !== i))} />
+             </li>
+           );
+diff --git a/src/pages/admin/appearance/NotifyTab.tsx b/src/pages/admin/appearance/NotifyTab.tsx
+index 169a036..953a885 100644
+--- a/src/pages/admin/appearance/NotifyTab.tsx
++++ b/src/pages/admin/appearance/NotifyTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L, useLang } from '@/lib/lang';
+ import { RotateCcw } from 'lucide-react';
+ import { Button, TextField } from '@/components/ui';
+@@ -24,13 +25,13 @@ export function NotifyTab({ draft, update }: TabProps) {
+         {TEMPLATE_GROUPS.map((g) => {
+           const defs = TEMPLATES.filter((t) => t.group === g);
+           return (
+-            <Panel key={g} title={g}>
++            <Panel key={g} title={tl(g)}>
+               {defs.map((t) => {
+                 const v = draft.templates[t.key] ?? '';
+                 const bad = unknownPlaceholders(v, t.vars);
+                 return (
+                   <div key={t.key} className="grid gap-1.5">
+-                    <TextField label={t.label} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
++                    <TextField label={tl(t.label)} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
+                       hint={`${L("Yer tutucular", "Орынбасарлар", "Placeholders")}: ${t.vars.map((x) => `{${x}}`).join(' ')}`} error={bad.length ? `${L("Naməlum yer tutucu", "Белгісіз орынбасар", "Unknown placeholder")}: {${bad[0]}}` : undefined} />
+                     <p className="text-xs text-muted">{L("Nümunə", "Мысал", "Example")}: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE)}</span></p>
+                     {v && <div><Button variant="ghost" size="sm" onClick={() => set(t.key, '')}><RotateCcw className="size-4" aria-hidden />{L("Standart", "Әдепкі", "Default")}</Button></div>}
+diff --git a/src/pages/admin/appearance/SeoTab.tsx b/src/pages/admin/appearance/SeoTab.tsx
+index c2be610..636336d 100644
+--- a/src/pages/admin/appearance/SeoTab.tsx
++++ b/src/pages/admin/appearance/SeoTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L, useLang } from '@/lib/lang';
+ import { Badge, TextArea, TextField } from '@/components/ui';
+ import { SEO_DESC_MAX, SEO_PAGES, SEO_TITLE_MAX, type SeoPage, type SeoPageId } from '@/lib/siteConfig';
+@@ -30,7 +31,7 @@ export function SeoTab({ draft, update }: TabProps) {
+             return (
+               <details key={p.id} className="rounded-xl border border-line bg-surface-2/40 p-4">
+                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm font-semibold">
+-                  {p.label}<span className="font-normal text-muted">{p.path}</span>
++                  {tl(p.label)}<span className="font-normal text-muted">{p.path}</span>
+                   {filled && <Badge tone="brand">{L("Tənzimlənib", "Бапталған", "Customized")}</Badge>}
+                 </summary>
+                 <div className="mt-4 grid gap-3">
+diff --git a/src/pages/admin/appearance/TextsTab.tsx b/src/pages/admin/appearance/TextsTab.tsx
+index 0e08c58..ec52634 100644
+--- a/src/pages/admin/appearance/TextsTab.tsx
++++ b/src/pages/admin/appearance/TextsTab.tsx
+@@ -1,3 +1,4 @@
++import { tl } from '@/lib/adminLabels';
+ import { L, useLang } from '@/lib/lang';
+ import { useMemo, useState } from 'react';
+ import { RotateCcw, Search } from 'lucide-react';
+@@ -10,7 +11,7 @@ function TextRow({ def, value, onChange }: { def: TextDef; value: string; onChan
+   return (
+     <div className="grid gap-1.5">
+       <div className="flex items-center justify-between gap-2">
+-        <label htmlFor={id} className="text-sm font-semibold">{def.label}</label>
++        <label htmlFor={id} className="text-sm font-semibold">{tl(def.label)}</label>
+         {value && <button type="button" onClick={() => onChange('')} className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-semibold text-muted hover:text-ink"><RotateCcw className="size-3" aria-hidden />{L("Standart", "Әдепкі", "Default")}</button>}
+       </div>
+       {def.multiline ? <textarea rows={2} {...common} className={`${selectCls} resize-y`} /> : <input type="text" {...common} />}
+@@ -23,7 +24,7 @@ export function TextsTab({ draft, update }: TabProps) {
+   useLang();
+   const [q, setQ] = useState('');
+   const query = q.trim().toLocaleLowerCase('az');
+-  const visible = useMemo(() => TEXTS.filter((d) => !query || [d.label, d.default, draft.texts[d.key] ?? ''].some((x) => x.toLocaleLowerCase('az').includes(query))), [query, draft.texts]);
++  const visible = useMemo(() => TEXTS.filter((d) => !query || [d.label, tl(d.label), d.default, draft.texts[d.key] ?? ''].some((x) => x.toLocaleLowerCase('az').includes(query))), [query, draft.texts]);
+   const set = (key: string, value: string) => update((d) => {
+     const texts = { ...d.texts };
+     if (value) texts[key] = value; else delete texts[key];
+@@ -44,7 +45,7 @@ export function TextsTab({ draft, update }: TabProps) {
+         const rows = visible.filter((d) => d.group === g);
+         if (!rows.length) return null;
+         return (
+-          <Panel key={g} title={g}>
++          <Panel key={g} title={tl(g)}>
+             <div className="grid gap-4 lg:grid-cols-2">
+               {rows.map((d) => <TextRow key={d.key} def={d} value={draft.texts[d.key] ?? ''} onChange={(v) => set(d.key, v)} />)}
+             </div>
+diff --git a/src/pages/public/Home.tsx b/src/pages/public/Home.tsx
+index c7eef07..9667987 100644
+--- a/src/pages/public/Home.tsx
++++ b/src/pages/public/Home.tsx
+@@ -12,7 +12,7 @@ import { useSiteSettings } from '@/services/site';
+ import { CollegeCards } from '@/components/CollegeCards';
+ import { useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
+ import { DEFAULT_QUICK_LINKS, isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
+-import { useLang } from '@/lib/lang';
++import { L, useLang } from '@/lib/lang';
+ import { mix, readableOn } from '@/lib/color';
+ 
+ /** Giriş bölməsinin fonu (şəkil/gradient) və üstündəki mətnin rəngi. Standartda heç nə dəyişmir. */
+@@ -101,7 +101,7 @@ export default function Home() {
+       <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 md:grid-rows-[1fr_auto_auto_auto_auto_1fr] sm:gap-x-8 sm:px-6 sm:py-16`}>
+         <div className="rise contents">
+           <h1 className={`col-start-1 md:row-start-2 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
+-          <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end md:row-start-1 md:row-span-6" />
++          <img src="/hero-bridge.png" alt={L('Azərbaycan və Qazaxıstan bayraqları, əlsıxma', 'Әзербайжан мен Қазақстан тулары, қол алысу', 'Flags of Azerbaijan and Kazakhstan, handshake')} width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end md:row-start-1 md:row-span-6" />
+           <p className={`col-span-2 md:col-span-1 md:col-start-1 md:row-start-3 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
+           <div className="col-span-2 md:col-span-1 md:col-start-1 md:row-start-4 mt-6 flex flex-wrap gap-3">
+             {user ? (
+-- 
+2.43.0
+
