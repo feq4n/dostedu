@@ -1,4 +1,5 @@
 import { L, useLang } from '@/lib/lang';
+import { formatInterests } from '@/lib/interests';
 import { useState } from 'react';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
@@ -71,7 +72,7 @@ export default function Participants() {
                   {r.id !== data.uid && (data.related.has(r.id)
                     ? <p className="mt-2 text-sm opacity-70">{data.related.get(r.id) ? L('Dostdur', 'Досыңыз', 'Friend') : L('İstək göndərilib', 'Сұрау жіберілді', 'Request sent')}</p>
                     : <button type="button" className="mt-2 text-sm underline" onClick={() => void addFriend(r.id)}>{L('Dost əlavə et', 'Досқа қосу', 'Add friend')}</button>)}
-                  {r.interests && <p className="mt-2 break-words text-sm">{r.interests}</p>}
+                  {r.interests && <p className="mt-2 break-words text-sm">{formatInterests(r.interests)}</p>}
                 </li>
               ))}
             </ul>
