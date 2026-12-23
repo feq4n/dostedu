@@ -28,8 +28,3 @@ export const hasContactInfo = Boolean(contact.email || contact.phone || contact.
  */
 export const DEVELOPER = { label: 'Developed by', name: 'Fəqan Gəraylı', url: 'https://feqandev.com' } as const;
 
-/**
- * DostEdu AI hələ hazır deyil: yalnız admin və super admin istifadə edə bilir, qalanları "tezliklə" xəbərdarlığı görür.
- * Hamıya açmaq üçün: VITE_CHAT_PUBLIC=true (brauzer) və CHAT_PUBLIC=true (server, Vercel) təyin edib yenidən deploy edin.
- */
-export const CHAT_PUBLIC = import.meta.env.VITE_CHAT_PUBLIC === 'true';

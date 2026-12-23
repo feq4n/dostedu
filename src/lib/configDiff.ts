@@ -14,7 +14,7 @@ const THEME_LABELS: Record<string, string> = {
   get radius() { return L('Künc yuvarlaqlığı', 'Бұрыш дөңгелектігі', 'Corner radius'); }, get shadow() { return L('Kölgə', 'Көлеңке', 'Shadow'); }, get containerWidth() { return L('Məzmun eni (px)', 'Мазмұн ені (px)', 'Content width (px)'); }, get animations() { return L('Animasiyalar', 'Анимациялар', 'Animations'); }, get heroPattern() { return L('Ana səhifə naxışı', 'Басты бет өрнегі', 'Home page pattern'); }, get defaultMode() { return L('Standart rejim', 'Әдепкі режим', 'Default mode'); },
 };
 const FEATURE_LABELS: Record<string, string> = {
-  get registration() { return L('Qeydiyyat', 'Тіркелу', 'Registration'); }, get chatWidget() { return L('Söhbət çatı', 'Сөйлесу чаты', 'Chat'); }, get themeToggle() { return L('Tema düyməsi', 'Тақырып түймесі', 'Theme button'); }, get installPrompt() { return L('Quraşdırma təklifi', 'Орнату ұсынысы', 'Install prompt'); }, get topStrip() { return L('Üst zolaq', 'Жоғарғы жолақ', 'Top strip'); },
+  get registration() { return L('Qeydiyyat', 'Тіркелу', 'Registration'); }, get themeToggle() { return L('Tema düyməsi', 'Тақырып түймесі', 'Theme button'); }, get installPrompt() { return L('Quraşdırma təklifi', 'Орнату ұсынысы', 'Install prompt'); }, get topStrip() { return L('Üst zolaq', 'Жоғарғы жолақ', 'Top strip'); },
   get stickyHeader() { return L('Sabit başlıq', 'Бекітілген тақырып', 'Sticky header'); }, get footerInstitutionCard() { return L('Footer qurum kartı', 'Footer ұйым картасы', 'Footer institution card'); },
 };
 const BANNER_LABELS: Record<string, string> = { get enabled() { return L('Elan zolağı', 'Хабарландыру жолағы', 'Announcement banner'); }, get text() { return L('Elan zolağı: mətn', 'Хабарландыру жолағы: мәтін', 'Announcement banner: text'); }, get url() { return L('Elan zolağı: keçid', 'Хабарландыру жолағы: сілтеме', 'Announcement banner: link'); }, get tone() { return L('Elan zolağı: rəng', 'Хабарландыру жолағы: түс', 'Announcement banner: color'); }, get startsAt() { return L('Elan zolağı: başlama vaxtı', 'Хабарландыру жолағы: басталу уақыты', 'Announcement banner: start time'); }, get endsAt() { return L('Elan zolağı: bitmə vaxtı', 'Хабарландыру жолағы: аяқталу уақыты', 'Announcement banner: end time'); } };
@@ -26,7 +26,6 @@ const HOME_LABELS: Record<string, string> = {
   get 'hero.mode'() { return L('Ana səhifə fonu: növ', 'Басты бет фоны: түрі', 'Home background: type'); }, get 'hero.imageUrl'() { return L('Ana səhifə fonu: şəkil', 'Басты бет фоны: сурет', 'Home background: image'); }, get 'hero.from'() { return L('Ana səhifə fonu: ilk rəng', 'Басты бет фоны: бірінші түс', 'Home background: first color'); }, get 'hero.to'() { return L('Ana səhifə fonu: son rəng', 'Басты бет фоны: соңғы түс', 'Home background: last color'); }, get 'hero.angle'() { return L('Ana səhifə fonu: bucaq', 'Басты бет фоны: бұрыш', 'Home background: angle'); }, get 'hero.overlay'() { return L('Ana səhifə fonu: qaranlıq qat', 'Басты бет фоны: күңгірт қабат', 'Home background: overlay'); },
 };
 const AUTH_LABELS: Record<string, string> = { get allowedDomains() { return L('İcazəli e-poçt domenləri', 'Рұқсат етілген эл. пошта домендері', 'Allowed email domains'); } };
-const AI_LABELS: Record<string, string> = { get name() { return L('AI adı', 'AI атауы', 'AI name'); }, get greeting() { return L('AI salamlama', 'AI сәлемдесуі', 'AI greeting'); }, get samples() { return L('AI nümunə suallar', 'AI үлгі сұрақтары', 'AI sample questions'); }, get tone() { return L('AI tonu', 'AI стилі', 'AI tone'); } };
 const SEO_LABELS: Record<string, string> = { get ogImageUrl() { return L('Paylaşım şəkli (og-image)', 'Бөлісу суреті (og-image)', 'Share image (og-image)'); } };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -62,7 +61,6 @@ function leafLabel(key: ConfigKey, path: string[]): string {
     case 'branding': return BRANDING_LABELS[dotted] ?? dotted;
     case 'home': return HOME_LABELS[dotted] ?? dotted;
     case 'auth': return AUTH_LABELS[dotted] ?? dotted;
-    case 'ai': return AI_LABELS[dotted] ?? dotted;
     case 'seo': return rest[0] === 'pages' ? `SEO (${rest[1]}): ${rest[2]}` : SEO_LABELS[dotted] ?? dotted;
     case 'categories': return `${rest[0] === 'announcements' ? L('Kateqoriya (elan)', 'Санат (хабарландыру)', 'Category (announcement)') : L('Kateqoriya (tədbir)', 'Санат (іс-шара)', 'Category (event)')} ${rest[1]}: ${rest[2] === 'tone' ? L('rəng', 'түс', 'color') : L('ad', 'атауы', 'name')}`;
     default: return dotted || CONFIG_KEY_LABELS_FALLBACK[key];
@@ -70,7 +68,7 @@ function leafLabel(key: ConfigKey, path: string[]): string {
 }
 const CONFIG_KEY_LABELS_FALLBACK: Record<ConfigKey, string> = {
   get theme() { return L('Rənglər', 'Түстер', 'Colors'); }, get texts() { return L('Mətnlər', 'Мәтіндер', 'Texts'); }, get nav() { return L('Menyu', 'Мәзір', 'Menu'); }, get home() { return L('Ana səhifə', 'Басты бет', 'Home page'); }, get features() { return L('Funksiyalar', 'Функциялар', 'Features'); }, get branding() { return L('Brend', 'Бренд', 'Brand'); }, get custom_css() { return L('Xüsusi CSS', 'Арнайы CSS', 'Custom CSS'); },
-  seo: 'SEO', get categories() { return L('Kateqoriyalar', 'Санаттар', 'Categories'); }, get auth() { return L('Qeydiyyat qaydaları', 'Тіркелу ережелері', 'Registration rules'); }, ai: 'DostEdu AI', get templates() { return L('Bildiriş şablonları', 'Хабарландыру үлгілері', 'Notification templates'); },
+  seo: 'SEO', get categories() { return L('Kateqoriyalar', 'Санаттар', 'Categories'); }, get auth() { return L('Qeydiyyat qaydaları', 'Тіркелу ережелері', 'Registration rules'); }, get templates() { return L('Bildiriş şablonları', 'Хабарландыру үлгілері', 'Notification templates'); },
 };
 
 /** Siyahı elementinin adı (menyu, sürətli keçid, sosial şəbəkə, ana səhifə bölməsi). */

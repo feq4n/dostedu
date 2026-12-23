@@ -25,13 +25,11 @@ export function FeaturesTab({ draft, update }: TabProps) {
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel title={L("Funksiyaları aç / bağla", "Функцияларды қосу / өшіру", "Enable / disable features")}>
         {toggle('registration', L("Yeni istifadəçi qeydiyyatı açıq olsun", "Жаңа пайдаланушыны тіркеу ашық болсын", "Allow new user registration"))}
-        {toggle('chatWidget', L("DostEdu AI söhbət düyməsi mövcud olsun", "DostEdu AI чат түймесі көрсетілсін", "Show the DostEdu AI chat button"))}
         {toggle('themeToggle', L("Açıq/tünd tema düyməsi göstərilsin", "Ашық/қараңғы тақырып түймесі көрсетілсін", "Show the light/dark theme toggle"))}
         {toggle('installPrompt', L("Tətbiq kimi quraşdırma təklifi göstərilsin", "Қолданба ретінде орнату ұсынысы көрсетілсін", "Show the install-as-app prompt"))}
         {toggle('topStrip', L("Yuxarıdakı qurum zolağı göstərilsin", "Жоғарғы мекеме жолағы көрсетілсін", "Show the institution strip at the top"))}
         {toggle('stickyHeader', L("Yuxarı menyu səhifə ilə birlikdə sürüşməyib yerində qalsın", "Жоғарғы мәзір айналдырғанда орнында қалсын", "Keep the top navigation fixed while scrolling"))}
         {toggle('footerInstitutionCard', L("Footer-də qurum kartı göstərilsin", "Төменгі бөлікте мекеме картасы көрсетілсін", "Show the institution card in the footer"))}
-        <p className="text-xs text-muted">{L("Söhbət düyməsini hamıya açmaq üçün ayrıca server tənzimləməsi (CHAT_PUBLIC) də lazımdır; burada yalnız bağlaya bilərsiniz.", "Чат түймесін барлығына ашу үшін CHAT_PUBLIC сервер параметрі де қажет; мұнда оны тек өшіруге болады.", "Making the chat button public also requires the CHAT_PUBLIC server setting; this panel can only disable it.")}</p>
       </Panel>
       <Panel title={L("Elan zolağı", "Хабарландыру жолағы", "Announcement banner")} text={L("Bütün ictimai səhifələrin yuxarısında görünən zolaq (məs. texniki iş, qəbul tarixi).", "Барлық ашық беттердің жоғарғы жағында көрінетін жолақ (мысалы, техникалық жұмыс немесе қабылдау күні).", "A banner shown at the top of all public pages, for example for maintenance or admission dates.")}>
         <CheckField label={L("Zolaq aktiv olsun", "Жолақ белсенді болсын", "Enable banner")} checked={f.banner.enabled} onChange={(e) => setBanner({ enabled: e.target.checked })} />

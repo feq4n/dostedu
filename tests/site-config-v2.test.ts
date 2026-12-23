@@ -34,7 +34,7 @@ describe('ana səhifə fonu', () => {
   });
 });
 
-describe('kateqoriya, zəng, qeydiyyat, AI, şablon', () => {
+describe('kateqoriya, zəng, qeydiyyat, şablon', () => {
   it('kateqoriya adı boşdursa standart qalır, naməlum rəng standarta düşür', () => {
     const c = normalizeConfig({ categories: { announcements: { umumi: { label: ' ', tone: 'pink' }, imtahan: { label: 'Sınaq', tone: 'danger' } } } });
     expect(c.categories.announcements.umumi).toEqual({ label: 'Ümumi', tone: 'brand' });
@@ -42,11 +42,6 @@ describe('kateqoriya, zəng, qeydiyyat, AI, şablon', () => {
   });
   it('domenlər təmizlənir', () => {
     expect(normalizeConfig({ auth: { allowedDomains: ['@ADPK.edu.az', 'bad domain', 'adpk.edu.az'] } }).auth.allowedDomains).toEqual(['adpk.edu.az']);
-  });
-  it('AI: nümunə suallar məhdudlaşır, naməlum üslub standarta düşür', () => {
-    const a = normalizeConfig({ ai: { name: 'Köməkçi', samples: ['a', ' ', 'b', 'c', 'd', 'e', 'f', 'g'], tone: 'rude' } }).ai;
-    expect(a.samples).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
-    expect(a.tone).toBe('default');
   });
   it('şablonlar: yalnız tanınan açarlar, naməlum yer tutucu səhv verir', () => {
     const c = normalizeConfig({ templates: { 'reply.title': '{sender} yazdı', 'evil.key': 'x' } });

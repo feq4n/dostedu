@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Markdown } from '@/components/chat/Markdown';
+import { Markdown } from '@/components/Markdown';
 
 describe('Markdown (AI cavabları)', () => {
   it('başlıq, qalın, kursiv, sətirdaxili kod və siyahıları göstərir', () => {
