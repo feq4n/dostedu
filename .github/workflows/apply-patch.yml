@@ -1,0 +1,22 @@
+name: Apply i18n patch
+on:
+  push:
+    branches: [i18n-final]
+    paths: ['*.patch']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp dostedu-i18n-final.patch /tmp/i18n.patch
+          git rm -q dostedu-i18n-final.patch
+          git commit -qm "chore: remove uploaded patch"
+          git am --3way /tmp/i18n.patch
+          git push origin HEAD:i18n-final
