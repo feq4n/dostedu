@@ -3,6 +3,8 @@ import { Button, CheckField, ErrorBanner, SelectField, TextArea, TextField, cx }
 import { cleanAnswers, LIMITS, validateAnswers, type AnswerValue, type Answers, type FormField } from '@/lib/forms';
 import { friendlyError } from '@/utils/errors';
 import { useT } from '@/lib/ui18n';
+import { useLang } from '@/lib/lang';
+import { optionLabels, pick } from '@/lib/formI18n';
 
 interface Props {
   fields: FormField[];
@@ -15,6 +17,7 @@ interface Props {
 /** Form təyinini göstərir, cavabı yoxlayır və `onSubmit`-ə təmizlənmiş cavab verir. Həm doldurma, həm önizləmə üçün. */
 export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) {
   const u = useT();
+  const lang = useLang();
   const uid = useId();
   const [values, setValues] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -39,11 +42,14 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) 
     finally { setBusy(false); }
   };
 
+  // Ekranda tərcümə göstərilir; yoxlama və göndərilən cavab əsas mətnlə qalır
+  const shown = fields.map((f) => ({ ...f, label: pick(f.i18n, lang, 'label', f.label), help: pick(f.i18n, lang, 'help', f.help ?? '') || undefined }));
+  const opts = (f: FormField) => { const names = optionLabels(f.i18n, lang, f.options ?? []); return (f.options ?? []).map((value, i) => ({ value, name: names[i] })); };
   const label = (f: FormField) => (f.required ? `${f.label} *` : f.label);
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-6">
-      {fields.map((f) => {
+      {shown.map((f) => {
         const err = errors[f.id];
         const v = values[f.id];
         switch (f.type) {
@@ -63,7 +69,7 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) 
             return (
               <SelectField key={f.id} label={label(f)} hint={f.help} error={err} value={typeof v === 'string' ? v : ''} onChange={(e) => set(f.id, e.target.value)}>
                 <option value="">{u('form.choose')}</option>
-                {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+                {opts(f).map((o) => <option key={o.value} value={o.value}>{o.name}</option>)}
               </SelectField>
             );
           case 'radio':
@@ -71,9 +77,9 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) 
               <fieldset key={f.id} className="grid gap-2.5">
                 <legend className="mb-1 text-sm font-semibold">{label(f)}</legend>
                 {f.help && <p className="text-xs text-muted">{f.help}</p>}
-                {(f.options ?? []).map((o) => (
-                  <label key={o} className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-                    <input type="radio" name={`${uid}-${f.id}`} className="size-4.5 accent-[var(--brand)]" checked={v === o} onChange={() => set(f.id, o)} />{o}
+                {opts(f).map((o) => (
+                  <label key={o.value} className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+                    <input type="radio" name={`${uid}-${f.id}`} className="size-4.5 accent-[var(--brand)]" checked={v === o.value} onChange={() => set(f.id, o.value)} />{o.name}
                   </label>
                 ))}
                 {err && <p role="alert" className="text-xs font-semibold text-danger">{err}</p>}
@@ -85,9 +91,9 @@ export function FormRenderer({ fields, onSubmit, preview, submitLabel }: Props) 
               <fieldset key={f.id} className="grid gap-2.5">
                 <legend className="mb-1 text-sm font-semibold">{label(f)}</legend>
                 {f.help && <p className="text-xs text-muted">{f.help}</p>}
-                {(f.options ?? []).map((o) => (
-                  <CheckField key={o} label={o} checked={chosen.includes(o)}
-                    onChange={(e) => set(f.id, e.target.checked ? [...chosen, o] : chosen.filter((x) => x !== o))} />
+                {opts(f).map((o) => (
+                  <CheckField key={o.value} label={o.name} checked={chosen.includes(o.value)}
+                    onChange={(e) => set(f.id, e.target.checked ? [...chosen, o.value] : chosen.filter((x) => x !== o.value))} />
                 ))}
                 {err && <p role="alert" className="text-xs font-semibold text-danger">{err}</p>}
               </fieldset>
