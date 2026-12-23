@@ -23,7 +23,8 @@ describe('PreviewBar', () => {
     expect(fetchPreviewConfig).toHaveBeenCalledWith(ID);
     expect(getSiteConfig().texts['home.hero.login']).toBe('Önizləmə girişi');
     expect(window.location.search).toBe('?x=1');
-    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    // noindex teqi ayrıca effect-də əlavə olunur: mətn görünəndə hələ yazılmaya bilər
+    await vi.waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow'));
   });
 
   it('“Bağla” önizləməni söndürür və sessiyadan silir', async () => {
