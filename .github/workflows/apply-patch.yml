@@ -1,0 +1,22 @@
+name: Apply patch
+on:
+  push:
+    branches: [remove-ai]
+    paths: ['*.patch', '.github/workflows/apply-patch.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp remove-ai.patch /tmp/p.patch
+          git rm -q remove-ai.patch
+          git commit -qm "chore: remove uploaded patch"
+          git am --3way /tmp/p.patch
+          git push origin HEAD:remove-ai
