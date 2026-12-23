@@ -11,6 +11,8 @@ import { formatDateTime } from '@/utils/format';
 import { isClosed, type AnswerValue } from '@/lib/forms';
 import { formsApi } from '@/services/forms';
 import { useT } from '@/lib/ui18n';
+import { useLang } from '@/lib/lang';
+import { pick } from '@/lib/formI18n';
 
 /**
  * /f/:slug — paylaşım linki. Giriş tələb ETMİR: giriş etməyən istifadəçi (qonaq) formu birbaşa doldurur (backend anonim cavabı dəstəkləyir).
@@ -20,6 +22,7 @@ import { useT } from '@/lib/ui18n';
  */
 export default function FormEntry() {
   const u = useT();
+  const lang = useLang();
   useSeo(u('formEntry.seo'), undefined, { noindex: true });
   const { slug = '' } = useParams();
   const { user, role, loading: authLoading } = useAuth();
@@ -67,8 +70,8 @@ export default function FormEntry() {
       {isAdmin && (
         <div role="note" className="mb-6 flex items-center gap-2 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-muted"><Eye className="size-4 shrink-0" aria-hidden />{u('formEntry.preview')}</div>
       )}
-      <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{form.title}</h1>
-      {form.description && <p className="mt-3 whitespace-pre-line text-muted">{form.description}</p>}
+      <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{pick(form.i18n, lang, 'title', form.title)}</h1>
+      {form.description && <p className="mt-3 whitespace-pre-line text-muted">{pick(form.i18n, lang, 'description', form.description)}</p>}
       {form.closesAt && <p className="mt-3 text-sm text-muted">{u('proj.deadline', { d: formatDateTime(form.closesAt) })}</p>}
       <div className="mt-8"><FormRenderer fields={form.fields} onSubmit={submit} preview={isAdmin} /></div>
     </Card>,

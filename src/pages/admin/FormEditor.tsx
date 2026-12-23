@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Copy, Eye, Plus, Save, Download, Trash2 } from 'lucide-react';
 import { Button, ButtonLink, Card, CheckField, EmptyState, ErrorBanner, ErrorState, ListSkeleton, Modal, PageHeader, SelectField, TextArea, TextField } from '@/components/ui';
 import { FormRenderer } from '@/components/forms/FormRenderer';
+import { Translations } from '@/components/forms/Translations';
 import { useToast } from '@/components/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
@@ -41,6 +42,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
   const [status, setStatus] = useState<FormStatus>(initial?.status ?? 'draft');
   const [closesAt, setClosesAt] = useState(toLocalInput(initial?.closesAt));
   const [fields, setFields] = useState<FormField[]>(initial?.fields ?? []);
+  const [i18n, setI18n] = useState(initial?.i18n ?? {});
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [preview, setPreview] = useState(false);
@@ -70,7 +72,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
     if (problem) { setErr(problem); return; }
     setSaving(true);
     try {
-      const input = { title, description, status, closesAt: closesAt || null, fields };
+      const input = { title, description, status, closesAt: closesAt || null, fields, i18n };
       if (saved) {
         const rec = await formsApi.update(saved.id, input);
         setSaved({ ...rec, responseCount: saved.responseCount });
@@ -105,6 +107,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
           <h2 className="text-lg font-bold">{L("Əsas məlumat", "Негізгі ақпарат", "Basic information")}</h2>
           <TextField label={L("Başlıq", "Тақырып", "Title")} value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} />
           <TextArea label={L("Təsvir (istəyə görə)", "Сипаттама (міндетті емес)", "Description (optional)")} rows={3} value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} />
+          <Translations value={i18n} sources={{ title, description }} onChange={setI18n} />
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField label={L("Status", "Күйі", "Status")} value={status} onChange={(e) => setStatus(e.target.value as FormStatus)}>
               {(Object.keys(statusLabels) as FormStatus[]).map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}
@@ -134,6 +137,7 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
                 <TextField label={L("İzah (istəyə görə)", "Түсіндірме (міндетті емес)", "Help text (optional)")} value={f.help ?? ''} maxLength={500} onChange={(e) => patchField(i, { help: e.target.value })} />
               </div>
               {isChoice(f.type) && <OptionsEditor value={f.options ?? []} onChange={(options) => patchField(i, { options })} />}
+              <Translations value={f.i18n} sources={{ label: f.label, help: f.help ?? '', options: isChoice(f.type) ? (f.options ?? []).join('\n') : '' }} onChange={(v) => patchField(i, { i18n: v })} />
               <CheckField label={L("Məcburi sual", "Міндетті сұрақ", "Required question")} checked={f.required} onChange={(e) => patchField(i, { required: e.target.checked })} />
             </div>
           ))}
