@@ -6,7 +6,7 @@ configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => cleanup());
 
-// Node mühitində işləyən testlər (məs. api/chat.ts) üçün brauzer təqlidləri yalnız window varsa qurulur
+// Node mühitində işləyən testlər (məs. api/notify.ts) üçün brauzer təqlidləri yalnız window varsa qurulur
 const hasWindow = typeof window !== 'undefined';
 
 if (hasWindow && !window.matchMedia) {

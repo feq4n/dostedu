@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useAsync } from '@/hooks/useAsync';
 import { useSeo } from '@/hooks/useSeo';
-import { Markdown } from '@/components/chat/Markdown';
+import { Markdown } from '@/components/Markdown';
 import { ButtonLink, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { getCustomPageBySlug } from '@/services/customPages';
 import { useT } from '@/lib/ui18n';

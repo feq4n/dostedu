@@ -10,7 +10,6 @@ import { createPreviewLink, removeSiteAssetByUrl, restoreConfigVersion, saveSite
 import { formatDateTime } from '@/utils/format';
 import { friendlyError } from '@/utils/errors';
 import { AdvancedTab } from './appearance/AdvancedTab';
-import { AiTab } from './appearance/AiTab';
 import { AuthTab } from './appearance/AuthTab';
 import { ContentTab } from './appearance/ContentTab';
 import { HistoryTab } from './appearance/HistoryTab';
@@ -27,7 +26,7 @@ import { TextsTab } from './appearance/TextsTab';
 const getTabs = () => [
   { id: 'colors', label: L('Rənglər', 'Түстер', 'Colors') }, { id: 'look', label: L('Şrift və forma', 'Қаріп пен пішін', 'Typography & shape') }, { id: 'texts', label: L('Mətnlər', 'Мәтіндер', 'Texts') }, { id: 'nav', label: L('Menyu', 'Мәзір', 'Menu') },
   { id: 'home', label: L('Ana səhifə', 'Басты бет', 'Home page') }, { id: 'features', label: L('Funksiyalar', 'Мүмкіндіктер', 'Features') }, { id: 'brand', label: L('Brend', 'Бренд', 'Brand') },
-  { id: 'seo', label: 'SEO' }, { id: 'content', label: L('Kateqoriya və zəng', 'Санаттар мен қоңырау', 'Categories & call') }, { id: 'auth', label: L('Qeydiyyat', 'Тіркелу', 'Registration') }, { id: 'notify', label: L('Bildirişlər', 'Хабарландырулар', 'Notifications') }, { id: 'ai', label: 'DostEdu AI' },
+  { id: 'seo', label: 'SEO' }, { id: 'content', label: L('Kateqoriya və zəng', 'Санаттар мен қоңырау', 'Categories & call') }, { id: 'auth', label: L('Qeydiyyat', 'Тіркелу', 'Registration') }, { id: 'notify', label: L('Bildirişlər', 'Хабарландырулар', 'Notifications') },
   { id: 'advanced', label: L('CSS və ehtiyat', 'CSS және сақтық көшірме', 'CSS & backup') }, { id: 'history', label: L('Tarixçə', 'Тарих', 'History') },
 ] as const;
 type TabId = ReturnType<typeof getTabs>[number]['id'];
@@ -137,7 +136,6 @@ export default function AdminAppearance() {
         {tab === 'content' && <ContentTab {...tabProps} />}
         {tab === 'auth' && <AuthTab {...tabProps} />}
         {tab === 'notify' && <NotifyTab {...tabProps} />}
-        {tab === 'ai' && <AiTab {...tabProps} />}
         {tab === 'advanced' && <AdvancedTab {...tabProps} setDraftAll={setDraftAll} />}
         {tab === 'history' && <HistoryTab dirty={dirty} restore={restore} />}
       </div>

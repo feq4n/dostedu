@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { AuthProvider } from '@/context/AuthContext';
@@ -11,15 +10,12 @@ import { useFeatures } from '@/services/siteConfig';
 import { useLang } from '@/lib/lang';
 import AppRoutes from '@/routes/AppRoutes';
 
-// DostEdu AI çatı ayrıca (lazy) yüklənir: ilk səhifə yükünə təsir etmir
-const ChatWidget = lazy(() => import('@/components/chat/ChatWidget'));
 
 /** Admin panelindən söndürülə bilən qlobal elementlər (söhbət çatı, quraşdırma təklifi). */
 function GlobalWidgets() {
   const f = useFeatures();
   return (
     <>
-      {f.chatWidget && <Suspense fallback={null}><ChatWidget /></Suspense>}
       {f.installPrompt && <InstallPrompt />}
     </>
   );

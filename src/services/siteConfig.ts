@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isConfigured, supabase } from '@/lib/supabase';
-import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_AI_GREETING, DEFAULT_AI_NAME, DEFAULT_AI_SAMPLES, DEFAULT_CONFIG, DEFAULT_NAV, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type NavItem, type SiteConfig } from '@/lib/siteConfig';
+import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_CONFIG, DEFAULT_NAV, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type NavItem, type SiteConfig } from '@/lib/siteConfig';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import type { AnnouncementCategory, EventCategory } from '@/types';
 import { BOOT_KEY, bootPayload } from '@/lib/themeCss';
@@ -251,12 +251,6 @@ export function useCategoryMaps() {
       eventTone: (k: EventCategory): CatTone => c.events[k]?.tone ?? 'neutral',
     };
   }, [c]);
-}
-
-/** DostEdu AI: admin dəyəri varsa o, yoxsa standart. */
-export function useAiConfig() {
-  const a = useSiteConfig().ai;
-  return { name: a.name || DEFAULT_AI_NAME, greeting: a.greeting || DEFAULT_AI_GREETING, samples: a.samples.length ? a.samples : DEFAULT_AI_SAMPLES, tone: a.tone };
 }
 
 /** Qeydiyyat qaydaları: admin domen siyahısı boşdursa env (VITE_ALLOWED_EMAIL_DOMAINS) qüvvədədir. */

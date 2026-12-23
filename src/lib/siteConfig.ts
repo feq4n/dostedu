@@ -221,7 +221,6 @@ export const DEFAULT_MAINTENANCE: MaintenanceConfig = {
 };
 export interface FeaturesConfig {
   registration: boolean;
-  chatWidget: boolean;
   themeToggle: boolean;
   installPrompt: boolean;
   topStrip: boolean;
@@ -234,7 +233,7 @@ export interface FeaturesConfig {
   maintenance: MaintenanceConfig;
 }
 export const DEFAULT_FEATURES: FeaturesConfig = {
-  registration: true, chatWidget: true, themeToggle: true, installPrompt: true, topStrip: true, stickyHeader: true, footerInstitutionCard: true,
+  registration: true, themeToggle: true, installPrompt: true, topStrip: true, stickyHeader: true, footerInstitutionCard: true,
   banner: { enabled: false, text: '', url: '', tone: 'brand', startsAt: '', endsAt: '' },
   bannerQueue: [],
   maintenance: DEFAULT_MAINTENANCE,
@@ -325,21 +324,6 @@ export interface AuthConfig {
 export const DEFAULT_AUTH: AuthConfig = { allowedDomains: [] };
 export const DOMAIN_RE = /^(?=.{3,100}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-/* ------------------------------ DostEdu AI ------------------------------ */
-
-export type AiTone = 'default' | 'formal' | 'friendly' | 'brief';
-export const AI_TONE_OPTIONS: { value: AiTone; label: string }[] = [
-  { value: 'default', get label() { return L('Standart', 'Стандартты', 'Standard'); } }, { value: 'formal', get label() { return L('Rəsmi', 'Ресми', 'Formal'); } }, { value: 'friendly', get label() { return L('Səmimi', 'Достық', 'Friendly'); } }, { value: 'brief', get label() { return L('Qısa və konkret', 'Қысқа әрі нақты', 'Short and direct'); } },
-];
-export interface AiConfig { name: string; greeting: string; samples: string[]; tone: AiTone }
-export const DEFAULT_AI_NAME = 'DostEdu AI';
-export const DEFAULT_AI_GREETING = 'Salam! Mən DostEdu AI-yam, tədris köməkçisi. Mövzuları izah edə, imtahana hazırlığa kömək edə və saytdakı materiallardan mənbə göstərə bilərəm. AI səhv edə bilər, vacib məlumatı yoxlayın.';
-export const DEFAULT_AI_SAMPLES: string[] = [
-  'DostEdu nədir?', 'Platformada hansı bölmələr var?', 'Bu mövzunu sadə dildə izah et.', 'İmtahana hazırlaşmaq üçün mənə suallar hazırla.',
-];
-/** Boş sahə = standart. samples boşdursa standart sualları göstərmək üçün `[]` saxlanılır. */
-export const DEFAULT_AI: AiConfig = { name: '', greeting: '', samples: [], tone: 'default' };
-
 /* ------------------------------ Bildiriş şablonları ------------------------------ */
 
 export interface TemplateDef { key: string; group: string; label: string; default: string; vars: string[] }
@@ -381,23 +365,22 @@ export interface SiteConfig {
   seo: SeoConfig;
   categories: CategoriesConfig;
   auth: AuthConfig;
-  ai: AiConfig;
   templates: Record<string, string>;
   /** Xüsusi CSS (yalnız admin; CSSOM ilə tətbiq olunur, CSP-yə uyğundur). */
   css: string;
 }
 export const DEFAULT_CONFIG: SiteConfig = {
   theme: DEFAULT_THEME, texts: {}, nav: DEFAULT_NAV, home: DEFAULT_HOME, features: DEFAULT_FEATURES, branding: DEFAULT_BRANDING, css: '',
-  seo: DEFAULT_SEO, categories: DEFAULT_CATEGORIES, auth: DEFAULT_AUTH, ai: DEFAULT_AI, templates: {},
+  seo: DEFAULT_SEO, categories: DEFAULT_CATEGORIES, auth: DEFAULT_AUTH, templates: {},
 };
 
-export type ConfigKey = 'theme' | 'texts' | 'nav' | 'home' | 'features' | 'branding' | 'custom_css' | 'seo' | 'categories' | 'auth' | 'ai' | 'templates';
-export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'features', 'branding', 'custom_css', 'seo', 'categories', 'auth', 'ai', 'templates'];
+export type ConfigKey = 'theme' | 'texts' | 'nav' | 'home' | 'features' | 'branding' | 'custom_css' | 'seo' | 'categories' | 'auth' | 'templates';
+export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'features', 'branding', 'custom_css', 'seo', 'categories', 'auth', 'templates'];
 
 /** Bölmələrin admin panelindəki adları (tarixçədə “nə dəyişib” göstərmək üçün). */
 export const CONFIG_KEY_LABELS: Record<ConfigKey, string> = {
   get theme() { return L('Rənglər və şrift', 'Түстер мен қаріп', 'Colors and font'); }, get texts() { return L('Mətnlər', 'Мәтіндер', 'Texts'); }, get nav() { return L('Menyu', 'Мәзір', 'Menu'); }, get home() { return L('Ana səhifə', 'Басты бет', 'Home page'); }, get features() { return L('Funksiyalar', 'Функциялар', 'Features'); }, get branding() { return L('Brend', 'Бренд', 'Brand'); }, get custom_css() { return L('Xüsusi CSS', 'Арнайы CSS', 'Custom CSS'); },
-  seo: 'SEO', get categories() { return L('Kateqoriyalar', 'Санаттар', 'Categories'); }, get auth() { return L('Qeydiyyat qaydaları', 'Тіркелу ережелері', 'Registration rules'); }, ai: 'DostEdu AI', get templates() { return L('Bildiriş şablonları', 'Хабарландыру үлгілері', 'Notification templates'); },
+  seo: 'SEO', get categories() { return L('Kateqoriyalar', 'Санаттар', 'Categories'); }, get auth() { return L('Qeydiyyat qaydaları', 'Тіркелу ережелері', 'Registration rules'); }, get templates() { return L('Bildiriş şablonları', 'Хабарландыру үлгілері', 'Notification templates'); },
 };
 
 /* ------------------------------ Yoxlama köməkçiləri ------------------------------ */
@@ -558,7 +541,7 @@ function normFeatures(v: unknown): FeaturesConfig {
   if (!isObj(v)) return d;
   const m = isObj(v.maintenance) ? v.maintenance : {};
   return {
-    registration: bool(v.registration, d.registration), chatWidget: bool(v.chatWidget, d.chatWidget), themeToggle: bool(v.themeToggle, d.themeToggle),
+    registration: bool(v.registration, d.registration), themeToggle: bool(v.themeToggle, d.themeToggle),
     installPrompt: bool(v.installPrompt, d.installPrompt), topStrip: bool(v.topStrip, d.topStrip), stickyHeader: bool(v.stickyHeader, d.stickyHeader),
     footerInstitutionCard: bool(v.footerInstitutionCard, d.footerInstitutionCard),
     banner: normBanner(v.banner),
@@ -628,12 +611,6 @@ function normAuth(v: unknown): AuthConfig {
   return { allowedDomains: clean };
 }
 
-function normAi(v: unknown): AiConfig {
-  if (!isObj(v)) return DEFAULT_AI;
-  const samples = (Array.isArray(v.samples) ? v.samples : []).filter((x): x is string => typeof x === 'string').map((x) => x.trim().slice(0, 120)).filter(Boolean).slice(0, 6);
-  return { name: str(v.name, 40), greeting: str(v.greeting, 600), samples, tone: oneOf(v.tone, ['default', 'formal', 'friendly', 'brief'] as const, 'default') };
-}
-
 function normTemplates(v: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (!isObj(v)) return out;
@@ -652,7 +629,7 @@ export function normalizeConfig(raw: Partial<Record<ConfigKey, unknown>> | null 
   return {
     theme: normTheme(r.theme), texts: normTexts(r.texts), nav: normNav(r.nav), home: normHome(r.home),
     features: normFeatures(r.features), branding: normBranding(r.branding),
-    seo: normSeo(r.seo), categories: normCategories(r.categories), auth: normAuth(r.auth), ai: normAi(r.ai), templates: normTemplates(r.templates),
+    seo: normSeo(r.seo), categories: normCategories(r.categories), auth: normAuth(r.auth), templates: normTemplates(r.templates),
     css: sanitizeCss(typeof cssRaw === 'string' ? cssRaw : ''),
   };
 }
@@ -662,7 +639,7 @@ export function configToRows(c: SiteConfig): Record<ConfigKey, Record<string, un
   return {
     theme: { ...c.theme }, texts: { ...c.texts }, nav: { items: c.nav }, home: { ...c.home },
     features: { ...c.features }, branding: { ...c.branding }, custom_css: { css: c.css },
-    seo: { ...c.seo }, categories: { ...c.categories }, auth: { ...c.auth }, ai: { ...c.ai }, templates: { ...c.templates },
+    seo: { ...c.seo }, categories: { ...c.categories }, auth: { ...c.auth }, templates: { ...c.templates },
   };
 }
 

@@ -15,7 +15,7 @@
  *   * İstifadəçi seçimi (notification_prefs: push_on / email_on) nəzərə alınır.
  *   * Ölmüş push abunəlikləri (404/410) avtomatik silinir.
  *
- * Bu fayl bilərəkdən özünə yetərlidir (nisbi import yoxdur), api/chat.ts kimi.
+ * Bu fayl bilərəkdən özünə yetərlidir (nisbi import yoxdur).
  */
 import { timingSafeEqual } from 'node:crypto';
 import webpush from 'web-push';
