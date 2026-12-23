@@ -3,6 +3,7 @@ import {
   cleanField, isChoice,
   type AnswerValue, type FieldType, type FormField, type FormStatus, type ResponseRow,
 } from '@/lib/forms';
+import { cleanI18n, type FormI18n } from '@/lib/formI18n';
 import { expectRows, iso, isUuid, need, unwrap } from './db';
 
 /** Formlar Supabase-də saxlanılır (public.forms / form_responses / form_submissions) və RLS ilə qorunur. Ayrıca xidmət yoxdur. */
@@ -15,6 +16,7 @@ export interface FormRecord {
   status: FormStatus;
   closesAt?: string;
   fields: FormField[];
+  i18n?: FormI18n;
   createdAt: string;
   /** Yalnız admin siyahısında doldurulur */
   responseCount?: number;
@@ -26,6 +28,7 @@ export interface FormInput {
   status: FormStatus;
   closesAt?: string | null;
   fields: FormField[];
+  i18n?: FormI18n;
 }
 
 /** Tələbənin öz göndərdiyi cavab (READ-ONLY). Mənbə: RPC `my_form_responses` — yalnız çağıranın cavabları. */
@@ -40,7 +43,7 @@ export interface MyResponse {
   submittedAt: string;
 }
 
-const BASE = 'id,slug,title,description,status,closes_at,fields,created_at';
+const BASE = 'id,slug,title,description,status,closes_at,fields,i18n,created_at';
 const WITH_COUNT = `${BASE},form_responses(count)`;
 
 const TYPES: FieldType[] = ['text', 'textarea', 'number', 'email', 'date', 'radio', 'select', 'checkbox', 'scale'];
@@ -58,6 +61,7 @@ export function parseFields(raw: unknown): FormField[] {
       id: r.id, type, label: r.label, required: r.required === true,
       ...(typeof r.help === 'string' && r.help ? { help: r.help } : {}),
       ...(isChoice(type) ? { options: strs(r.options) } : {}),
+      ...(r.i18n ? { i18n: cleanI18n(r.i18n) } : {}),
     });
   }
   return out;
@@ -73,6 +77,7 @@ export function rowToForm(row: Record<string, unknown>): FormRecord {
     status: (['draft', 'published', 'closed'].includes(String(row.status)) ? row.status : 'draft') as FormStatus,
     ...(typeof row.closes_at === 'string' && row.closes_at ? { closesAt: iso(row.closes_at) } : {}),
     fields: parseFields(row.fields),
+    ...(row.i18n ? { i18n: cleanI18n(row.i18n) } : {}),
     createdAt: iso(row.created_at),
     ...(Array.isArray(rc) ? { responseCount: Number(rc[0]?.count ?? 0) } : {}),
   };
@@ -84,7 +89,11 @@ export function toFormRow(i: FormInput): Record<string, unknown> {
     description: i.description.trim(),
     status: i.status,
     closes_at: i.closesAt ? new Date(i.closesAt).toISOString() : null,
-    fields: i.fields.map(cleanField),
+    fields: i.fields.map((f) => {
+      const i18n = cleanI18n(f.i18n);
+      return { ...cleanField(f), ...(Object.keys(i18n).length ? { i18n } : {}) };
+    }),
+    ...(i.i18n ? { i18n: cleanI18n(i.i18n) } : {}),
   };
 }
 
