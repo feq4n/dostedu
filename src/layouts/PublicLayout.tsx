@@ -25,7 +25,7 @@ export default function PublicLayout() {
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    cx('whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold transition xl:px-2', isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink hover:bg-surface-2');
+    cx('whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink hover:bg-surface-2');
 
   /** Daxili keçid NavLink, https:// keçid isə yeni pəncərədə açılan adi link kimi göstərilir. */
   const renderLink = (l: (typeof links)[number], cls: (a: { isActive: boolean }) => string) => (isExternalUrl(l.to)
@@ -44,9 +44,6 @@ export default function PublicLayout() {
       <header className={cx('top-0 z-40 border-b border-line bg-bg/90 backdrop-blur', features.stickyHeader ? 'sticky' : 'relative')}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <div className="min-w-0 shrink"><Logo logoClass="size-9 sm:size-10" textClass="text-lg sm:text-xl" /></div>
-          <nav aria-label={t('layout.nav')} className="no-scrollbar hidden min-w-0 items-center gap-0.5 overflow-x-auto p-1 xl:flex">
-            {links.map((l) => renderLink(l, linkCls))}
-          </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LangSwitch />
             <ThemeToggle />
@@ -60,6 +57,10 @@ export default function PublicLayout() {
             </button>
           </div>
         </div>
+        {/* Kompüterdə menyu ayrıca sətirdədir: uzun tərcümələr loqo və düymələrlə yer üstündə yarışmır, sığmasa alta keçir. */}
+        <nav aria-label={t('layout.nav')} className="mx-auto hidden max-w-7xl flex-wrap items-center justify-center gap-1 px-6 pb-2 xl:flex">
+          {links.map((l) => renderLink(l, linkCls))}
+        </nav>
         <AnimatePresence>
           {open && (
             <m.nav id="mobile-nav" aria-label={t('layout.mobileNav')} className="overflow-hidden border-t border-line bg-bg xl:hidden"
