@@ -20,8 +20,8 @@ const userColumns = (selfId: string | undefined, ask: (v: { u: UserProfile; role
   { key: 'college', header: L('Kollec', 'Колледж', 'College'), cell: (u) => (u.college ? colleges[u.college] : '—') },
   {
     key: 'role', header: L('Rol', 'Рөл', 'Role'),
-    cell: (u) => (u.isSuperAdmin ? <Badge tone="brand"><ShieldCheck className="size-3" aria-hidden />Developer{u.uid === selfId ? ' (siz)' : ''}</Badge> : u.uid === selfId ? <Badge tone="brand">{roleLabels[u.role]} (siz)</Badge> : (
-      <Select aria-label={`${u.firstName} ${u.lastName} üçün rol`} value={u.role} onChange={(e) => ask({ u, role: e.target.value as Role })}
+    cell: (u) => (u.isSuperAdmin ? <Badge tone="brand"><ShieldCheck className="size-3" aria-hidden />Developer{u.uid === selfId ? L(' (siz)', ' (сіз)', ' (you)') : ''}</Badge> : u.uid === selfId ? <Badge tone="brand">{roleLabels[u.role]}{L(' (siz)', ' (сіз)', ' (you)')}</Badge> : (
+      <Select aria-label={L(`${u.firstName} ${u.lastName} üçün rol`, `${u.firstName} ${u.lastName} рөлі`, `Role for ${u.firstName} ${u.lastName}`)} value={u.role} onChange={(e) => ask({ u, role: e.target.value as Role })}
         wrapperClassName="inline-block" className="h-9 min-w-32 rounded-lg border border-line bg-surface px-3 text-sm [@media(pointer:coarse)]:h-11">
         {Object.entries(roleLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </Select>)),
@@ -66,7 +66,7 @@ export function AdminUsers() {
         </div>
       )}
       <ConfirmDialog open={!!pending} title={L("Rol dəyişdirilsin?", "Рөл өзгертілсін бе?", "Change role?")} confirmLabel={L("Dəyiş", "Өзгерту", "Change")} loading={busy} onConfirm={apply} onClose={() => setPending(null)}
-        text={pending ? `${pending.u.firstName} ${pending.u.lastName} üçün rol “${roleLabels[pending.u.role]}” əvəzinə “${roleLabels[pending.role]}” olacaq.` : ''} />
+        text={pending ? L(`${pending.u.firstName} ${pending.u.lastName} üçün rol “${roleLabels[pending.u.role]}” əvəzinə “${roleLabels[pending.role]}” olacaq.`, `${pending.u.firstName} ${pending.u.lastName} рөлі “${roleLabels[pending.u.role]}” орнына “${roleLabels[pending.role]}” болады.`, `The role of ${pending.u.firstName} ${pending.u.lastName} will change from “${roleLabels[pending.u.role]}” to “${roleLabels[pending.role]}”.`) : ''} />
     </>
   );
 }

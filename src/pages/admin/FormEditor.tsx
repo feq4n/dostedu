@@ -119,11 +119,11 @@ function EditorForm({ initial }: { initial: FormRecord | null }) {
           {fields.map((f, i) => (
             <div key={f.id} className="grid gap-3 rounded-xl border border-line p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-muted">Sual {i + 1}</span>
+                <span className="text-sm font-bold text-muted">{L(`Sual ${i + 1}`, `${i + 1}-сұрақ`, `Question ${i + 1}`)}</span>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} yuxarı`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-4" aria-hidden /></Button>
-                  <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} aşağı`} disabled={i === fields.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-4" aria-hidden /></Button>
-                  <Button variant="ghost" size="sm" aria-label={`Sual ${i + 1} sil`} onClick={() => removeField(i)}><Trash2 className="size-4" aria-hidden /></Button>
+                  <Button variant="ghost" size="sm" aria-label={L(`Sual ${i + 1} yuxarı`, `${i + 1}-сұрақты жоғары жылжыту`, `Move question ${i + 1} up`)} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-4" aria-hidden /></Button>
+                  <Button variant="ghost" size="sm" aria-label={L(`Sual ${i + 1} aşağı`, `${i + 1}-сұрақты төмен жылжыту`, `Move question ${i + 1} down`)} disabled={i === fields.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-4" aria-hidden /></Button>
+                  <Button variant="ghost" size="sm" aria-label={L(`Sual ${i + 1} sil`, `${i + 1}-сұрақты жою`, `Delete question ${i + 1}`)} onClick={() => removeField(i)}><Trash2 className="size-4" aria-hidden /></Button>
                 </div>
               </div>
               <TextField label={L("Sual mətni", "Сұрақ мәтіні", "Question text")} value={f.label} maxLength={200} onChange={(e) => patchField(i, { label: e.target.value })} />
