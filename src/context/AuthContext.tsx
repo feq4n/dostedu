@@ -6,6 +6,7 @@ import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import { getSavedConfig } from '@/services/siteConfig';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
 import { demoProfile, demoUser, isDemoCredentials, readDemoSession, writeDemoSession } from '@/lib/demoAuth';
+import { getLang, useLang, LANG_STORAGE_KEY } from '@/lib/lang';
 import type { AuthUser, Role, UserProfile } from '@/types';
 
 export interface RegisterInput {
@@ -48,6 +49,14 @@ export function useAuth(): AuthState {
 
 const toAuthUser = (u: User | null | undefined): AuthUser | null => (u ? { uid: u.id, email: u.email ?? null } : null);
 const origin = () => (typeof window !== 'undefined' ? window.location.origin : '');
+
+const hasChosenLang = () => {
+  try {
+    return localStorage.getItem(LANG_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Test girişi (yalnız Supabase qoşulmayanda): səhifə yenilənəndə sessiya brauzerdə qalır.
@@ -95,6 +104,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [uid]);
 
+  const lang = useLang();
+  useEffect(() => {
+    if (!isConfigured || !uid || !hasChosenLang()) return;
+    Promise.resolve()
+      .then(() => supabase.auth.getSession())
+      .then(({ data }) => {
+        const current = data.session?.user;
+        if (!current || current.id !== uid || current.user_metadata?.lang === lang) return undefined;
+        return supabase.auth.updateUser({ data: { lang } });
+      })
+      .catch(() => undefined);
+  }, [uid, lang]);
+
   const value = useMemo<AuthState>(() => ({
     user,
     profile,
@@ -116,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const domains = rules.allowedDomains.length ? rules.allowedDomains : ALLOWED_EMAIL_DOMAINS;
       if (!['az', 'kz'].includes(input.college)) throw Object.assign(new Error('invalid-college'), { code: 'invalid-college' });
       if (!isEmailDomainAllowed(input.email, domains)) throw Object.assign(new Error('email-domain-not-allowed'), { code: 'email-domain-not-allowed' });
+      const chosen = getLang();
       // Profil sətri verilənlər bazasındakı tətik ilə yaranır; rol yalnız student/teacher/staff ola bilər (server tətiyi yoxlayır; koordinator və admin rolunu yalnız admin verir).
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
@@ -129,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             college: input.college,
             role: input.role,
             interests: input.interests,
+            ...(chosen !== 'az' ? { lang: chosen } : {}),
           },
         },
       });
