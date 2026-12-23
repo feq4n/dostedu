@@ -26,6 +26,7 @@ export function CollegeFields({ value, errors, disabled, hideRole, onChange }: {
   const toggle = (code: string) => onChange({ ...value, interests: joinInterests(codes.includes(code) ? codes.filter((c) => c !== code) : [...codes, code], other) });
   return (
     <>
+      <p className="text-sm text-muted">{L('Ad və soyadınızı latın hərfləri ilə yazın.', 'Аты-жөніңізді латын әріптерімен жазыңыз.', 'Write your first and last name in Latin letters.')}</p>
       <SelectField label={t('college.label')} value={value.college} disabled={disabled} error={errors?.college} onChange={(e) => onChange({ ...value, college: e.target.value })}>
         <option value="">{t('college.choose')}</option>
         {Object.entries(colleges).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
