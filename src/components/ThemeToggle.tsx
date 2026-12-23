@@ -1,16 +1,18 @@
+import { L, useLang } from '@/lib/lang';
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { useTheme, type ThemePreference } from '@/context/ThemeContext';
 import { cx } from '@/components/ui';
 import { useFeatures } from '@/services/siteConfig';
 
 const options: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
-  { value: 'light', label: 'Açıq', icon: Sun },
-  { value: 'dark', label: 'Tünd', icon: Moon },
-  { value: 'system', label: 'Sistem', icon: Monitor },
+  { value: 'light', get label() { return L('Açıq', 'Ашық', 'Light'); }, icon: Sun },
+  { value: 'dark', get label() { return L('Tünd', 'Қараңғы', 'Dark'); }, icon: Moon },
+  { value: 'system', get label() { return L('Sistem', 'Жүйелік', 'System'); }, icon: Monitor },
 ];
 
 /** Light / Dark / System seçimi. Dar ekranda tək düymə (ardıcıl keçid), geniş ekranda üç düymə. Seçim brauzerdə saxlanılır. */
 export function ThemeToggle({ className }: { className?: string }) {
+  useLang();
   const { preference, setPreference } = useTheme();
   const { themeToggle } = useFeatures();
   const idx = Math.max(0, options.findIndex((o) => o.value === preference));
@@ -20,11 +22,11 @@ export function ThemeToggle({ className }: { className?: string }) {
   if (!themeToggle) return null;
   return (
     <>
-      <button type="button" onClick={() => setPreference(next.value)} aria-label={`Tema: ${current.label}. Dəyişmək üçün basın: ${next.label}`} title={`Tema: ${current.label}`}
+      <button type="button" onClick={() => setPreference(next.value)} aria-label={L(`Tema: ${current.label}. Dəyişmək üçün basın: ${next.label}`, `Тақырып: ${current.label}. Өзгерту үшін басыңыз: ${next.label}`, `Theme: ${current.label}. Click to switch to: ${next.label}`)} title={L(`Tema: ${current.label}`, `Тақырып: ${current.label}`, `Theme: ${current.label}`)}
         className={cx('grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface text-brand transition hover:bg-surface-2 active:scale-95 sm:hidden', className)}>
         <CurrentIcon className="size-5" aria-hidden />
       </button>
-      <div role="radiogroup" aria-label="Tema" className={cx('hidden h-11 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:inline-flex', className)}>
+      <div role="radiogroup" aria-label={L('Tema', 'Тақырып', 'Theme')} className={cx('hidden h-11 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:inline-flex', className)}>
         {options.map(({ value, label, icon: Icon }) => {
           const on = preference === value;
           return (

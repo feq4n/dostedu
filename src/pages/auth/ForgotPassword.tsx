@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { captchaRequiredMessage, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useText } from '@/services/siteConfig';
 import { AuthLayout } from './AuthLayout';
 import { RecoveryCodeStep } from './RecoveryCodeStep';
@@ -22,7 +22,7 @@ export default function ForgotPassword() {
 
   const onSubmit = handleSubmit(async (v) => {
     setError('');
-    if (cap.missing) { setError(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (cap.missing) { setError(captchaRequiredMessage()); return; }
     try {
       await resetPassword(v.email, cap.token ?? undefined);
       setSentTo(v.email.trim());

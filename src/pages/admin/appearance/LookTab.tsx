@@ -7,6 +7,7 @@ const fontOptions = Object.entries(FONTS).map(([k, f]) => <option key={k} value=
 
 export function LookTab({ draft, update }: TabProps) {
   useLang();
+  useLang();
   const t = draft.theme;
   const set = (patch: Partial<ThemeConfig>) => update((d) => ({ ...d, theme: { ...d.theme, ...patch } }));
   return (
@@ -33,7 +34,7 @@ export function LookTab({ draft, update }: TabProps) {
           {SHADOW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </SelectField>
         <div className="grid gap-1.5">
-          <label htmlFor="container-w" className="text-sm font-semibold">Geniş səhifələrin eni: {t.containerWidth}px</label>
+          <label htmlFor="container-w" className="text-sm font-semibold">{L(`Geniş səhifələrin eni: ${t.containerWidth}px`, `Кең беттердің ені: ${t.containerWidth}px`, `Wide page width: ${t.containerWidth}px`)}</label>
           <input id="container-w" type="range" min={960} max={1920} step={40} value={t.containerWidth} onChange={(e) => set({ containerWidth: Number(e.target.value) })} className="accent-[var(--brand)]" />
           <p className="text-xs text-muted">{L("Standart", "Әдепкі", "Default")} {DEFAULT_CONTAINER}px. {L("Ana səhifə, footer və yuxarı panelin maksimal eni.", "Басты бет, төменгі колонтитул және жоғарғы панельдің ең үлкен ені.", "Maximum width of the home page, footer and top panel.")}</p>
         </div>

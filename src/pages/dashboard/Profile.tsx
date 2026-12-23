@@ -6,7 +6,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useToast } from '@/components/Toast';
 import { Badge, Button, Card, ErrorBanner, PageHeader, TextField } from '@/components/ui';
 import { CollegeFields, hasCollegeErrors, validateCollege, type CollegeErrors, type CollegeValue } from '@/components/CollegeFields';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { captchaRequiredMessage, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { friendlyError } from '@/utils/errors';
 import { roleLabels } from '@/utils/labels';
 import { useT } from '@/lib/ui18n';
@@ -45,7 +45,7 @@ export default function Profile() {
   const sendReset = async () => {
     if (!user?.email) return;
     // Supabase-də CAPTCHA aktivdirsə, şifrə bərpası tokensiz rədd edilir.
-    if (cap.missing) { toast.error(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (cap.missing) { toast.error(captchaRequiredMessage()); return; }
     setPwBusy(true);
     try { await resetPassword(user.email, cap.token ?? undefined); toast.success(t('profile.passwordResetSent')); }
     catch (e) { toast.error(friendlyError(e)); } finally { setPwBusy(false); cap.reset(); }

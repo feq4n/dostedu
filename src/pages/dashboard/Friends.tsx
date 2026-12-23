@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAsync } from '@/hooks/useAsync';
@@ -12,7 +13,7 @@ const COLLEGES: Record<string, string> = { az: 'college.shortAz', kz: 'college.s
 export async function loadFriendships(): Promise<Friendship[]> {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc('my_friendships');
-  if (error) throw new Error('Dostları yükləmək alınmadı');
+  if (error) throw new Error(L('Dostları yükləmək alınmadı', 'Достарды жүктеу мүмкін болмады', 'Could not load friends'));
   return data as Friendship[];
 }
 

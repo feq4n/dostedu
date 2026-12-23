@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { Globe, Link2, Mail, Send, UserRound, type LucideIcon } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
 import { publicFileUrl } from '@/services/files';
@@ -5,7 +6,7 @@ import { isSafeHttpsUrl } from '@/utils/format';
 import type { TeamMember } from '@/types';
 
 const socials: { key: keyof TeamMember; label: string; icon: LucideIcon }[] = [
-  { key: 'websiteUrl', label: 'Şəxsi sayt', icon: Globe },
+  { key: 'websiteUrl', get label() { return L('Şəxsi sayt', 'Жеке сайт', 'Personal website'); }, icon: Globe },
   { key: 'linkedinUrl', label: 'LinkedIn', icon: Link2 },
   { key: 'instagramUrl', label: 'Instagram', icon: Link2 },
   { key: 'githubUrl', label: 'GitHub', icon: Link2 },
@@ -16,6 +17,7 @@ export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slic
 
 /** `onMessage` verilərsə kartda «Mesaj göndər» düyməsi göstərilir (yalnız hesaba bağlı əməkdaşlar üçün). */
 export function TeamCard({ m, onMessage }: { m: TeamMember; onMessage?: (m: TeamMember) => void }) {
+  useLang();
   const photo = publicFileUrl('team-photos', m.photoPath);
   const links = socials.filter((s) => { const v = m[s.key]; return typeof v === 'string' && isSafeHttpsUrl(v); });
   return (
@@ -29,7 +31,7 @@ export function TeamCard({ m, onMessage }: { m: TeamMember; onMessage?: (m: Team
       {(links.length > 0 || onMessage) && (
         <div className="mt-auto flex w-full flex-col items-center gap-3 pt-4">
           {links.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2" aria-label={`${m.fullName}: keçidlər`}>
+            <ul className="flex flex-wrap justify-center gap-2" aria-label={L(`${m.fullName}: keçidlər`, `${m.fullName}: сілтемелер`, `${m.fullName}: links`)}>
               {links.map((s) => (
                 <li key={s.key}>
                   <a href={String(m[s.key])} target="_blank" rel="noopener noreferrer" aria-label={`${m.fullName}: ${s.label}`} title={s.label}
@@ -41,8 +43,8 @@ export function TeamCard({ m, onMessage }: { m: TeamMember; onMessage?: (m: Team
             </ul>
           )}
           {onMessage && (
-            <Button size="sm" variant="secondary" className="w-full" onClick={() => onMessage(m)} aria-label={`Mesaj göndər: ${m.fullName}`}>
-              <Mail className="size-4" aria-hidden />Mesaj göndər
+            <Button size="sm" variant="secondary" className="w-full" onClick={() => onMessage(m)} aria-label={L(`Mesaj göndər: ${m.fullName}`, `Хабарлама жіберу: ${m.fullName}`, `Send a message: ${m.fullName}`)}>
+              <Mail className="size-4" aria-hidden />{L('Mesaj göndər', 'Хабарлама жіберу', 'Send message')}
             </Button>
           )}
         </div>

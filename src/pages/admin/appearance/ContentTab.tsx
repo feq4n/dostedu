@@ -10,14 +10,15 @@ import { Panel, selectCls, type TabProps } from './shared';
 function CategoryRows<K extends string>({ title, keys, value, defaults, onChange }: {
   title: string; keys: readonly K[]; value: Record<K, CategoryDef>; defaults: Record<K, CategoryDef>; onChange: (v: Record<K, CategoryDef>) => void;
 }) {
+  useLang();
   const patch = (k: K, p: Partial<CategoryDef>) => onChange({ ...value, [k]: { ...value[k], ...p } });
   return (
-    <Panel title={title} text="Kateqoriyanın açarı sabitdir (bazaya bağlıdır); adı və rəngi dəyişə bilərsiniz.">
+    <Panel title={title} text={L('Kateqoriyanın açarı sabitdir (bazaya bağlıdır); adı və rəngi dəyişə bilərsiniz.', 'Санат кілті тұрақты (дерекқорға байланған); атауы мен түсін өзгертуге болады.', 'The category key is fixed (tied to the database); you can change its name and color.')}>
       <ul className="grid gap-3">
         {keys.map((k) => (
           <li key={k} className="grid gap-2 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-[1fr_11rem_auto] sm:items-center">
             <input aria-label={`${defaults[k].label}: ad`} value={value[k].label} maxLength={30} onChange={(e) => patch(k, { label: e.target.value })} className={selectCls} />
-            <select aria-label={`${defaults[k].label}: rəng`} value={value[k].tone} onChange={(e) => patch(k, { tone: e.target.value as CatTone })} className={selectCls}>
+            <select aria-label={L(`${defaults[k].label}: rəng`, `${defaults[k].label}: түсі`, `${defaults[k].label}: color`)} value={value[k].tone} onChange={(e) => patch(k, { tone: e.target.value as CatTone })} className={selectCls}>
               {CAT_TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
             <Badge tone={value[k].tone}>{value[k].label.trim() || defaults[k].label}</Badge>

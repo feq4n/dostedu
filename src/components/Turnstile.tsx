@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/ui18n';
 
@@ -9,7 +10,7 @@ import { useT } from '@/lib/ui18n';
 export const TURNSTILE_SITE_KEY = ((import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? '').trim();
 export const captchaEnabled = TURNSTILE_SITE_KEY !== '';
 /** Azərbaycanca standart mətn (köhnə istifadələr üçün). Yeni kodda `tr('captcha.required')` istifadə edin: cari dildə qaytarır. */
-export const CAPTCHA_REQUIRED_MESSAGE = 'Təhlükəsizlik yoxlamasını (CAPTCHA) tamamlayın.';
+export const captchaRequiredMessage = () => L('Təhlükəsizlik yoxlamasını (CAPTCHA) tamamlayın.', 'Қауіпсіздік тексеруін (CAPTCHA) аяқтаңыз.', 'Complete the security check (CAPTCHA).');
 
 interface TurnstileApi {
   render(el: HTMLElement, options: Record<string, unknown>): string;

@@ -7,7 +7,7 @@ import { Button, ErrorBanner, TextField } from '@/components/ui';
 import { CollegeFields, emptyCollege, hasCollegeErrors, validateCollege, type CollegeErrors, type CollegeValue } from '@/components/CollegeFields';
 import { isEmailDomainAllowed } from '@/lib/emailDomain';
 import { friendlyError } from '@/utils/errors';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { captchaRequiredMessage, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useAuthRules, useFeatures, useText } from '@/services/siteConfig';
 import { AuthLayout } from './AuthLayout';
 import { VerifyCodeStep } from './VerifyCodeStep';
@@ -31,7 +31,7 @@ export default function Register() {
   const run = handleSubmit(async (v) => {
     setErr('');
     if (hasCollegeErrors(validateCollege(college))) return;
-    if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (cap.missing) { setErr(captchaRequiredMessage()); return; }
     try {
       const res = await signUp({ firstName: v.firstName, lastName: v.lastName, email: v.email, password: v.password, college: college.college, role: college.role, interests: college.interests.trim(), captchaToken: cap.token ?? undefined });
       // Supabase-də e-poçt təsdiqi aktivdirsə, sessiya e-poçta gələn 6 rəqəmli kod təsdiqlənəndən sonra açılır.

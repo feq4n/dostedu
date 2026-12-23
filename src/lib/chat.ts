@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 /**
  * DostEdu AI: müştəri tərəfi köməkçi kitabxana.
  * Bütün sorğular yalnız öz domenimizdəki /api/chat endpoint-inə gedir; Groq açarı brauzerdə yoxdur.
@@ -43,12 +44,12 @@ export class ChatError extends Error {
 }
 
 const FALLBACK_MESSAGES: Record<string, string> = {
-  network: 'Bağlantı qurulmadı. İnternetinizi yoxlayıb yenidən cəhd edin.',
-  timeout: 'Cavab gecikdi. Yenidən cəhd edin.',
-  unavailable: 'Süni intellekt xidməti hazırda əlçatan deyil.',
-  invalid_response: 'Gözlənilməz cavab alındı. Yenidən cəhd edin.',
-  coming_soon: 'DostEdu AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.',
-  rate_limited: 'Çox tez-tez sorğu göndərirsiniz. Bir az gözləyib yenidən cəhd edin.',
+  get network() { return L('Bağlantı qurulmadı. İnternetinizi yoxlayıb yenidən cəhd edin.', 'Байланыс орнатылмады. Интернетті тексеріп, қайталап көріңіз.', 'Could not connect. Check your internet and try again.'); },
+  get timeout() { return L('Cavab gecikdi. Yenidən cəhd edin.', 'Жауап кешікті. Қайталап көріңіз.', 'The response timed out. Please try again.'); },
+  get unavailable() { return L('Süni intellekt xidməti hazırda əlçatan deyil.', 'Жасанды интеллект қызметі қазір қолжетімсіз.', 'The AI service is currently unavailable.'); },
+  get invalid_response() { return L('Gözlənilməz cavab alındı. Yenidən cəhd edin.', 'Күтпеген жауап алынды. Қайталап көріңіз.', 'Received an unexpected response. Please try again.'); },
+  get coming_soon() { return L('DostEdu AI köməkçisi hazırda sınaq mərhələsindədir və hələlik istifadəyə verilməyib.', 'DostEdu AI көмекшісі қазір сынақ кезеңінде және әзірге қолжетімді емес.', 'The DostEdu AI assistant is still being tested and is not available yet.'); },
+  get rate_limited() { return L('Çox tez-tez sorğu göndərirsiniz. Bir az gözləyib yenidən cəhd edin.', 'Сұрауды тым жиі жіберіп жатырсыз. Сәл күтіп, қайталап көріңіз.', 'You are sending requests too often. Wait a moment and try again.'); },
 };
 
 export const newId = () =>

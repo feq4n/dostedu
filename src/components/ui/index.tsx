@@ -1,4 +1,4 @@
-import { L } from '@/lib/lang';
+import { L, useLang } from '@/lib/lang';
 import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
@@ -58,12 +58,13 @@ export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; 
 export const Skeleton = ({ className }: { className?: string }) => <div className={cx('skeleton', className)} aria-hidden />;
 
 export function ListSkeleton({ rows = 4 }: { rows?: number }) {
+  useLang();
   return (
-    <div className="grid gap-4" role="status" aria-label="Yüklənir">
+    <div className="grid gap-4" role="status" aria-label={L('Yüklənir', 'Жүктелуде', 'Loading')}>
       {Array.from({ length: rows }, (_, i) => (
         <Card key={i} className="p-5 grid gap-3"><Skeleton className="h-4 w-1/4" /><Skeleton className="h-6 w-3/4" /><Skeleton className="h-4 w-full" /></Card>
       ))}
-      <span className="sr-only">Yüklənir…</span>
+      <span className="sr-only">{L('Yüklənir…', 'Жүктелуде…', 'Loading…')}</span>
     </div>
   );
 }
@@ -80,19 +81,21 @@ export function EmptyState({ title, text, action, icon }: { title: string; text?
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  useLang();
   return (
     <div role="alert" className="flex flex-col items-center text-center rounded-2xl border border-danger/30 bg-danger-soft px-6 py-10">
       <AlertTriangle className="size-8 text-danger" aria-hidden />
       <p className="mt-3 font-semibold text-danger">{message}</p>
-      {onRetry && <Button className="mt-4" variant="secondary" onClick={onRetry}>Yenidən yoxla</Button>}
+      {onRetry && <Button className="mt-4" variant="secondary" onClick={onRetry}>{L('Yenidən yoxla', 'Қайта тексеру', 'Try again')}</Button>}
     </div>
   );
 }
 
 export function SampleNotice() {
+  useLang();
   return (
     <div role="note" className="mb-6 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-ink dark:text-accent">
-      <strong>Nümunə məzmun.</strong> Sayt hələ verilənlər bazasına qoşulmayıb; göstərilən məlumatlar rəsmi deyil və yalnız interfeysi göstərmək üçündür.
+      <strong>{L('Nümunə məzmun.', 'Үлгі мазмұн.', 'Sample content.')}</strong> {L('Sayt hələ verilənlər bazasına qoşulmayıb; göstərilən məlumatlar rəsmi deyil və yalnız interfeysi göstərmək üçündür.', 'Сайт әлі дерекқорға қосылмаған; көрсетілген деректер ресми емес және тек интерфейсті көрсетуге арналған.', 'The site is not connected to a database yet; the data shown is unofficial and only demonstrates the interface.')}
     </div>
   );
 }

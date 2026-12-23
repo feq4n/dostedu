@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, ErrorBanner, SuccessBanner } from '@/components/ui';
 import { CodeInput } from '@/components/CodeInput';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { captchaRequiredMessage, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useAuth } from '@/context/AuthContext';
 import { useText } from '@/services/siteConfig';
 import { friendlyError } from '@/utils/errors';
@@ -41,7 +41,7 @@ export function RecoveryCodeStep({ email, onVerified, onBack }: Props) {
   const resend = async () => {
     if (busy || wait > 0) return;
     setErr(''); setInfo('');
-    if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (cap.missing) { setErr(captchaRequiredMessage()); return; }
     setBusy(true);
     try {
       await resetPassword(email, cap.token ?? undefined);

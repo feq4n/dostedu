@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { AtSign, Briefcase, Camera, Globe, MessageCircle, Music, Play, Send, ThumbsUp, type LucideIcon } from 'lucide-react';
 import { SOCIAL_PLATFORMS, type SocialPlatform } from '@/lib/siteConfig';
 import { useBranding } from '@/services/siteConfig';
@@ -8,11 +9,12 @@ const ICON: Record<SocialPlatform, LucideIcon> = {
 
 /** Admin panelində (Brend → Sosial şəbəkələr) idarə olunan keçidlər. Siyahı boşdursa heç nə göstərilmir. */
 export function SocialLinks({ className = '' }: { className?: string }) {
+  useLang();
   const { social } = useBranding();
   const items = social.filter((s) => s.visible);
   if (!items.length) return null;
   return (
-    <ul aria-label="Sosial şəbəkələr" className={`flex flex-wrap gap-2 ${className}`}>
+    <ul aria-label={L('Sosial şəbəkələr', 'Әлеуметтік желілер', 'Social networks')} className={`flex flex-wrap gap-2 ${className}`}>
       {items.map((s) => {
         const Icon = ICON[s.platform];
         return (

@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 import { isHex, normalizeHex } from '@/lib/color';
 import { TEXT_BY_KEY } from '@/config/texts';
 import type { AnnouncementCategory, EventCategory } from '@/types';
@@ -240,7 +241,7 @@ export const DEFAULT_FEATURES: FeaturesConfig = {
 
 export const SOCIAL_PLATFORMS = {
   instagram: 'Instagram', telegram: 'Telegram', youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok',
-  linkedin: 'LinkedIn', x: 'X (Twitter)', whatsapp: 'WhatsApp', website: 'Veb sayt',
+  linkedin: 'LinkedIn', x: 'X (Twitter)', whatsapp: 'WhatsApp', get website() { return L('Veb sayt', 'Веб-сайт', 'Website'); },
 } as const;
 export type SocialPlatform = keyof typeof SOCIAL_PLATFORMS;
 export const SOCIAL_KEYS = Object.keys(SOCIAL_PLATFORMS) as SocialPlatform[];
@@ -327,7 +328,7 @@ export const DOMAIN_RE = /^(?=.{3,100}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]
 
 export type AiTone = 'default' | 'formal' | 'friendly' | 'brief';
 export const AI_TONE_OPTIONS: { value: AiTone; label: string }[] = [
-  { value: 'default', label: 'Standart' }, { value: 'formal', label: 'Rəsmi' }, { value: 'friendly', label: 'Səmimi' }, { value: 'brief', label: 'Qısa və konkret' },
+  { value: 'default', get label() { return L('Standart', 'Стандартты', 'Standard'); } }, { value: 'formal', get label() { return L('Rəsmi', 'Ресми', 'Formal'); } }, { value: 'friendly', get label() { return L('Səmimi', 'Достық', 'Friendly'); } }, { value: 'brief', get label() { return L('Qısa və konkret', 'Қысқа әрі нақты', 'Short and direct'); } },
 ];
 export interface AiConfig { name: string; greeting: string; samples: string[]; tone: AiTone }
 export const DEFAULT_AI_NAME = 'DostEdu AI';
@@ -394,8 +395,8 @@ export const CONFIG_KEYS: ConfigKey[] = ['theme', 'texts', 'nav', 'home', 'featu
 
 /** Bölmələrin admin panelindəki adları (tarixçədə “nə dəyişib” göstərmək üçün). */
 export const CONFIG_KEY_LABELS: Record<ConfigKey, string> = {
-  theme: 'Rənglər və şrift', texts: 'Mətnlər', nav: 'Menyu', home: 'Ana səhifə', features: 'Funksiyalar', branding: 'Brend', custom_css: 'Xüsusi CSS',
-  seo: 'SEO', categories: 'Kateqoriyalar', auth: 'Qeydiyyat qaydaları', ai: 'DostEdu AI', templates: 'Bildiriş şablonları',
+  get theme() { return L('Rənglər və şrift', 'Түстер мен қаріп', 'Colors and font'); }, get texts() { return L('Mətnlər', 'Мәтіндер', 'Texts'); }, get nav() { return L('Menyu', 'Мәзір', 'Menu'); }, get home() { return L('Ana səhifə', 'Басты бет', 'Home page'); }, get features() { return L('Funksiyalar', 'Функциялар', 'Features'); }, get branding() { return L('Brend', 'Бренд', 'Brand'); }, get custom_css() { return L('Xüsusi CSS', 'Арнайы CSS', 'Custom CSS'); },
+  seo: 'SEO', get categories() { return L('Kateqoriyalar', 'Санаттар', 'Categories'); }, get auth() { return L('Qeydiyyat qaydaları', 'Тіркелу ережелері', 'Registration rules'); }, ai: 'DostEdu AI', get templates() { return L('Bildiriş şablonları', 'Хабарландыру үлгілері', 'Notification templates'); },
 };
 
 /* ------------------------------ Yoxlama köməkçiləri ------------------------------ */

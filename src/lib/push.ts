@@ -1,3 +1,4 @@
+import { L } from '@/lib/lang';
 /** Web Push üçün brauzer köməkçiləri. VAPID açıq açarı VITE_VAPID_PUBLIC_KEY-dən oxunur (məxfi deyil). */
 export const VAPID_PUBLIC_KEY = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined)?.trim() || '';
 
@@ -71,6 +72,6 @@ export async function showLocalTest(): Promise<boolean> {
   if (!pushSupported() || Notification.permission !== 'granted') return false;
   const reg = await registration();
   await navigator.serviceWorker.ready;
-  await reg.showNotification('Yerli test', { body: 'Cihaz bildiriş göstərə bilir.', icon: '/icon-192.png', tag: 'local-test' });
+  await reg.showNotification(L('Yerli test', 'Жергілікті сынақ', 'Local test'), { body: L('Cihaz bildiriş göstərə bilir.', 'Құрылғы хабарландыру көрсете алады.', 'This device can show notifications.'), icon: '/icon-192.png', tag: 'local-test' });
   return true;
 }

@@ -10,6 +10,7 @@ import { PHOTO_ACCEPT } from '@/utils/upload';
 import { moveItem, newId, Panel, RowActions, selectCls, type TabProps } from './shared';
 
 export function ImagePicker({ label, url, fallback, onUrl, previewClass, resetLabel = L("Standart", "Әдепкі", "Default") }: { label: string; url: string; fallback: string; onUrl: (u: string) => void; previewClass: string; resetLabel?: string }) {
+  useLang();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -27,7 +28,7 @@ export function ImagePicker({ label, url, fallback, onUrl, previewClass, resetLa
         {url || fallback
           ? <img src={url || fallback} alt="" className={`${previewClass} rounded-lg border border-line bg-white object-contain`} />
           : <span aria-hidden className={`${previewClass} rounded-lg border border-dashed border-line`} />}
-        <input ref={ref} type="file" accept={PHOTO_ACCEPT} className="sr-only" aria-label={`${label}: fayl seç`} onChange={(e) => void pick(e.target.files?.[0])} />
+        <input ref={ref} type="file" accept={PHOTO_ACCEPT} className="sr-only" aria-label={L(`${label}: fayl seç`, `${label}: файл таңдау`, `${label}: choose file`)} onChange={(e) => void pick(e.target.files?.[0])} />
         <Button variant="secondary" loading={busy} onClick={() => ref.current?.click()}><ImageUp className="size-4" aria-hidden />{L("Yüklə", "Жүктеу", "Upload")}</Button>
         {url && <Button variant="ghost" onClick={() => onUrl('')}><RotateCcw className="size-4" aria-hidden />{resetLabel}</Button>}
       </div>
@@ -38,6 +39,7 @@ export function ImagePicker({ label, url, fallback, onUrl, previewClass, resetLa
 }
 
 export function BrandTab({ draft, update }: TabProps) {
+  useLang();
   useLang();
   const b = draft.branding;
   const set = (p: Partial<BrandingConfig>) => update((d) => ({ ...d, branding: { ...d.branding, ...p } }));
@@ -64,11 +66,11 @@ export function BrandTab({ draft, update }: TabProps) {
               const patch = (p: Partial<SocialLink>) => set({ social: b.social.map((x, j) => (j === i ? { ...x, ...p } : x)) });
               return (
                 <li key={s.id} className="grid gap-3 rounded-xl border border-line bg-surface-2/50 p-3 md:grid-cols-[11rem_1fr_auto_auto] md:items-start">
-                  <select aria-label={`Şəbəkə ${i + 1}: növ`} value={s.platform} onChange={(e) => patch({ platform: e.target.value as SocialPlatform })} className={selectCls}>
+                  <select aria-label={L(`Şəbəkə ${i + 1}: növ`, `Желі ${i + 1}: түрі`, `Network ${i + 1}: type`)} value={s.platform} onChange={(e) => patch({ platform: e.target.value as SocialPlatform })} className={selectCls}>
                     {SOCIAL_KEYS.map((k) => <option key={k} value={k}>{SOCIAL_PLATFORMS[k]}</option>)}
                   </select>
                   <div>
-                    <input aria-label={`Şəbəkə ${i + 1}: keçid`} value={s.url} maxLength={300} placeholder="https://…" onChange={(e) => patch({ url: e.target.value })} className={`${selectCls} ${bad ? 'border-danger' : ''}`} />
+                    <input aria-label={L(`Şəbəkə ${i + 1}: keçid`, `Желі ${i + 1}: сілтеме`, `Network ${i + 1}: link`)} value={s.url} maxLength={300} placeholder="https://…" onChange={(e) => patch({ url: e.target.value })} className={`${selectCls} ${bad ? 'border-danger' : ''}`} />
                     {bad && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{L("https:// ilə başlamalıdır", "https:// арқылы басталуы керек", "Must start with https://")}</p>}
                   </div>
                   <CheckField label={L("Göstər", "Көрсету", "Show")} checked={s.visible} onChange={(e) => patch({ visible: e.target.checked })} />

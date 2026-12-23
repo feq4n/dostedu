@@ -6,7 +6,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { Button, ErrorBanner, TextField } from '@/components/ui';
 import { friendlyError } from '@/utils/errors';
 import { isDemoUsername } from '@/lib/demoAuth';
-import { CAPTCHA_REQUIRED_MESSAGE, Turnstile, useCaptcha } from '@/components/Turnstile';
+import { captchaRequiredMessage, Turnstile, useCaptcha } from '@/components/Turnstile';
 import { useFeatures, useText } from '@/services/siteConfig';
 import { AuthLayout } from './AuthLayout';
 
@@ -23,7 +23,7 @@ export default function Login() {
 
   const onSubmit = handleSubmit(async (v) => {
     setErr('');
-    if (cap.missing) { setErr(CAPTCHA_REQUIRED_MESSAGE); return; }
+    if (cap.missing) { setErr(captchaRequiredMessage()); return; }
     try { await login(v.email.trim(), v.password, cap.token ?? undefined); nav((loc.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true }); }
     catch (e) { setErr(friendlyError(e)); cap.reset(); }
   });

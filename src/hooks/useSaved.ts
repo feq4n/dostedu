@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { listSavedIds, saveMaterial, unsaveMaterial } from '@/services/personal';
@@ -5,6 +6,7 @@ import { useToast } from '@/components/Toast';
 import { friendlyError } from '@/utils/errors';
 
 export function useSaved() {
+  useLang();
   const { user } = useAuth();
   const toast = useToast();
   const [ids, setIds] = useState<Set<string>>(new Set());
@@ -26,7 +28,7 @@ export function useSaved() {
     setIds(next); // optimistik
     try {
       if (has) await unsaveMaterial(user.uid, id); else await saveMaterial(user.uid, id);
-      toast.success(has ? 'Material siyahıdan çıxarıldı' : 'Material yadda saxlanıldı');
+      toast.success(has ? L('Material siyahıdan çıxarıldı', 'Материал тізімнен алынды', 'Material removed from your list') : L('Material yadda saxlanıldı', 'Материал сақталды', 'Material saved'));
     } catch (e) {
       setIds(ids);
       toast.error(friendlyError(e));

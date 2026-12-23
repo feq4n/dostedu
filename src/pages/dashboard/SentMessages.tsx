@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -13,7 +14,8 @@ import type { StaffMessage } from '@/types';
 
 /** Tələbənin göndərdiyi mesajlar. Yalnız oxumaq olar: redaktə, silmə və yönləndirmə yoxdur. */
 export default function SentMessages() {
-  useSeo('Göndərdiyim mesajlar', undefined, { noindex: true });
+  useLang();
+  useSeo(L('Göndərdiyim mesajlar', 'Жіберген хабарламаларым', 'My sent messages'), undefined, { noindex: true });
   const { user } = useAuth();
   const { data, loading, error, reload, refresh, setData } = useAsync(() => (user ? listSentMessages(user.uid) : Promise.resolve([] as StaffMessage[])), [user?.uid]);
   const [open, setOpen] = useState<StaffMessage | null>(null);
@@ -31,7 +33,7 @@ export default function SentMessages() {
 
   return (
     <>
-      <PageHeader title="Göndərdiyim mesajlar" text="Əməkdaşlara göndərdiyiniz müraciətlər və onların oxunma vəziyyəti." />
+      <PageHeader title={L('Göndərdiyim mesajlar', 'Жіберген хабарламаларым', 'My sent messages')} text={L('Əməkdaşlara göndərdiyiniz müraciətlər və onların oxunma vəziyyəti.', 'Қызметкерлерге жіберген өтініштеріңіз және олардың оқылу күйі.', 'Messages you sent to staff and their read status.')} />
       {loading ? <ListSkeleton rows={3} /> : error ? <ErrorState message={error} onRetry={reload} /> :
         data?.length ? (
           <ul className="grid gap-3">
@@ -44,15 +46,15 @@ export default function SentMessages() {
                       <time dateTime={m.createdAt}>{formatDateTime(m.createdAt)}</time>
                     </div>
                     <p className="mt-1 break-words font-bold">{m.subject}</p>
-                    <p className="break-words text-sm text-muted">Kimə: {m.recipientName}</p>
+                    <p className="break-words text-sm text-muted">{L(`Kimə: ${m.recipientName}`, `Кімге: ${m.recipientName}`, `To: ${m.recipientName}`)}</p>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => setOpen(m)} aria-label={`Mesajı aç: ${m.subject}`}>Mesajı aç</Button>
+                  <Button size="sm" variant="secondary" onClick={() => setOpen(m)} aria-label={L(`Mesajı aç: ${m.subject}`, `Хабарламаны ашу: ${m.subject}`, `Open message: ${m.subject}`)}>{L('Mesajı aç', 'Хабарламаны ашу', 'Open message')}</Button>
                 </Card>
               </li>
             ))}
           </ul>
-        ) : <EmptyState icon={<Send className="size-7" aria-hidden />} title="Hələ mesaj göndərməmisiniz" text="Əməkdaşlar səhifəsində əməkdaşın kartındakı «Mesaj göndər» düyməsindən istifadə edin."
-            action={<ButtonLink to="/staff">Əməkdaşlara bax</ButtonLink>} />}
+        ) : <EmptyState icon={<Send className="size-7" aria-hidden />} title={L('Hələ mesaj göndərməmisiniz', 'Әзірге хабарлама жібермедіңіз', 'You have not sent any messages yet')} text={L('Əməkdaşlar səhifəsində əməkdaşın kartındakı «Mesaj göndər» düyməsindən istifadə edin.', 'Қызметкерлер бетіндегі қызметкер картасындағы «Хабарлама жіберу» түймесін пайдаланыңыз.', 'Use the “Send message” button on a staff member’s card on the Staff page.')}
+            action={<ButtonLink to="/staff">{L('Əməkdaşlara bax', 'Қызметкерлерді көру', 'View staff')}</ButtonLink>} />}
       <StaffMessageDialog message={open} perspective="sender" viewerId={user?.uid} onClose={() => setOpen(null)} />
     </>
   );

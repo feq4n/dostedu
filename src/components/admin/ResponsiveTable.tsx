@@ -1,3 +1,4 @@
+import { L, useLang } from '@/lib/lang';
 import type { ReactNode } from 'react';
 import { cx } from '@/components/ui';
 
@@ -18,7 +19,7 @@ export interface Column<T> {
  * Geniş ekranda (md+) adi cədvəl, telefonda (<md) kart siyahısı: üfüqi sürüşdürmə olmur.
  * `actions` hər sətir üçün düymələr; cədvəldə son sütunda, kartda aşağı sağda göstərilir.
  */
-export function ResponsiveTable<T>({ rows, columns, rowKey, actions, actionsLabel = 'Əməliyyat', caption }: {
+export function ResponsiveTable<T>({ rows, columns, rowKey, actions, actionsLabel = L('Əməliyyat', 'Әрекет', 'Actions'), caption }: {
   rows: T[];
   columns: Column<T>[];
   rowKey: (row: T) => string | number;
@@ -26,6 +27,7 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, actions, actionsLabe
   actionsLabel?: string;
   caption?: string;
 }) {
+  useLang();
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const rest = columns.filter((c) => c !== primary && !c.hideInCard);
   return (
