@@ -32,6 +32,7 @@ const TR: Record<string, [string, string]> = {
   'Koordinator': ['Үйлестіруші', 'Coordinator'],
   'Admin': ['Әкімші', 'Admin'],
   'Bukenov kolleci': ['Бөкенов колледжі', 'Bukenov College'],
+  ADPK: ['АМПК', 'ADPC'],
 };
 const tx = (s: string) => { const l = getLang(); return l === 'az' ? s : TR[s]?.[l === 'kk' ? 0 : 1] ?? s; };
 

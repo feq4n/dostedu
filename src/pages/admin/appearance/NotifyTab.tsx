@@ -5,12 +5,14 @@ import { Button, TextField } from '@/components/ui';
 import { fillTemplate, TEMPLATE_GROUPS, TEMPLATE_MAX, TEMPLATES, unknownPlaceholders } from '@/lib/siteConfig';
 import { Panel, type TabProps } from './shared';
 
-const SAMPLE: Record<string, string> = {
-  sender: 'Aysel Məmmədova', subject: 'Layihə haqqında sual', title: 'Təcrübə üzrə sorğu', text: 'Salam, cavabınız üçün təşəkkür edirəm.',
+const SAMPLE: Record<'az' | 'kk' | 'en', Record<string, string>> = {
+  az: { sender: 'Aysel Məmmədova', subject: 'Layihə haqqında sual', title: 'Təcrübə üzrə sorğu', text: 'Salam, cavabınız üçün təşəkkür edirəm.' },
+  kk: { sender: 'Айсәуле Мәметова', subject: 'Жоба туралы сұрақ', title: 'Тәжірибе туралы өтініш', text: 'Сәлеметсіз бе, жауабыңызға рақмет.' },
+  en: { sender: 'Alex Morgan', subject: 'Question about the project', title: 'Internship enquiry', text: 'Hello, thank you for your reply.' },
 };
 
 export function NotifyTab({ draft, update }: TabProps) {
-  useLang();
+  const lang = useLang();
   const set = (key: string, v: string) => update((d) => {
     const templates = { ...d.templates };
     if (v) templates[key] = v; else delete templates[key];
@@ -33,7 +35,7 @@ export function NotifyTab({ draft, update }: TabProps) {
                   <div key={t.key} className="grid gap-1.5">
                     <TextField label={tl(t.label)} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
                       hint={`${L("Yer tutucular", "Орынбасарлар", "Placeholders")}: ${t.vars.map((x) => `{${x}}`).join(' ')}`} error={bad.length ? `${L("Naməlum yer tutucu", "Белгісіз орынбасар", "Unknown placeholder")}: {${bad[0]}}` : undefined} />
-                    <p className="text-xs text-muted">{L("Nümunə", "Мысал", "Example")}: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE)}</span></p>
+                    <p className="text-xs text-muted">{L("Nümunə", "Мысал", "Example")}: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE[lang])}</span></p>
                     {v && <div><Button variant="ghost" size="sm" onClick={() => set(t.key, '')}><RotateCcw className="size-4" aria-hidden />{L("Standart", "Әдепкі", "Default")}</Button></div>}
                   </div>
                 );

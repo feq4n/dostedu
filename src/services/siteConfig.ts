@@ -3,10 +3,12 @@ import { isConfigured, supabase } from '@/lib/supabase';
 import { DEFAULT_ORG_NAME, CONFIG_KEYS, CONFIG_KEY_LABELS, DEFAULT_CONFIG, DEFAULT_NAV, changedKeys, configToRows, normalizeConfig, type CatTone, type ConfigKey, type NavItem, type SiteConfig } from '@/lib/siteConfig';
 import { ALLOWED_EMAIL_DOMAINS } from '@/config/site';
 import type { AnnouncementCategory, EventCategory } from '@/types';
+import { announcementCategories, eventCategories } from '@/utils/labels';
 import { BOOT_KEY, bootPayload } from '@/lib/themeCss';
 import { fillVars, TEXT_DEFAULTS } from '@/config/texts';
 import { EXTRA_AZ, TRANSLATIONS } from '@/config/textsI18n';
 import { useLang } from '@/lib/lang';
+import { resolveCategoryLabel } from '@/lib/categoryLabels';
 import type { DiffItem } from '@/lib/configDiff';
 
 /** Fərq kitabxanası admin səhifələrində lazım olur: əsas bundle-a düşməsin deyə tələb olunanda yüklənir. */
@@ -239,18 +241,20 @@ export function useText(): (key: string, vars?: Record<string, string | number>)
 
 export const useCategories = () => useSiteConfig().categories;
 
-/** Kateqoriya adları və badge rəngləri (admin dəyəri varsa o, yoxsa standart). Açar tanınmırsa açarın özü göstərilir. */
+/** Kateqoriya adları və badge rəngləri; KK/EN tərcümələri və standart adlar nəzərə alınır. */
 export function useCategoryMaps() {
   const c = useSiteConfig().categories;
+  const lang = useLang();
   return useMemo(() => {
-    const labels = (g: Record<string, { label: string }>) => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.label])) as Record<string, string>;
+    const labels = (g: Record<string, { label: string; i18n?: Partial<Record<'kk' | 'en', string>> }>, defaults: Record<string, { label: string }>, translated: Record<string, string>) =>
+      Object.fromEntries(Object.entries(g).map(([k, v]) => [k, resolveCategoryLabel(v, defaults[k]?.label ?? v.label, translated[k], lang)])) as Record<string, string>;
     return {
-      announcements: labels(c.announcements) as Record<AnnouncementCategory, string>,
-      events: labels(c.events) as Record<EventCategory, string>,
+      announcements: labels(c.announcements, DEFAULT_CONFIG.categories.announcements, announcementCategories) as Record<AnnouncementCategory, string>,
+      events: labels(c.events, DEFAULT_CONFIG.categories.events, eventCategories) as Record<EventCategory, string>,
       announcementTone: (k: AnnouncementCategory): CatTone => c.announcements[k]?.tone ?? 'brand',
       eventTone: (k: EventCategory): CatTone => c.events[k]?.tone ?? 'neutral',
     };
-  }, [c]);
+  }, [c, lang]);
 }
 
 /** Qeydiyyat qaydaları: admin domen siyahısı boşdursa env (VITE_ALLOWED_EMAIL_DOMAINS) qüvvədədir. */

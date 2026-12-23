@@ -6,7 +6,7 @@ import { formatBytes, MATERIAL_ACCEPT, MATERIAL_FORMATS_LABEL } from '@/utils/up
 import { CrudPage, type FieldDef } from '@/components/admin/CrudPage';
 import { Badge } from '@/components/ui';
 import { materialTypes } from '@/utils/labels';
-import { useCategoryMaps } from '@/services/siteConfig';
+import { useCategoryMaps } from '@/hooks/useCategoryMaps';
 import { formatDate, formatDateTime, isSafeHttpsUrl } from '@/utils/format';
 import { useSeo } from '@/hooks/useSeo';
 import type { Announcement, EventItem, Material } from '@/types';

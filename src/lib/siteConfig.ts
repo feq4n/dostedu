@@ -296,8 +296,8 @@ export const CAT_TONES: { value: CatTone; label: string }[] = [
   { value: 'brand', label: 'Əsas rəng' }, { value: 'accent', label: 'Vurğu' }, { value: 'neutral', label: 'Neytral' },
   { value: 'warn', label: 'Xəbərdarlıq (sarı)' }, { value: 'danger', label: 'Qırmızı' }, { value: 'success', label: 'Yaşıl' },
 ];
-export interface CategoryDef { label: string; tone: CatTone }
-/** Açarlar bazadakı CHECK məhdudiyyətinə bağlıdır və sabitdir; admin yalnız adı və rəngi dəyişir. */
+export interface CategoryDef { label: string; tone: CatTone; i18n?: Partial<Record<'kk' | 'en', string>> }
+/** Açarlar bazadakı CHECK məhdudiyyətinə bağlıdır və sabitdir; admin adı, AZ/KK/EN mətnlərini və rəngi dəyişə bilər. */
 export const ANNOUNCEMENT_CAT_KEYS: readonly AnnouncementCategory[] = ['umumi', 'tedris', 'imtahan', 'telebe-heyati', 'praktika'];
 export const EVENT_CAT_KEYS: readonly EventCategory[] = ['seminar', 'konfrans', 'goenullu', 'tedris-xarici', 'praktika'];
 export interface CategoriesConfig {
@@ -596,7 +596,13 @@ function normCategories(v: unknown): CategoriesConfig {
     const out = {} as Record<K, CategoryDef>;
     for (const k of keys) {
       const x = isObj(r[k]) ? (r[k] as Record<string, unknown>) : {};
-      out[k] = { label: str(x.label, 30) || defs[k].label, tone: oneOf(x.tone, CAT_TONES.map((t) => t.value), defs[k].tone) };
+      const i18nRaw = isObj(x.i18n) ? x.i18n : {};
+      const i18n = { kk: str(i18nRaw.kk, 30), en: str(i18nRaw.en, 30) };
+      out[k] = {
+        label: str(x.label, 30) || defs[k].label,
+        tone: oneOf(x.tone, CAT_TONES.map((t) => t.value), defs[k].tone),
+        ...(i18n.kk || i18n.en ? { i18n } : {}),
+      };
     }
     return out;
   };

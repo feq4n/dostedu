@@ -35,10 +35,13 @@ describe('ana səhifə fonu', () => {
 });
 
 describe('kateqoriya, zəng, qeydiyyat, şablon', () => {
-  it('kateqoriya adı boşdursa standart qalır, naməlum rəng standarta düşür', () => {
-    const c = normalizeConfig({ categories: { announcements: { umumi: { label: ' ', tone: 'pink' }, imtahan: { label: 'Sınaq', tone: 'danger' } } } });
+  it('kateqoriya adı, rəngi və AZ/KK/EN tərcümələrini normallaşdırır', () => {
+    const c = normalizeConfig({ categories: { announcements: {
+      umumi: { label: ' ', tone: 'pink' },
+      imtahan: { label: 'Sınaq', tone: 'danger', i18n: { kk: 'Сынақ', en: 'Trial' } },
+    } } });
     expect(c.categories.announcements.umumi).toEqual({ label: 'Ümumi', tone: 'brand' });
-    expect(c.categories.announcements.imtahan).toEqual({ label: 'Sınaq', tone: 'danger' });
+    expect(c.categories.announcements.imtahan).toEqual({ label: 'Sınaq', tone: 'danger', i18n: { kk: 'Сынақ', en: 'Trial' } });
   });
   it('domenlər təmizlənir', () => {
     expect(normalizeConfig({ auth: { allowedDomains: ['@ADPK.edu.az', 'bad domain', 'adpk.edu.az'] } }).auth.allowedDomains).toEqual(['adpk.edu.az']);
