@@ -74,7 +74,7 @@ function GroupSection({ group }: { group: Group }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr><th className="p-2">{tx('Ad')}</th><th className="p-2">{tx('E-poçt')}</th><th className="p-2">{tx('Kollec')}</th><th className="p-2">{tx('Rol')}</th></tr></thead>
-              <tbody>{group.rows.map((r, i) => <tr key={i} className="border-t border-current/10"><td className="p-2">{r.name}</td><td className="p-2 break-all">{r.email || '—'}</td><td className="p-2">{r.college}</td><td className="p-2">{r.role}</td></tr>)}</tbody>
+              <tbody>{group.rows.map((r, i) => <tr key={i} className="border-t border-current/10"><td className="p-2">{r.name}</td><td className="whitespace-nowrap p-2">{r.email || '—'}</td><td className="p-2">{r.college}</td><td className="p-2">{r.role}</td></tr>)}</tbody>
             </table>
           </div>
         </>
