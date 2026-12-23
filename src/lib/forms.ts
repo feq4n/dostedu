@@ -215,7 +215,7 @@ export interface ResponseRow {
 
 /** UTF-8 BOM + `;` ayırıcı: Azərbaycan lokalında Excel-də düzgün açılır. */
 export function responsesToCsv(fields: FormField[], rows: ResponseRow[]): string {
-  const head = ['№', 'Tarix', 'Ad soyad', 'E-poçt', 'Növ', ...fields.map((f) => f.label)];
+  const head = ['№', L('Tarix', 'Күні', 'Date'), L('Ad soyad', 'Аты-жөні', 'Full name'), L('E-poçt', 'Эл. пошта', 'Email'), L('Növ', 'Түрі', 'Type'), ...fields.map((f) => f.label)];
   const body = rows.map((r, i) => [
     String(i + 1), stamp(r.submittedAt),
     csvCell(r.respondentName ?? ''), csvCell(r.respondentEmail ?? ''), csvCell(respondentLabel(r.respondentKind ?? 'anonymous')),

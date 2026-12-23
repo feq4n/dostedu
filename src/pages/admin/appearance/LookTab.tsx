@@ -1,9 +1,10 @@
+import { tl } from '@/lib/adminLabels';
 import { CheckField, SelectField } from '@/components/ui';
 import { L, useLang } from '@/lib/lang';
 import { DEFAULT_CONTAINER, FONTS, MODE_OPTIONS, RADIUS_OPTIONS, SHADOW_OPTIONS, type ModeKey, type RadiusKey, type ShadowKey, type ThemeConfig } from '@/lib/siteConfig';
 import { Panel, type TabProps } from './shared';
 
-const fontOptions = Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>);
+const fontOptions = () => Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{tl(f.label)}</option>);
 
 export function LookTab({ draft, update }: TabProps) {
   useLang();
@@ -12,12 +13,12 @@ export function LookTab({ draft, update }: TabProps) {
   const set = (patch: Partial<ThemeConfig>) => update((d) => ({ ...d, theme: { ...d.theme, ...patch } }));
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Panel title={L("Şriftlər", "Қаріптер", "Typography")} text="Şriftlər Google Fonts-dan yüklənir (Azərbaycan hərfləri dəstəklənir). Sistem şrifti ən sürətlidir.">
+      <Panel title={L("Şriftlər", "Қаріптер", "Typography")} text={L('Şriftlər Google Fonts-dan yüklənir (Azərbaycan hərfləri dəstəklənir). Sistem şrifti ən sürətlidir.', 'Қаріптер Google Fonts-тан жүктеледі (әзербайжан әріптері қолдау табады). Жүйелік қаріп ең жылдам.', 'Fonts load from Google Fonts (Azerbaijani letters are supported). The system font is the fastest.')}>
         <SelectField label={L("Əsas mətn şrifti", "Негізгі мәтін қарпі", "Body font")} value={t.fontSans} onChange={(e) => set({ fontSans: e.target.value })}>
-          <option value="">{L("Standart (Manrope)", "Әдепкі (Manrope)", "Default (Manrope)")}</option>{fontOptions}
+          <option value="">{L("Standart (Manrope)", "Әдепкі (Manrope)", "Default (Manrope)")}</option>{fontOptions()}
         </SelectField>
         <SelectField label={L("Başlıq şrifti", "Тақырып қарпі", "Heading font")} value={t.fontDisplay} onChange={(e) => set({ fontDisplay: e.target.value })}>
-          <option value="">{L("Standart (Bricolage Grotesque)", "Әдепкі (Bricolage Grotesque)", "Default (Bricolage Grotesque)")}</option>{fontOptions}
+          <option value="">{L("Standart (Bricolage Grotesque)", "Әдепкі (Bricolage Grotesque)", "Default (Bricolage Grotesque)")}</option>{fontOptions()}
         </SelectField>
         <div className="grid gap-1.5">
           <label htmlFor="font-scale" className="text-sm font-semibold">{L("Şrift ölçüsü", "Қаріп өлшемі", "Font size")}: {t.fontScale}%</label>
@@ -28,10 +29,10 @@ export function LookTab({ draft, update }: TabProps) {
 
       <Panel title={L("Forma və düzülüş", "Пішін және орналасу", "Shape and layout")}>
         <SelectField label={L("Künclərin yumrulaşması", "Бұрыштардың дөңгелектенуі", "Corner rounding")} value={t.radius} onChange={(e) => set({ radius: e.target.value as RadiusKey })}>
-          {RADIUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {RADIUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
         </SelectField>
         <SelectField label={L("Kölgələr", "Көлеңкелер", "Shadows")} value={t.shadow} onChange={(e) => set({ shadow: e.target.value as ShadowKey })}>
-          {SHADOW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {SHADOW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
         </SelectField>
         <div className="grid gap-1.5">
           <label htmlFor="container-w" className="text-sm font-semibold">{L(`Geniş səhifələrin eni: ${t.containerWidth}px`, `Кең беттердің ені: ${t.containerWidth}px`, `Wide page width: ${t.containerWidth}px`)}</label>
@@ -44,7 +45,7 @@ export function LookTab({ draft, update }: TabProps) {
 
       <Panel title={L("Tema rejimi", "Тақырып режимі", "Theme mode")}>
         <SelectField label={L("İlk ziyarətdə tema", "Алғашқы кіргендегі тақырып", "Theme on first visit")} value={t.defaultMode} onChange={(e) => set({ defaultMode: e.target.value as ModeKey })} hint={L("İstifadəçi özü açıq/tünd seçibsə onun seçimi qalır.", "Пайдаланушы ашық немесе күңгірт тақырыпты өзі таңдаса, сол таңдау сақталады.", "If the user has chosen light or dark mode, their choice is kept.")}>
-          {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{tl(o.label)}</option>)}
         </SelectField>
       </Panel>
     </div>

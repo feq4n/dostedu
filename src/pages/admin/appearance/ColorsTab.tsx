@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { useEffect, useState } from 'react';
 import { L, useLang } from '@/lib/lang';
 import { AlertTriangle, Check, RotateCcw, Wand2 } from 'lucide-react';
@@ -14,7 +15,7 @@ function ColorRow({ label, value, overridden, onChange, onReset }: { label: stri
   useEffect(() => setText(value), [value]);
   return (
     <div className="flex items-center gap-2.5">
-      <input type="color" aria-label={`${label}: rəng seçimi`} value={normalizeHex(value)} onChange={(e) => onChange(normalizeHex(e.target.value))}
+      <input type="color" aria-label={L(`${label}: rəng seçimi`, `${label}: түс таңдау`, `${label}: color picker`)} value={normalizeHex(value)} onChange={(e) => onChange(normalizeHex(e.target.value))}
         className="size-10 shrink-0 cursor-pointer rounded-lg border border-field-line bg-field p-0.5" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{label}</p>
@@ -85,7 +86,7 @@ export function ColorsTab({ draft, update }: TabProps) {
             {PRESETS.map((p) => (
               <button key={p.id} type="button" onClick={() => applyPalette(p.brand)}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold transition hover:bg-surface-2">
-                <span aria-hidden className="size-4 rounded-full border border-line" style={{ background: p.brand ?? DEFAULT_LIGHT.brand }} />{p.label}
+                <span aria-hidden className="size-4 rounded-full border border-line" style={{ background: p.brand ?? DEFAULT_LIGHT.brand }} />{tl(p.label)}
               </button>
             ))}
           </div>
@@ -117,10 +118,10 @@ export function ColorsTab({ draft, update }: TabProps) {
             onChange={(e) => update((d) => ({ ...d, theme: { ...d.theme, applyToPanel: e.target.checked } }))} />
           {TOKEN_GROUPS.map((g) => (
             <fieldset key={g} className="grid gap-3 border-t border-line pt-4">
-              <legend className="eyebrow float-left mb-1 w-full">{g}</legend>
+              <legend className="eyebrow float-left mb-1 w-full">{tl(g)}</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {TOKENS.filter((x) => x.group === g).map((x) => (
-                  <ColorRow key={`${mode}-${x.key}`} label={x.label} value={eff[x.key]} overridden={Boolean(overrides[x.key])}
+                  <ColorRow key={`${mode}-${x.key}`} label={tl(x.label)} value={eff[x.key]} overridden={Boolean(overrides[x.key])}
                     onChange={(v) => setToken(x.key, v)} onReset={() => resetToken(x.key)} />
                 ))}
               </div>
@@ -140,7 +141,7 @@ export function ColorsTab({ draft, update }: TabProps) {
               return (
                 <li key={c.label} className="flex items-start gap-2">
                   {ok ? <Check className="mt-0.5 size-4 shrink-0 text-success" aria-label={L("Yaxşı", "Жақсы", "Good")} /> : <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-label={L("Zəif", "Әлсіз", "Weak")} />}
-                  <span className="min-w-0 flex-1">{c.label}</span>
+                  <span className="min-w-0 flex-1">{tl(c.label)}</span>
                   <span className={`tabular font-mono text-xs ${ok ? 'text-muted' : 'font-bold text-warn'}`}>{c.ratio.toFixed(1)}</span>
                 </li>
               );

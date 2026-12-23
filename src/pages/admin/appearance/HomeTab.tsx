@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L, useLang } from '@/lib/lang';
 import { Plus, RotateCcw } from 'lucide-react';
 import { Button, CheckField, SelectField, TextField } from '@/components/ui';
@@ -21,9 +22,9 @@ export function HomeTab({ draft, update }: TabProps) {
         <ul className="grid gap-2">
           {h.sections.map((s, i) => (
             <li key={s.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 p-3">
-              <span className="min-w-0 flex-1 text-sm font-semibold">{HOME_SECTION_LABELS[s.id]}</span>
+              <span className="min-w-0 flex-1 text-sm font-semibold">{tl(HOME_SECTION_LABELS[s.id])}</span>
               <CheckField label={L("Göstər", "Көрсету", "Show")} checked={s.visible} onChange={(e) => set({ sections: h.sections.map((x, j) => (j === i ? { ...x, visible: e.target.checked } : x)) })} />
-              <RowActions name={HOME_SECTION_LABELS[s.id]} first={i === 0} last={i === h.sections.length - 1}
+              <RowActions name={tl(HOME_SECTION_LABELS[s.id])} first={i === 0} last={i === h.sections.length - 1}
                 onUp={() => set({ sections: moveItem(h.sections, i, -1) })} onDown={() => set({ sections: moveItem(h.sections, i, 1) })} />
             </li>
           ))}

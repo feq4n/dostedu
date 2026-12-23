@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L, useLang } from '@/lib/lang';
 import { RotateCcw } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
@@ -19,7 +20,7 @@ function CategoryRows<K extends string>({ title, keys, value, defaults, onChange
           <li key={k} className="grid gap-2 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-[1fr_11rem_auto] sm:items-center">
             <input aria-label={`${defaults[k].label}: ad`} value={value[k].label} maxLength={30} onChange={(e) => patch(k, { label: e.target.value })} className={selectCls} />
             <select aria-label={L(`${defaults[k].label}: rəng`, `${defaults[k].label}: түсі`, `${defaults[k].label}: color`)} value={value[k].tone} onChange={(e) => patch(k, { tone: e.target.value as CatTone })} className={selectCls}>
-              {CAT_TONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+              {CAT_TONES.map((t) => <option key={t.value} value={t.value}>{tl(t.label)}</option>)}
             </select>
             <Badge tone={value[k].tone}>{value[k].label.trim() || defaults[k].label}</Badge>
           </li>

@@ -36,7 +36,7 @@ export function FeaturesTab({ draft, update }: TabProps) {
       <Panel title={L("Elan zolağı", "Хабарландыру жолағы", "Announcement banner")} text={L("Bütün ictimai səhifələrin yuxarısında görünən zolaq (məs. texniki iş, qəbul tarixi).", "Барлық ашық беттердің жоғарғы жағында көрінетін жолақ (мысалы, техникалық жұмыс немесе қабылдау күні).", "A banner shown at the top of all public pages, for example for maintenance or admission dates.")}>
         <CheckField label={L("Zolaq aktiv olsun", "Жолақ белсенді болсын", "Enable banner")} checked={f.banner.enabled} onChange={(e) => setBanner({ enabled: e.target.checked })} />
         <TextField label={L("Mətn", "Мәтін", "Text")} maxLength={300} value={f.banner.text} onChange={(e) => setBanner({ text: e.target.value })} />
-        <TextField label={L("Keçid (ixtiyari)", "Сілтеме (міндетті емес)", "Link (optional)")} maxLength={300} placeholder="/events və ya https://…" value={f.banner.url} onChange={(e) => setBanner({ url: e.target.value })}
+        <TextField label={L("Keçid (ixtiyari)", "Сілтеме (міндетті емес)", "Link (optional)")} maxLength={300} placeholder={L('/events və ya https://…', '/events немесе https://…', '/events or https://…')} value={f.banner.url} onChange={(e) => setBanner({ url: e.target.value })}
           error={f.banner.url.trim() && !isSafeUrl(f.banner.url.trim()) ? L("/ və ya https:// ilə başlamalıdır", "/ немесе https:// арқылы басталуы керек", "Must start with / or https://") : undefined} />
         <SelectField label={L("Rəng", "Түс", "Color")} value={f.banner.tone} onChange={(e) => setBanner({ tone: e.target.value as BannerTone })}>
           <option value="brand">{L("Əsas rəng", "Негізгі түс", "Brand color")}</option><option value="warn">{L("Xəbərdarlıq", "Ескерту", "Warning")}</option><option value="danger">{L("Təcili (qırmızı)", "Шұғыл (қызыл)", "Urgent (red)")}</option>
@@ -71,7 +71,7 @@ export function FeaturesTab({ draft, update }: TabProps) {
                   </div>
                   <TextField label={`${nm}: ${L("mətn", "мәтін", "text")}`} maxLength={300} value={q.text} onChange={(e) => patchQ(i, { text: e.target.value })} />
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <TextField label={`${nm}: ${L("keçid (ixtiyari)", "сілтеме (міндетті емес)", "link (optional)")}`} maxLength={300} placeholder="/events və ya https://…" value={q.url} onChange={(e) => patchQ(i, { url: e.target.value })}
+                    <TextField label={`${nm}: ${L("keçid (ixtiyari)", "сілтеме (міндетті емес)", "link (optional)")}`} maxLength={300} placeholder={L('/events və ya https://…', '/events немесе https://…', '/events or https://…')} value={q.url} onChange={(e) => patchQ(i, { url: e.target.value })}
                       error={q.url.trim() && !isSafeUrl(q.url.trim()) ? L("/ və ya https:// ilə başlamalıdır", "/ немесе https:// арқылы басталуы керек", "Must start with / or https://") : undefined} />
                     <SelectField label={`${nm}: ${L("rəng", "түс", "color")}`} value={q.tone} onChange={(e) => patchQ(i, { tone: e.target.value as BannerTone })}>
                       <option value="brand">{L("Əsas rəng", "Негізгі түс", "Brand color")}</option><option value="warn">{L("Xəbərdarlıq", "Ескерту", "Warning")}</option><option value="danger">{L("Təcili (qırmızı)", "Шұғыл (қызыл)", "Urgent (red)")}</option>

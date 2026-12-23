@@ -12,7 +12,7 @@ import { useSiteSettings } from '@/services/site';
 import { CollegeCards } from '@/components/CollegeCards';
 import { useFeatures, useHomeConfig, useText } from '@/services/siteConfig';
 import { DEFAULT_QUICK_LINKS, isExternalUrl, type HeroBgConfig, type HomeSectionId } from '@/lib/siteConfig';
-import { useLang } from '@/lib/lang';
+import { L, useLang } from '@/lib/lang';
 import { mix, readableOn } from '@/lib/color';
 
 /** Giriş bölməsinin fonu (şəkil/gradient) və üstündəki mətnin rəngi. Standartda heç nə dəyişmir. */
@@ -101,7 +101,7 @@ export default function Home() {
       <div className={`relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-x-2 px-4 py-8 md:grid-rows-[1fr_auto_auto_auto_auto_1fr] sm:gap-x-8 sm:px-6 sm:py-16`}>
         <div className="rise contents">
           <h1 className={`col-start-1 md:row-start-2 max-w-2xl text-[1.7rem] font-extrabold leading-[1.1] sm:text-5xl ${strong}`}>{heroTitle.slice(0, heroTitle.lastIndexOf(' ') + 1)}<span className={onCustom ? '' : 'text-brand'}>{heroTitle.slice(heroTitle.lastIndexOf(' ') + 1)}</span></h1>
-          <img src="/hero-bridge.png" alt="Azərbaycan və Qazaxıstan bayraqları, əlsıxma" width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end md:row-start-1 md:row-span-6" />
+          <img src="/hero-bridge.png" alt={L('Azərbaycan və Qazaxıstan bayraqları, əlsıxma', 'Әзербайжан мен Қазақстан тулары, қол алысу', 'Flags of Azerbaijan and Kazakhstan, handshake')} width={330} height={297} className="col-start-2 row-span-1 w-full max-w-md justify-self-end md:row-start-1 md:row-span-6" />
           <p className={`col-span-2 md:col-span-1 md:col-start-1 md:row-start-3 mt-4 max-w-xl text-base sm:text-lg ${soft}`}>{heroText}</p>
           <div className="col-span-2 md:col-span-1 md:col-start-1 md:row-start-4 mt-6 flex flex-wrap gap-3">
             {user ? (

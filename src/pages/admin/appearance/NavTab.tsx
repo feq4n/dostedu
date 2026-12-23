@@ -28,13 +28,13 @@ export function NavTab({ draft, update }: TabProps) {
           const badUrl = !isSafeUrl(n.to.trim());
           return (
             <li key={n.id} className="grid gap-3 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center">
-              <input aria-label={`Menyu ${i + 1}: mətn`} value={n.label} maxLength={40} placeholder={L("Mətn", "Мәтін", "Label")} onChange={(e) => patch(i, { label: e.target.value })} className={selectCls} />
+              <input aria-label={L(`Menyu ${i + 1}: mətn`, `Мәзір ${i + 1}: мәтін`, `Menu ${i + 1}: label`)} value={n.label} maxLength={40} placeholder={L("Mətn", "Мәтін", "Label")} onChange={(e) => patch(i, { label: e.target.value })} className={selectCls} />
               <div>
-                <input aria-label={`Menyu ${i + 1}: keçid`} list="nav-targets" value={n.to} maxLength={300} placeholder="/ünvan və ya https://…" onChange={(e) => patch(i, { to: e.target.value })} className={`${selectCls} ${badUrl ? 'border-danger' : ''}`} />
-                {badUrl && <p role="alert" className="mt-1 text-xs font-semibold text-danger">/ və ya https:// ilə başlamalıdır</p>}
+                <input aria-label={L(`Menyu ${i + 1}: keçid`, `Мәзір ${i + 1}: сілтеме`, `Menu ${i + 1}: link`)} list="nav-targets" value={n.to} maxLength={300} placeholder={L('/ünvan və ya https://…', '/мекенжай немесе https://…', '/path or https://…')} onChange={(e) => patch(i, { to: e.target.value })} className={`${selectCls} ${badUrl ? 'border-danger' : ''}`} />
+                {badUrl && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{L('/ və ya https:// ilə başlamalıdır', '/ немесе https:// арқылы басталуы керек', 'Must start with / or https://')}</p>}
               </div>
               <CheckField label={L("Göstər", "Көрсету", "Show")} checked={n.visible} onChange={(e) => patch(i, { visible: e.target.checked })} />
-              <RowActions name={n.label || `Menyu ${i + 1}`} first={i === 0} last={i === items.length - 1}
+              <RowActions name={n.label || L(`Menyu ${i + 1}`, `Мәзір ${i + 1}`, `Menu ${i + 1}`)} first={i === 0} last={i === items.length - 1}
                 onUp={() => set((l) => moveItem(l, i, -1))} onDown={() => set((l) => moveItem(l, i, 1))} onRemove={() => set((l) => l.filter((_, j) => j !== i))} />
             </li>
           );
