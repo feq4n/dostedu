@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L, useLang } from '@/lib/lang';
 import { Badge, TextArea, TextField } from '@/components/ui';
 import { SEO_DESC_MAX, SEO_PAGES, SEO_TITLE_MAX, type SeoPage, type SeoPageId } from '@/lib/siteConfig';
@@ -30,7 +31,7 @@ export function SeoTab({ draft, update }: TabProps) {
             return (
               <details key={p.id} className="rounded-xl border border-line bg-surface-2/40 p-4">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm font-semibold">
-                  {p.label}<span className="font-normal text-muted">{p.path}</span>
+                  {tl(p.label)}<span className="font-normal text-muted">{p.path}</span>
                   {filled && <Badge tone="brand">{L("Tənzimlənib", "Бапталған", "Customized")}</Badge>}
                 </summary>
                 <div className="mt-4 grid gap-3">

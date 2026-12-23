@@ -33,7 +33,7 @@ export function DiffList({ items }: { items: DiffItem[] }) {
           </p>
         </li>
       ))}
-      {items.length > MAX_SHOWN && <li className="text-xs text-muted">… və daha {items.length - MAX_SHOWN} dəyişiklik</li>}
+      {items.length > MAX_SHOWN && <li className="text-xs text-muted">{L(`… və daha ${items.length - MAX_SHOWN} dəyişiklik`, `… және тағы ${items.length - MAX_SHOWN} өзгеріс`, `… and ${items.length - MAX_SHOWN} more changes`)}</li>}
     </ul>
   );
 }

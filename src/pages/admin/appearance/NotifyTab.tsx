@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L, useLang } from '@/lib/lang';
 import { RotateCcw } from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
@@ -24,13 +25,13 @@ export function NotifyTab({ draft, update }: TabProps) {
         {TEMPLATE_GROUPS.map((g) => {
           const defs = TEMPLATES.filter((t) => t.group === g);
           return (
-            <Panel key={g} title={g}>
+            <Panel key={g} title={tl(g)}>
               {defs.map((t) => {
                 const v = draft.templates[t.key] ?? '';
                 const bad = unknownPlaceholders(v, t.vars);
                 return (
                   <div key={t.key} className="grid gap-1.5">
-                    <TextField label={t.label} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
+                    <TextField label={tl(t.label)} maxLength={TEMPLATE_MAX} value={v} placeholder={t.default} onChange={(e) => set(t.key, e.target.value)}
                       hint={`${L("Yer tutucular", "Орынбасарлар", "Placeholders")}: ${t.vars.map((x) => `{${x}}`).join(' ')}`} error={bad.length ? `${L("Naməlum yer tutucu", "Белгісіз орынбасар", "Unknown placeholder")}: {${bad[0]}}` : undefined} />
                     <p className="text-xs text-muted">{L("Nümunə", "Мысал", "Example")}: <span className="font-semibold text-ink">{fillTemplate(v || t.default, SAMPLE)}</span></p>
                     {v && <div><Button variant="ghost" size="sm" onClick={() => set(t.key, '')}><RotateCcw className="size-4" aria-hidden />{L("Standart", "Әдепкі", "Default")}</Button></div>}

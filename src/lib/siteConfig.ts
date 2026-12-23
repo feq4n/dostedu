@@ -1,4 +1,5 @@
 import { L } from '@/lib/lang';
+import { tl } from '@/lib/adminLabels';
 import { isHex, normalizeHex } from '@/lib/color';
 import { TEXT_BY_KEY } from '@/config/texts';
 import type { AnnouncementCategory, EventCategory } from '@/types';
@@ -685,39 +686,39 @@ export function changedKeys(a: SiteConfig, b: SiteConfig): ConfigKey[] {
 export function validateDraft(c: SiteConfig): string[] {
   const errs: string[] = [];
   c.nav.forEach((n, i) => {
-    if (!n.label.trim()) errs.push(`Menyu, ${i + 1}-ci element: mətn boşdur`);
-    else if (!isSafeUrl(n.to.trim())) errs.push(`Menyu “${n.label}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
+    if (!n.label.trim()) errs.push(L(`Menyu, ${i + 1}-ci element: mətn boşdur`, `Мәзір, ${i + 1}-элемент: мәтін бос`, `Menu item ${i + 1}: label is empty`));
+    else if (!isSafeUrl(n.to.trim())) errs.push(L(`Menyu “${n.label}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `Мәзір «${n.label}»: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `Menu “${n.label}”: link must start with /path (internal) or https://`));
   });
   c.home.quickLinks.forEach((q, i) => {
-    if (!q.title.trim()) errs.push(`Sürətli keçid ${i + 1}: başlıq boşdur`);
-    else if (!isSafeUrl(q.to.trim())) errs.push(`Sürətli keçid “${q.title}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
+    if (!q.title.trim()) errs.push(L(`Sürətli keçid ${i + 1}: başlıq boşdur`, `Жылдам сілтеме ${i + 1}: тақырып бос`, `Quick link ${i + 1}: title is empty`));
+    else if (!isSafeUrl(q.to.trim())) errs.push(L(`Sürətli keçid “${q.title}”: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `Жылдам сілтеме «${q.title}»: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `Quick link “${q.title}”: link must start with /path (internal) or https://`));
   });
   const b = c.features.banner;
-  if (b.enabled && !b.text.trim()) errs.push('Elan zolağı aktivdir, lakin mətni boşdur');
-  if (b.url.trim() && !isSafeUrl(b.url.trim())) errs.push('Elan zolağının keçidi /yol (daxili) və ya https:// ilə başlamalıdır');
+  if (b.enabled && !b.text.trim()) errs.push(L('Elan zolağı aktivdir, lakin mətni boşdur', 'Хабарландыру жолағы қосулы, бірақ мәтіні бос', 'The announcement banner is enabled but has no text'));
+  if (b.url.trim() && !isSafeUrl(b.url.trim())) errs.push(L('Elan zolağının keçidi /yol (daxili) və ya https:// ilə başlamalıdır', 'Хабарландыру жолағының сілтемесі /жол (ішкі) немесе https:// арқылы басталуы керек', 'The banner link must start with /path (internal) or https://'));
   c.features.bannerQueue.forEach((q, i) => {
-    const n = `Zolaq növbəsi, ${i + 1}-ci zolaq`;
-    if (q.enabled && !q.text.trim()) errs.push(`${n}: aktivdir, lakin mətni boşdur`);
-    if (q.url.trim() && !isSafeUrl(q.url.trim())) errs.push(`${n}: keçid /yol (daxili) və ya https:// ilə başlamalıdır`);
-    if (q.startsAt && q.endsAt && Date.parse(q.endsAt) <= Date.parse(q.startsAt)) errs.push(`${n}: bitmə vaxtı başlama vaxtından sonra olmalıdır`);
+    const n = L(`Zolaq növbəsi, ${i + 1}-ci zolaq`, `Жолақ кезегі, ${i + 1}-жолақ`, `Banner queue, banner ${i + 1}`);
+    if (q.enabled && !q.text.trim()) errs.push(L(`${n}: aktivdir, lakin mətni boşdur`, `${n}: қосулы, бірақ мәтіні бос`, `${n}: enabled but has no text`));
+    if (q.url.trim() && !isSafeUrl(q.url.trim())) errs.push(L(`${n}: keçid /yol (daxili) və ya https:// ilə başlamalıdır`, `${n}: сілтеме /жол (ішкі) немесе https:// арқылы басталуы керек`, `${n}: link must start with /path (internal) or https://`));
+    if (q.startsAt && q.endsAt && Date.parse(q.endsAt) <= Date.parse(q.startsAt)) errs.push(L(`${n}: bitmə vaxtı başlama vaxtından sonra olmalıdır`, `${n}: аяқталу уақыты басталу уақытынан кейін болуы керек`, `${n}: end time must be after start time`));
   });
-  for (const [name, u] of [['Loqo', c.branding.logoUrl], ['Favicon', c.branding.faviconUrl]] as const) {
-    if (u.trim() && !/^https:\/\/[^\s\\"'<>]+$/.test(u.trim())) errs.push(`${name}: ünvan https:// ilə başlamalıdır`);
+  for (const [name, u] of [[L('Loqo', 'Логотип', 'Logo'), c.branding.logoUrl], ['Favicon', c.branding.faviconUrl]] as const) {
+    if (u.trim() && !/^https:\/\/[^\s\\"'<>]+$/.test(u.trim())) errs.push(L(`${name}: ünvan https:// ilə başlamalıdır`, `${name}: мекенжай https:// арқылы басталуы керек`, `${name}: URL must start with https://`));
   }
-  c.branding.social.forEach((s) => { if (!/^https:\/\/[^\s\\]+$/.test(s.url.trim())) errs.push(`${SOCIAL_PLATFORMS[s.platform]}: keçid https:// ilə başlamalıdır`); });
-  if (c.features.maintenance.enabled && !c.features.maintenance.message.trim()) errs.push('Texniki iş rejimi aktivdir, lakin mətni boşdur');
-  if (b.startsAt && b.endsAt && Date.parse(b.endsAt) <= Date.parse(b.startsAt)) errs.push('Elan zolağı: bitmə vaxtı başlama vaxtından sonra olmalıdır');
-  if (c.home.hero.mode === 'image' && !c.home.hero.imageUrl.trim()) errs.push('Ana səhifə fonu “Şəkil” seçilib, lakin şəkil yüklənməyib');
+  c.branding.social.forEach((s) => { if (!/^https:\/\/[^\s\\]+$/.test(s.url.trim())) errs.push(L(`${SOCIAL_PLATFORMS[s.platform]}: keçid https:// ilə başlamalıdır`, `${SOCIAL_PLATFORMS[s.platform]}: сілтеме https:// арқылы басталуы керек`, `${SOCIAL_PLATFORMS[s.platform]}: link must start with https://`)); });
+  if (c.features.maintenance.enabled && !c.features.maintenance.message.trim()) errs.push(L('Texniki iş rejimi aktivdir, lakin mətni boşdur', 'Техникалық қызмет режимі қосулы, бірақ мәтіні бос', 'Maintenance mode is enabled but has no text'));
+  if (b.startsAt && b.endsAt && Date.parse(b.endsAt) <= Date.parse(b.startsAt)) errs.push(L('Elan zolağı: bitmə vaxtı başlama vaxtından sonra olmalıdır', 'Хабарландыру жолағы: аяқталу уақыты басталу уақытынан кейін болуы керек', 'Announcement banner: end time must be after start time'));
+  if (c.home.hero.mode === 'image' && !c.home.hero.imageUrl.trim()) errs.push(L('Ana səhifə fonu “Şəkil” seçilib, lakin şəkil yüklənməyib', 'Басты бет фонына «Сурет» таңдалған, бірақ сурет жүктелмеген', '“Image” is selected for the home background but no image is uploaded'));
   for (const id of SEO_PAGE_IDS) {
     const img = c.seo.pages[id]?.image;
-    if (img && !/^https:\/\//.test(img)) errs.push('SEO: paylaşım şəkli https:// ilə başlamalıdır');
+    if (img && !/^https:\/\//.test(img)) errs.push(L('SEO: paylaşım şəkli https:// ilə başlamalıdır', 'SEO: бөлісу суреті https:// арқылы басталуы керек', 'SEO: share image must start with https://'));
   }
-  for (const d of c.auth.allowedDomains) if (!DOMAIN_RE.test(d)) errs.push(`Qeydiyyat: “${d}” düzgün domen deyil`);
+  for (const d of c.auth.allowedDomains) if (!DOMAIN_RE.test(d)) errs.push(L(`Qeydiyyat: “${d}” düzgün domen deyil`, `Тіркелу: «${d}» жарамды домен емес`, `Registration: “${d}” is not a valid domain`));
   for (const [k, v] of Object.entries(c.templates)) {
     const bad = unknownPlaceholders(v, TEMPLATE_BY_KEY.get(k)?.vars ?? []);
-    if (bad.length) errs.push(`Bildiriş şablonu “${TEMPLATE_BY_KEY.get(k)?.group} / ${TEMPLATE_BY_KEY.get(k)?.label}”: naməlum yer tutucu {${bad[0]}}`);
+    if (bad.length) errs.push(L(`Bildiriş şablonu “${TEMPLATE_BY_KEY.get(k)?.group} / ${TEMPLATE_BY_KEY.get(k)?.label}”: naməlum yer tutucu {${bad[0]}}`, `Хабарландыру үлгісі «${tl(TEMPLATE_BY_KEY.get(k)?.group ?? '')} / ${tl(TEMPLATE_BY_KEY.get(k)?.label ?? '')}»: белгісіз орынбасар {${bad[0]}}`, `Notification template “${tl(TEMPLATE_BY_KEY.get(k)?.group ?? '')} / ${tl(TEMPLATE_BY_KEY.get(k)?.label ?? '')}”: unknown placeholder {${bad[0]}}`));
   }
   const open = (c.css.match(/\{/g) ?? []).length, close = (c.css.match(/\}/g) ?? []).length;
-  if (open !== close) errs.push('Xüsusi CSS-də { və } sayı bərabər deyil');
+  if (open !== close) errs.push(L('Xüsusi CSS-də { və } sayı bərabər deyil', 'Арнайы CSS-те { және } саны тең емес', 'The number of { and } in custom CSS does not match'));
   return errs;
 }

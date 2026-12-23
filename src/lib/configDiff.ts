@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L } from '@/lib/lang';
 import { TEXT_BY_KEY } from '@/config/texts';
 import { CONFIG_KEYS, HOME_SECTION_LABELS, SOCIAL_PLATFORMS, TEMPLATE_BY_KEY, TOKENS, configToRows, type ConfigKey, type SiteConfig } from '@/lib/siteConfig';
@@ -49,11 +50,11 @@ function leafLabel(key: ConfigKey, path: string[]): string {
   const dotted = rest.join('.');
   switch (key) {
     case 'theme': {
-      if (rest[0] === 'light' || rest[0] === 'dark') return `Rəng (${rest[0] === 'light' ? 'açıq' : 'tünd'} rejim): ${TOKEN_LABEL.get(rest[1]) ?? rest[1]}`;
+      if (rest[0] === 'light' || rest[0] === 'dark') return `${rest[0] === 'light' ? L('Rəng (açıq rejim)', 'Түс (ашық режим)', 'Color (light mode)') : L('Rəng (tünd rejim)', 'Түс (қараңғы режим)', 'Color (dark mode)')}: ${tl(TOKEN_LABEL.get(rest[1]) ?? rest[1])}`;
       return THEME_LABELS[dotted] ?? dotted;
     }
-    case 'texts': return L(`Mətn: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`, `Мәтін: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`, `Text: ${TEXT_BY_KEY.get(rest[0])?.label ?? rest[0]}`);
-    case 'templates': { const t = TEMPLATE_BY_KEY.get(rest[0]); return t ? L(`Bildiriş şablonu: ${t.group} / ${t.label}`, `Хабарландыру үлгісі: ${t.group} / ${t.label}`, `Notification template: ${t.group} / ${t.label}`) : L(`Bildiriş şablonu: ${rest[0]}`, `Хабарландыру үлгісі: ${rest[0]}`, `Notification template: ${rest[0]}`); }
+    case 'texts': return L(`Mətn: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`, `Мәтін: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`, `Text: ${tl(TEXT_BY_KEY.get(rest[0])?.label ?? rest[0])}`);
+    case 'templates': { const t = TEMPLATE_BY_KEY.get(rest[0]); return t ? L(`Bildiriş şablonu: ${tl(t.group)} / ${tl(t.label)}`, `Хабарландыру үлгісі: ${tl(t.group)} / ${tl(t.label)}`, `Notification template: ${tl(t.group)} / ${tl(t.label)}`) : L(`Bildiriş şablonu: ${rest[0]}`, `Хабарландыру үлгісі: ${rest[0]}`, `Notification template: ${rest[0]}`); }
     case 'features':
       if (rest[0] === 'banner') return BANNER_LABELS[rest[1]] ?? dotted;
       if (rest[0] === 'maintenance') return MAINT_LABELS[rest[1]] ?? dotted;
@@ -63,7 +64,7 @@ function leafLabel(key: ConfigKey, path: string[]): string {
     case 'auth': return AUTH_LABELS[dotted] ?? dotted;
     case 'ai': return AI_LABELS[dotted] ?? dotted;
     case 'seo': return rest[0] === 'pages' ? `SEO (${rest[1]}): ${rest[2]}` : SEO_LABELS[dotted] ?? dotted;
-    case 'categories': return `Kateqoriya (${rest[0] === 'announcements' ? 'elan' : 'tədbir'}) ${rest[1]}: ${rest[2] === 'tone' ? L('rəng', 'түс', 'color') : L('ad', 'атауы', 'name')}`;
+    case 'categories': return `${rest[0] === 'announcements' ? L('Kateqoriya (elan)', 'Санат (хабарландыру)', 'Category (announcement)') : L('Kateqoriya (tədbir)', 'Санат (іс-шара)', 'Category (event)')} ${rest[1]}: ${rest[2] === 'tone' ? L('rəng', 'түс', 'color') : L('ad', 'атауы', 'name')}`;
     default: return dotted || CONFIG_KEY_LABELS_FALLBACK[key];
   }
 }

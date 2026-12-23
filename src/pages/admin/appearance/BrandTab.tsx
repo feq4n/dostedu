@@ -56,7 +56,7 @@ export function BrandTab({ draft, update }: TabProps) {
       </Panel>
       <Panel title={L("Qurum", "Мекеме", "Institution")}>
         <TextField label={L("Qurumun adı", "Мекеме атауы", "Institution name")} maxLength={120} placeholder={DEFAULT_ORG_NAME} value={b.orgName} onChange={(e) => set({ orgName: e.target.value })} hint={L("Ana səhifə, footer və giriş səhifələrində göstərilir. Boş = standart.", "Басты бетте, төменгі бөлікте және кіру бетінде көрсетіледі. Бос болса = әдепкі мән.", "Shown on the home page, footer, and login page. Blank = default.")} />
-        <TextField label={L("Yuxarı zolağın mətni", "Жоғарғы жолақ мәтіні", "Top strip text")} maxLength={160} placeholder={`${b.orgName || DEFAULT_ORG_NAME} · DostEdu platforması`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
+        <TextField label={L("Yuxarı zolağın mətni", "Жоғарғы жолақ мәтіні", "Top strip text")} maxLength={160} placeholder={`${b.orgName || DEFAULT_ORG_NAME} · ${L('DostEdu platforması', 'DostEdu платформасы', 'DostEdu platform')}`} value={b.topStripText} onChange={(e) => set({ topStripText: e.target.value })} />
       </Panel>
       <div className="lg:col-span-2">
         <Panel title={L("Sosial şəbəkələr", "Әлеуметтік желілер", "Social networks")} text={L("Footer-də, Əlaqə səhifəsində və texniki iş səhifəsində göstərilir. Keçid https:// ilə başlamalıdır (məs. https://instagram.com/adpk, https://t.me/kanal). Ən çox 8.", "Төменгі бөлікте, Байланыс бетінде және техникалық қызмет бетінде көрсетіледі. Сілтеме https:// арқылы басталуы керек. Ең көбі 8.", "Shown in the footer, Contact page, and maintenance page. Links must start with https://. Maximum 8.")}>

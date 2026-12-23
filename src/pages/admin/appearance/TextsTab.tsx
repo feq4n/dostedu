@@ -1,3 +1,4 @@
+import { tl } from '@/lib/adminLabels';
 import { L, useLang } from '@/lib/lang';
 import { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
@@ -10,7 +11,7 @@ function TextRow({ def, value, onChange }: { def: TextDef; value: string; onChan
   return (
     <div className="grid gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-semibold">{def.label}</label>
+        <label htmlFor={id} className="text-sm font-semibold">{tl(def.label)}</label>
         {value && <button type="button" onClick={() => onChange('')} className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-semibold text-muted hover:text-ink"><RotateCcw className="size-3" aria-hidden />{L("Standart", "Әдепкі", "Default")}</button>}
       </div>
       {def.multiline ? <textarea rows={2} {...common} className={`${selectCls} resize-y`} /> : <input type="text" {...common} />}
@@ -23,7 +24,7 @@ export function TextsTab({ draft, update }: TabProps) {
   useLang();
   const [q, setQ] = useState('');
   const query = q.trim().toLocaleLowerCase('az');
-  const visible = useMemo(() => TEXTS.filter((d) => !query || [d.label, d.default, draft.texts[d.key] ?? ''].some((x) => x.toLocaleLowerCase('az').includes(query))), [query, draft.texts]);
+  const visible = useMemo(() => TEXTS.filter((d) => !query || [d.label, tl(d.label), d.default, draft.texts[d.key] ?? ''].some((x) => x.toLocaleLowerCase('az').includes(query))), [query, draft.texts]);
   const set = (key: string, value: string) => update((d) => {
     const texts = { ...d.texts };
     if (value) texts[key] = value; else delete texts[key];
@@ -44,7 +45,7 @@ export function TextsTab({ draft, update }: TabProps) {
         const rows = visible.filter((d) => d.group === g);
         if (!rows.length) return null;
         return (
-          <Panel key={g} title={g}>
+          <Panel key={g} title={tl(g)}>
             <div className="grid gap-4 lg:grid-cols-2">
               {rows.map((d) => <TextRow key={d.key} def={d} value={draft.texts[d.key] ?? ''} onChange={(v) => set(d.key, v)} />)}
             </div>
