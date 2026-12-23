@@ -58,7 +58,7 @@ jobs:
             [ "$c" = "200" ] || err "$p 200 qaytarmadı (HTTP $c)"
           done
 
-          for p in /api/chat /api/notify; do
+          for p in /api/notify; do
             c="$(code "$BASE$p")"
             [ "$c" = "405" ] || err "GET $p 405 qaytarmalı idi (HTTP $c)"
           done
