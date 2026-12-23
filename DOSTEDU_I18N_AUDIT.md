@@ -46,3 +46,13 @@ The current uploaded archive is based on commit `91d38ab7e2a43a6caee4f058300e803
 - Full browser-level visual checks in all three languages have not been performed in this environment.
 - Dependency installation did not complete within the available execution window, and the available Node.js runtime is `22.16.0`, below the engine minimums declared by some locked dependencies. Therefore ESLint, TypeScript, Vitest and production build results are not claimed for this continuation.
 - No Supabase migrations, database changes, or GitHub pushes were performed.
+
+### Notification delivery localization — 2026-12-23
+
+- Added `src/lib/notificationI18n.ts` with AZ / KK / EN notification-title handling for known built-in system titles and localized email interface labels. Custom administrator-authored titles and user-authored notification bodies are intentionally preserved.
+- In-app notification titles now follow the currently selected interface language.
+- The language selector now persists the signed-in user's selected language in `notification_prefs.language`, including the language already active when the user signs in or the component mounts.
+- Push delivery now localizes known built-in titles using the recipient's saved language. Email subject, kicker, action label, explanatory note, code/link instructions, HTML language attribute and footer are localized; user-authored message content remains unchanged.
+- Added `supabase/migrations/20261223100000_notification_language.sql` to add and constrain the language column and extend the authenticated column-level grants. This migration is included in the archive but has **not** been applied to the live Supabase database.
+- Added focused unit tests in `tests/notification-i18n.test.ts` for message/reply/read/guest titles, preservation of custom titles and localized email labels.
+- Verification limitation: `npm ci --ignore-scripts --no-audit --no-fund` timed out; Node.js is `22.16.0`, below the minimum engine versions of several locked dependencies. Consequently TypeScript, Vitest, ESLint and production build have not been run successfully. Do not deploy the server changes until the migration is applied and the full CI suite passes.

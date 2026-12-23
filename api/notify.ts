@@ -12,13 +12,14 @@
  *   * SUPABASE_SERVICE_ROLE_KEY yalnız bu serverdə oxunur (VITE_ prefiksi OLMAMALIDIR), brauzerə çatmır.
  *   * Mətnlər e-poçtda HTML-escape edilir; href yalnız "/" ilə başlayan daxili yol ola bilər.
  *   * Xəta cavablarında açar, abunəlik məlumatı və ya provayder cavabı yoxdur.
- *   * İstifadəçi seçimi (notification_prefs: push_on / email_on) nəzərə alınır.
+ *   * İstifadəçi seçimi (notification_prefs: push_on / email_on / language) nəzərə alınır.
  *   * Ölmüş push abunəlikləri (404/410) avtomatik silinir.
  *
- * Bu fayl bilərəkdən özünə yetərlidir (nisbi import yoxdur).
+ * Bildiriş tərcümələri src/lib/notificationI18n.ts modulundan gəlir.
  */
 import { timingSafeEqual } from 'node:crypto';
 import webpush from 'web-push';
+import { localizeNotificationTitle, notificationEmailLabels, type NotificationLanguage } from '../src/lib/notificationI18n.js';
 
 const SITE_URL = 'https://dostedu.vercel.app';
 const TIMEOUT_MS = 8_000;
@@ -65,13 +66,13 @@ function absolute(href: string): string {
   return `${SITE_URL}${href.startsWith('/') && !href.startsWith('//') ? href : '/dashboard/notifications'}`;
 }
 
-async function sendPush(cfg: { url: string; key: string }, n: Notification, subs: Sub[]): Promise<{ sent: number; failed: number }> {
+async function sendPush(cfg: { url: string; key: string }, n: Notification, subs: Sub[], lang: NotificationLanguage): Promise<{ sent: number; failed: number }> {
   const pub = process.env.VAPID_PUBLIC_KEY?.trim() || process.env.VITE_VAPID_PUBLIC_KEY?.trim();
   const priv = process.env.VAPID_PRIVATE_KEY?.trim();
   if (!subs.length) return { sent: 0, failed: 0 };
   if (!pub || !priv) { console.error('notify: VAPID keys are not configured'); return { sent: 0, failed: subs.length }; }
   const subject = process.env.VAPID_SUBJECT?.trim() || SITE_URL;
-  const payload = JSON.stringify({ title: n.title, body: n.body, url: absolute(n.href), tag: n.kind, id: n.id });
+  const payload = JSON.stringify({ title: localizeNotificationTitle(n.title, n.kind, lang), body: n.body, url: absolute(n.href), tag: n.kind, id: n.id });
   let sent = 0; let failed = 0;
   await Promise.all(subs.map(async (s) => {
     try {
@@ -158,6 +159,10 @@ interface EmailView {
   action?: { label: string; url: string };
   code?: string;
   note?: string;
+  lang: NotificationLanguage;
+  codeInstruction: string;
+  linkInstruction: string;
+  footer: string;
 }
 
 /** Rəsmi məktub şablonu: loqolu başlıq, məzmun, düymə, xəbərdarlıq qeydi, rəsmi altlıq. Cədvəl düzəni və inline CSS (e-poçt klientləri üçün). */
@@ -166,17 +171,17 @@ function renderEmail(v: EmailView): { html: string; text: string } {
   const paras = v.paragraphs.map((p) => `<p class="lm-p" style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#2b3a34;white-space:pre-wrap">${esc(p)}</p>`).join('');
   const code = v.code
     ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:10px auto 8px"><tr><td class="lm-code" align="center" bgcolor="#ecf7f1" style="padding:16px 22px 16px 32px;border:2px solid ${BRAND};border-radius:12px;${solid('#ecf7f1')}"><span class="lm-codetxt" style="display:block;font-family:Consolas,'SF Mono',Menlo,monospace;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:10px;color:#075c40;white-space:nowrap;-webkit-user-select:all;user-select:all">${esc(v.code)}</span></td></tr></table>
-<p style="margin:0 0 20px;text-align:center;font-size:12px;line-height:1.5;color:#6b7a73">Kodu kopyalamaq üçün üzərinə toxunub saxlayın (kompüterdə iki dəfə klikləyin).</p>`
+<p style="margin:0 0 20px;text-align:center;font-size:12px;line-height:1.5;color:#6b7a73">${esc(v.codeInstruction)}</p>`
     : '';
   const button = v.action
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 18px"><tr><td class="lm-btn" bgcolor="${BRAND}" style="border-radius:8px;${solid(BRAND)}"><a href="${esc(v.action.url)}" target="_blank" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px">${esc(v.action.label)}</a></td></tr></table>
-<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#6b7a73">Düymə işləmirsə, bu ünvanı brauzerin ünvan sətrinə köçürün:<br><a href="${esc(v.action.url)}" style="color:${BRAND};word-break:break-all">${esc(v.action.url)}</a></p>`
+<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#6b7a73">${esc(v.linkInstruction)}<br><a href="${esc(v.action.url)}" style="color:${BRAND};word-break:break-all">${esc(v.action.url)}</a></p>`
     : '';
   const note = v.note
     ? `<p class="lm-note" style="margin:0 0 6px;padding:12px 14px;border-left:3px solid #c9d6cf;${solid('#f6f8f7')};font-size:13px;line-height:1.5;color:#4a5a53">${esc(v.note)}</p>`
     : '';
   const html = `<!doctype html>
-<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}body,.lm-page{background-color:#eef2f0!important}.lm-card{background-color:#ffffff!important}.lm-foot,.lm-note{background-color:#f6f8f7!important}.lm-code{background-color:#ecf7f1!important}.lm-h{color:#12201a!important}.lm-p{color:#2b3a34!important}.lm-codetxt{color:#075c40!important}.lm-btn{background-color:#087a50!important}.lm-btn a{color:#ffffff!important}@media (prefers-color-scheme:dark){body,.lm-page{background-color:#eef2f0!important}.lm-card{background-color:#ffffff!important}.lm-foot,.lm-note{background-color:#f6f8f7!important}.lm-code{background-color:#ecf7f1!important}.lm-h{color:#12201a!important}.lm-p{color:#2b3a34!important}.lm-codetxt{color:#075c40!important}.lm-btn{background-color:#087a50!important}.lm-btn a{color:#ffffff!important}}[data-ogsc] .lm-page{background-color:#eef2f0!important}[data-ogsc] .lm-card{background-color:#ffffff!important}[data-ogsc] .lm-h{color:#12201a!important}[data-ogsc] .lm-p{color:#2b3a34!important}</style><title>${esc(v.title)}</title></head>
+<html lang="${v.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}body,.lm-page{background-color:#eef2f0!important}.lm-card{background-color:#ffffff!important}.lm-foot,.lm-note{background-color:#f6f8f7!important}.lm-code{background-color:#ecf7f1!important}.lm-h{color:#12201a!important}.lm-p{color:#2b3a34!important}.lm-codetxt{color:#075c40!important}.lm-btn{background-color:#087a50!important}.lm-btn a{color:#ffffff!important}@media (prefers-color-scheme:dark){body,.lm-page{background-color:#eef2f0!important}.lm-card{background-color:#ffffff!important}.lm-foot,.lm-note{background-color:#f6f8f7!important}.lm-code{background-color:#ecf7f1!important}.lm-h{color:#12201a!important}.lm-p{color:#2b3a34!important}.lm-codetxt{color:#075c40!important}.lm-btn{background-color:#087a50!important}.lm-btn a{color:#ffffff!important}}[data-ogsc] .lm-page{background-color:#eef2f0!important}[data-ogsc] .lm-card{background-color:#ffffff!important}[data-ogsc] .lm-h{color:#12201a!important}[data-ogsc] .lm-p{color:#2b3a34!important}</style><title>${esc(v.title)}</title></head>
 <body class="lm-page" bgcolor="#eef2f0" style="margin:0;padding:0;${solid('#eef2f0')};font-family:'Segoe UI',Roboto,Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(v.preheader)}</div>
 <table role="presentation" class="lm-page" width="100%" cellpadding="0" cellspacing="0" bgcolor="#eef2f0" style="${solid('#eef2f0')}"><tr><td align="center" style="padding:24px 12px">
@@ -193,7 +198,7 @@ function renderEmail(v: EmailView): { html: string; text: string } {
 ${paras}${code}${button}${note}
 </td></tr>
 <tr><td class="lm-foot" bgcolor="#f6f8f7" style="padding:18px 32px 24px;${solid('#f6f8f7')};border-top:1px solid #e3ebe6;font-size:12px;line-height:1.6;color:#6b7a73">
-Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">dostedu.vercel.app</a> saytı tərəfindən avtomatik göndərilib. Zəhmət olmasa cavab yazmayın.<br>
+${esc(v.footer)} <a href="${SITE_URL}" style="color:${BRAND}">dostedu.vercel.app</a>.<br>
 <strong style="color:#4a5a53">${esc(ORG_NAME)}</strong><br>${esc(DEPT_NAME)}
 </td></tr>
 </table></td></tr></table></body></html>`;
@@ -202,25 +207,26 @@ Bu məktub <a href="${SITE_URL}" style="color:${BRAND}">dostedu.vercel.app</a> s
     ...(v.code ? ['', `Kod: ${v.code}`] : []),
     ...(v.action ? ['', `${v.action.label}: ${v.action.url}`] : []),
     ...(v.note ? ['', v.note] : []),
-    '', '--', 'Bu məktub DostEdu saytı tərəfindən avtomatik göndərilib. Cavab yazmayın.', SITE_URL,
+    '', '--', v.footer, SITE_URL,
   ].join('\n');
   return { html, text };
 }
 
-const EMAIL_KICKER: Record<string, string> = { message: 'YENİ MESAJ', reply: 'MESAJA CAVAB' };
-
 /** 'skipped' = e-poçt konfiqurasiya olunmayıb və ya ünvan yoxdur (təkrar cəhd mənasızdır); 'failed' = bütün hesablar uğursuz oldu. */
-async function sendEmail(to: string, n: Notification): Promise<'sent' | 'failed' | 'skipped'> {
+async function sendEmail(to: string, n: Notification, lang: NotificationLanguage): Promise<'sent' | 'failed' | 'skipped'> {
   const accounts = mailAccounts();
   if (!accounts.length || !to) return 'skipped';
   const link = absolute(n.href);
+  const labels = notificationEmailLabels(lang);
+  const localizedTitle = localizeNotificationTitle(n.title, n.kind, lang);
   const { html, text } = renderEmail({
     preheader: n.body.slice(0, 110),
-    kicker: EMAIL_KICKER[n.kind] ?? 'BİLDİRİŞ',
-    title: n.title,
+    kicker: n.kind === 'message' ? labels.message : n.kind === 'reply' ? labels.reply : labels.generic,
+    title: localizedTitle,
     paragraphs: [n.body],
-    action: { label: 'DostEdu-da aç', url: link },
-    note: 'Bildiriş seçimlərini kabinetdə «Bildirişlər» bölməsindən dəyişə bilərsiniz.',
+    action: { label: labels.open, url: link },
+    note: labels.settings,
+    lang, codeInstruction: labels.code, linkInstruction: labels.link, footer: labels.footer,
   });
 
   // Soyumada olmayanlar sıra ilə; hamısı soyumadadırsa, soyuma optimallaşdırmadır, bloklamır: hamısı yoxlanılır.
@@ -233,7 +239,7 @@ async function sendEmail(to: string, n: Notification): Promise<'sent' | 'failed'
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${a.apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: a.from, to: [to], subject: n.title.slice(0, 150), html, text }),
+        body: JSON.stringify({ from: a.from, to: [to], subject: localizedTitle.slice(0, 150), html, text }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       status = res.status;
@@ -268,21 +274,22 @@ async function deliver(cfg: { url: string; key: string }, id: string): Promise<{
   if (!claimed) { console.error('notify: could not claim notification'); return { status: 502, body: { error: 'claim_failed' } }; }
   if (!claimed.length) return { status: 200, body: { ok: true, duplicate: true } };
 
-  const prefs = (await sb<{ push_on: boolean; email_on: boolean }[]>(cfg, `/rest/v1/notification_prefs?user_id=eq.${n.user_id}&select=push_on,email_on&limit=1`))?.[0];
+  const prefs = (await sb<{ push_on: boolean; email_on: boolean; language?: string }[]>(cfg, `/rest/v1/notification_prefs?user_id=eq.${n.user_id}&select=push_on,email_on,language&limit=1`))?.[0];
   const pushOn = prefs?.push_on ?? true;
   const emailOn = prefs?.email_on ?? true;
+  const lang: NotificationLanguage = prefs?.language === 'kk' || prefs?.language === 'en' ? prefs.language : 'az';
 
   let pushed = 0; let pushFailed = 0; let emailed = false; let emailFailed = false;
   if (pushOn && PUSH_KINDS.has(n.kind) && !n.push_done) {
     const subs = (await sb<Sub[]>(cfg, `/rest/v1/push_subscriptions?user_id=eq.${n.user_id}&select=id,endpoint,p256dh,auth`)) ?? [];
     if (!subs.length) console.error('notify: user has no push subscriptions');
-    const result = await sendPush(cfg, n, subs);
+    const result = await sendPush(cfg, n, subs, lang);
     pushed = result.sent;
     pushFailed = result.failed;
   }
   if (emailOn && EMAIL_KINDS.has(n.kind) && !n.email_done) {
     const user = await sb<{ email?: string }>(cfg, `/auth/v1/admin/users/${n.user_id}`);
-    const outcome = await sendEmail(user?.email ?? '', n);
+    const outcome = await sendEmail(user?.email ?? '', n, lang);
     emailed = outcome === 'sent';
     emailFailed = outcome === 'failed';
   }
