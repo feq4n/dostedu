@@ -2,6 +2,8 @@ import { supabase } from '@/lib/supabase';
 import type { NotificationItem, NotificationPrefs, StoredNotificationKind } from '@/types';
 import type { PushKeys } from '@/lib/push';
 import { iso, need, unwrap } from './db';
+import { getLang } from '@/lib/lang';
+import { localizeNotificationTitle } from '@/lib/notificationI18n';
 
 /** Daimi bildirişlər (public.notifications). Yalnız sahibi oxuyur; yazmanı tətiklər edir. */
 
@@ -15,7 +17,7 @@ interface Row { id: string; kind: string; title: string; body: string | null; hr
 export function notificationFromRow(r: Row): NotificationItem {
   const kind = (KINDS as readonly string[]).includes(r.kind) ? (r.kind as StoredNotificationKind) : 'system';
   const href = typeof r.href === 'string' && r.href.startsWith('/') && !r.href.startsWith('//') ? r.href : '/dashboard/notifications';
-  return { key: `${STORED_PREFIX}${r.id}`, kind, title: String(r.title ?? ''), text: String(r.body ?? ''), href, date: iso(r.created_at, new Date().toISOString()), read: !!r.read_at };
+  return { key: `${STORED_PREFIX}${r.id}`, kind, title: localizeNotificationTitle(String(r.title ?? ''), kind, getLang()), text: String(r.body ?? ''), href, date: iso(r.created_at, new Date().toISOString()), read: !!r.read_at };
 }
 
 export async function listStoredNotifications(limit = 50): Promise<NotificationItem[]> {
@@ -39,14 +41,14 @@ export async function markAllStoredRead(): Promise<void> {
 // ---- Seçimlər (push / e-poçt)
 export async function getPrefs(): Promise<NotificationPrefs> {
   need();
-  const rows = unwrap(await supabase.from('notification_prefs').select('push_on,email_on').limit(1)) as { push_on: boolean; email_on: boolean }[];
-  return { push: rows[0]?.push_on ?? true, email: rows[0]?.email_on ?? true };
+  const rows = unwrap(await supabase.from('notification_prefs').select('push_on,email_on,language').limit(1)) as { push_on: boolean; email_on: boolean; language?: 'az' | 'kk' | 'en' }[];
+  return { push: rows[0]?.push_on ?? true, email: rows[0]?.email_on ?? true, lang: rows[0]?.language ?? getLang() };
 }
 
 export async function savePrefs(uid: string, p: Partial<NotificationPrefs>): Promise<void> {
   need();
   const cur = await getPrefs();
-  const next = { push_on: p.push ?? cur.push, email_on: p.email ?? cur.email };
+  const next = { push_on: p.push ?? cur.push, email_on: p.email ?? cur.email, language: p.lang ?? cur.lang };
   unwrap(await supabase.from('notification_prefs').upsert({ user_id: uid, ...next }, { onConflict: 'user_id' }));
 }
 

@@ -82,7 +82,7 @@ export interface PersonalNote {
 }
 
 export type StoredNotificationKind = 'message' | 'reply' | 'message_read' | 'form' | 'system';
-export interface NotificationPrefs { push: boolean; email: boolean }
+export interface NotificationPrefs { push: boolean; email: boolean; lang: 'az' | 'kk' | 'en' }
 
 export interface NotificationItem {
   key: string;
