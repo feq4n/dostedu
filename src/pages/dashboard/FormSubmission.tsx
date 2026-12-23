@@ -7,13 +7,14 @@ import { useSeo } from '@/hooks/useSeo';
 import { formatDateTime } from '@/utils/format';
 import { answerText } from '@/lib/forms';
 import { formsApi } from '@/services/forms';
+import { optionLabels, pick } from '@/lib/formI18n';
 
 /**
  * /dashboard/forms/:formId — tələbənin öz göndərdiyi cavab. YALNIZ OXUMAQ: redaktə, silmə və yenidən göndərmə yoxdur.
  * Serverdə my_form_responses() yalnız çağıranın cavablarını qaytarır; başqa tələbənin cavabına çıxış mümkün deyil.
  */
 export default function FormSubmission() {
-  useLang();
+  const lang = useLang();
   useSeo(L('Form cavabım', 'Менің форма жауабым', 'My form response'), undefined, { noindex: true });
   const { formId = '' } = useParams();
   const { data, loading, error, reload } = useAsync(async () => (await formsApi.myResponses()).filter((r) => r.formId === formId), [formId]);
@@ -32,18 +33,24 @@ export default function FormSubmission() {
           <Card key={r.id} className="p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{r.title || L('Adsız form', 'Атаусыз форма', 'Untitled form')}</h1>
+                <h1 className="break-words text-2xl font-extrabold sm:text-3xl">{pick(r.i18n, lang, 'title', r.title) || L('Adsız form', 'Атаусыз форма', 'Untitled form')}</h1>
                 <p className="mt-1 text-sm text-muted">{L('Göndərilmə tarixi:', 'Жіберілген күні:', 'Submitted on:')} {formatDateTime(r.submittedAt)}</p>
               </div>
               <Badge tone="success">{L('Göndərilib', 'Жіберілді', 'Submitted')}</Badge>
             </div>
             <dl className="mt-6 grid gap-5">
-              {r.fields.map((f) => (
-                <div key={f.id}>
-                  <dt className="text-sm font-semibold text-muted">{f.label}</dt>
-                  <dd className="mt-1 whitespace-pre-line break-words">{answerText(r.answers[f.id]) || '—'}</dd>
-                </div>
-              ))}
+              {r.fields.map((f) => {
+                // Cavab bazada AZ variantı ilə saxlanılır; burada yalnız göstərilən ad tərcümə olunur.
+                const names = optionLabels(f.i18n, lang, f.options ?? []);
+                const name = (v: unknown) => names[(f.options ?? []).indexOf(v as string)] ?? v;
+                const answer = r.answers[f.id];
+                return (
+                  <div key={f.id}>
+                    <dt className="text-sm font-semibold text-muted">{pick(f.i18n, lang, 'label', f.label)}</dt>
+                    <dd className="mt-1 whitespace-pre-line break-words">{answerText(Array.isArray(answer) ? answer.map(name) : name(answer)) || '—'}</dd>
+                  </div>
+                );
+              })}
             </dl>
           </Card>
         ))}

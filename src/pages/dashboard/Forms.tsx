@@ -6,9 +6,12 @@ import { useSeo } from '@/hooks/useSeo';
 import { formatDateTime } from '@/utils/format';
 import { isClosed } from '@/lib/forms';
 import { formsApi } from '@/services/forms';
+import { useLang } from '@/lib/lang';
+import { pick } from '@/lib/formI18n';
 
 export default function StudentForms() {
   const t = useText();
+  const lang = useLang();
   useSeo(t('forms.title'), undefined, { noindex: true });
   const { data, loading, error, reload } = useAsync(async () => {
     const [open, mine] = await Promise.all([formsApi.listForStudent(), formsApi.myResponses()]);
@@ -31,7 +34,7 @@ export default function StudentForms() {
                 {todo.map((f) => (
                   <Card key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div className="min-w-0">
-                      <h3 className="break-words text-lg font-bold">{f.title || t('forms.untitled')}</h3>
+                      <h3 className="break-words text-lg font-bold">{pick(f.i18n, lang, 'title', f.title) || t('forms.untitled')}</h3>
                       {f.closesAt && <p className="mt-1 text-sm text-muted">{t('forms.deadline')} {formatDateTime(f.closesAt)}</p>}
                     </div>
                     <ButtonLink to={`/f/${encodeURIComponent(f.slug)}`}>{t('forms.fill')}</ButtonLink>
@@ -50,7 +53,7 @@ export default function StudentForms() {
                 {mine.map((r) => (
                   <Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div className="min-w-0">
-                      <h3 className="break-words text-lg font-bold">{r.title || t('forms.untitled')}</h3>
+                      <h3 className="break-words text-lg font-bold">{pick(r.i18n, lang, 'title', r.title) || t('forms.untitled')}</h3>
                       <p className="mt-1 text-sm text-muted">{t('forms.sentAt')} {formatDateTime(r.submittedAt)}</p>
                     </div>
                     <div className="flex items-center gap-3">

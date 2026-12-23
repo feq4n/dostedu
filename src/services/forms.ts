@@ -41,6 +41,7 @@ export interface MyResponse {
   fields: FormField[];
   answers: Record<string, unknown>;
   submittedAt: string;
+  i18n?: FormI18n;
 }
 
 const BASE = 'id,slug,title,description,status,closes_at,fields,i18n,created_at';
@@ -135,7 +136,12 @@ export const formsApi = {
   async myResponses(): Promise<MyResponse[]> {
     need();
     const rows = unwrap<Array<Record<string, unknown>>>(await supabase.rpc('my_form_responses'));
+    // RPC başlıq tərcüməsini qaytarmır; RLS icazə verən formlar üçün ayrıca oxunur, qalanları AZ göstərilir.
+    const ids = [...new Set(rows.map((r) => String(r.form_id)))];
+    const meta = ids.length ? (await supabase.from('forms').select('id,i18n').in('id', ids)).data ?? [] : [];
+    const i18n = new Map(meta.map((m) => [String(m.id), cleanI18n(m.i18n)]));
     return rows.map((r) => ({
+      ...(i18n.has(String(r.form_id)) ? { i18n: i18n.get(String(r.form_id)) } : {}),
       id: String(r.response_id),
       formId: String(r.form_id),
       slug: String(r.slug ?? ''),
