@@ -100,7 +100,7 @@ function ContentLog() {
           <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
             <Badge tone={ACTION[e.action].tone}>{t(ACTION[e.action].key)}</Badge>
             <span className="font-semibold">{e.entity}</span>
-            <span className="min-w-0 flex-1 break-words text-muted">{e.summary}</span>
+            <span className="min-w-48 flex-1 break-words text-muted">{e.summary}</span>
             <span className="inline-flex items-center gap-1.5"><UserRound className="size-4 text-muted" aria-hidden />{e.author}</span>
             <span className="inline-flex items-center gap-1.5 text-muted"><Clock className="size-4" aria-hidden />{formatDateTime(e.createdAt)}</span>
           </li>
